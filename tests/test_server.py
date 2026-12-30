@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 import pytest
-from test_synth_units import FakeVoice
+from test_synth_units import NONE, FakeVoice
 
 from pve.compiler import Compiler
 from pve.engine import Engine
@@ -22,7 +22,7 @@ TEXT = "علی سوار کشتی شد."
 class Slow(FakeVoice):
     gate = None
 
-    def render(self, phrase, p, forms={}):
+    def render(self, phrase, p, forms=NONE):
         if self.gate is not None:
             self.gate.wait(10)
         return super().render(phrase, p)
@@ -167,7 +167,7 @@ def test_a_failure_in_the_middle_of_a_stream_is_visible(start):
     ask = start()
     render = ask.voice.render
 
-    def fail_second(phrase, p, forms={}):
+    def fail_second(phrase, p, forms=NONE):
         if len(ask.voice.said) > 1:
             raise RuntimeError("broken")
         return render(phrase, p)
@@ -228,7 +228,7 @@ def test_feedback(start, tmp_path):
 
 def test_an_accepted_correction_is_obeyed(start):
     ask = start(accept_feedback=True)
-    say = lambda: json.loads(ask("POST", "/analyze", {"text": "بهرادپور آمد."})[2])["notation"].split()[0].replace("'", "")       # noqa: E731
+    say = lambda: json.loads(ask("POST", "/analyze", {"text": "بهرادپور آمد."})[2])["notation"].split()[0].replace("'", "")
     assert say() != "behrodpor"
     d = json.loads(ask("POST", "/feedback", {"text": "بهرادپور آمد.", "word": "بهرادپور", "reading": "behrodpor", "accept": True})[2])
     assert d["accepted"] and say() == "behrodpor"

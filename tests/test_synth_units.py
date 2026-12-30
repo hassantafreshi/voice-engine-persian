@@ -7,7 +7,15 @@ import numpy as np
 import pytest
 
 from pve.codegen import phones_piper, phones_pokka, phones_tiny
-from pve.codegen.phones_speech import Line, Spoken, lines, read_notation, special, stress, write_notation
+from pve.codegen.phones_speech import (
+    Line,
+    Spoken,
+    lines,
+    read_notation,
+    special,
+    stress,
+    write_notation,
+)
 from pve.compiler import Compiler
 from pve.ir import Break, Reading
 from pve.synth import audio as dsp
@@ -25,6 +33,9 @@ def compiler():
 
 def tone(seconds=1.0, hz=220.0, rate=24000, level=0.3):
     return (level * np.sin(2 * np.pi * hz * np.arange(int(seconds * rate)) / rate)).astype(np.float32)
+
+
+NONE: dict = {}
 
 
 # ------------------------------------------------------------------------------------------------ signal
@@ -130,14 +141,14 @@ def test_lines_from_the_compiler(compiler):
 # ------------------------------------------------------------------------------------------------ what a voice is given
 def test_tiny_tokens():
     t = phones_tiny.tokens(read_notation("?al'i sav'Ar-e kaSt'i , S'od .")[0].words)
-    assert t.symbols == "<bos> a l i <sp> s a v ɑ r e <sp> k a ʃ t i , ʃ o d . <eos>".split()
+    assert t.symbols == ["<bos>", "a", "l", "i", "<sp>", "s", "a", "v", "ɑ", "r", "e", "<sp>", "k", "a", "ʃ", "t", "i", ",", "ʃ", "o", "d", ".", "<eos>"]
     assert t.stress == [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0]
 
 
 def test_tiny_variant_of_a_word_and_of_an_ending():
     table = {"kaSti": phones_tiny.Variant(((1, 2),), (2,)), "~aS": phones_tiny.Variant(None, (-2,))}
     t = phones_tiny.tokens(read_notation("kaSt'i ket'AbaS .")[0].words, ".", table)
-    assert t.symbols == "<bos> k a <sp> ʃ t i <sp> k e t ɑ b <sp> a ʃ . <eos>".split()
+    assert t.symbols == ["<bos>", "k", "a", "<sp>", "ʃ", "t", "i", "<sp>", "k", "e", "t", "ɑ", "b", "<sp>", "a", "ʃ", ".", "<eos>"]
     assert t.silent == [3, 13] and t.stress[2] == 2 and t.stress[6] == 0
     assert special(table, "yaS") is None                              # the ending needs a word before it
     v = phones_tiny.Variant(((1, 2),), (2,), ",", 1.5)
@@ -172,7 +183,7 @@ def test_pokka_spelling(compiler, text, want):
     ls = lines(compiler.compile(text), grammar=compiler.grammar)
     got = phones_pokka.text(ls[0].words, "." if want.endswith(".") else ",")
     assert got.text.rstrip("،.") == want.rstrip(".")
-    assert [got.text[a:b] for a, b in got.spans][0] == want.split()[0]
+    assert got.text[slice(*got.spans[0])] == want.split()[0]
 
 
 def test_pokka_spells_phones_written_by_hand():
@@ -203,13 +214,13 @@ class FakeVoice:
     def __init__(self):
         self.said, self.threads = [], set()
 
-    def key(self, phrase, forms={}):
+    def key(self, phrase, forms=NONE):
         return " ".join(w.said for w in phrase.words) + phrase.mark + str(dict(forms))
 
     def forms(self, word):
         return [1, 2, 3]
 
-    def render(self, phrase, p, forms={}):
+    def render(self, phrase, p, forms=NONE):
         self.said.append([w.said for w in phrase.words])
         self.threads.add(threading.get_ident())
         n = len(phrase.words)
@@ -222,7 +233,7 @@ def _line(n, breaks=()):
 
 
 def test_cuts_only_at_breaks():
-    sizes = lambda ls, first=4, longest=8: [len(p.words) for p in phrases(ls, first, longest)]         # noqa: E731
+    sizes = lambda ls, first=4, longest=8: [len(p.words) for p in phrases(ls, first, longest)]
     assert sizes([_line(20)]) == [20]                                 # no break allowed: one piece, however long
     assert sizes([_line(20, (2, 9, 15))]) == [3, 7, 6, 4]
     assert sizes([_line(20, (6,))]) == [7, 13]                        # the first break after the wish
@@ -297,7 +308,7 @@ class FakeEar:
 
 
 class Stubborn(FakeVoice):
-    def render(self, phrase, p, forms={}):
+    def render(self, phrase, p, forms=NONE):
         raw = super().render(phrase, p)
         self.said[-1] = dict(forms)
         n = len(raw.audio) // 2 * 2

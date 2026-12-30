@@ -22,6 +22,7 @@ from . import audio as dsp
 from .base import Backend, Phrase
 from .style import Prosody, Style
 
+NEUTRAL = Style()
 COMMA, STOP, PARAGRAPH, TAIL = 0.18, 0.35, 0.70, 0.10       # seconds of silence after a chunk; TAIL ends the whole
 
 
@@ -149,7 +150,7 @@ class Speaker:
         return x, spans
 
     # --------------------------------------------------------------------------------- a text
-    def stream(self, lines: Sequence[Line], style: Style = Style(), ahead: int = 2) -> Iterator[Chunk]:
+    def stream(self, lines: Sequence[Line], style: Style = NEUTRAL, ahead: int = 2) -> Iterator[Chunk]:
         """Chunks in order. The first is made in the calling thread, `ahead` more while the caller plays (0: none)."""
         plan, p = self.plan(lines), style.prosody(self.backend.limits)
         if not plan:
@@ -175,7 +176,7 @@ class Speaker:
         words = [WordTime(w.text, w.said, round(at + s, 3), round(at + e, 3), w.start, w.end) for w, (s, e) in zip(phrase.words, spans)]
         return Chunk(np.concatenate([x, dsp.silence(pause)]), words, round(at, 3), last)
 
-    def say(self, lines: Sequence[Line], style: Style = Style()) -> Speech:
+    def say(self, lines: Sequence[Line], style: Style = NEUTRAL) -> Speech:
         chunks = list(self.stream(lines, style, ahead=1))
         if not chunks:
             return Speech(dsp.silence(TAIL))

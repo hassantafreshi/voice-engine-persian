@@ -14,7 +14,19 @@ import time
 from dataclasses import replace
 
 import numpy as np
-from common import FRAMES, HELD_OUT, NEUTRAL, homographs, judge, listeners, phrase, sample, voice
+from common import (
+    FRAMES,
+    HELD_OUT,
+    NEUTRAL,
+    WRITTEN,
+    homographs,
+    judge,
+    listeners,
+    phrase,
+    sample,
+    voice,
+    written,
+)
 
 from pve.codegen.phones_piper import Form
 from pve.codegen.phones_speech import read_notation
@@ -35,11 +47,19 @@ def obey(a) -> None:
         if len(ears) < 2:
             raise SystemExit("--accurate needs two recognisers in PVE_VERIFIER")
         checker, ears = ears[0], ears[1:]
-    good = sure = heard = 0
+    compiler = None
+    if b.kind == "pokka":
+        from pve.compiler import Compiler
+        compiler = Compiler.load()
+    n = good = sure = heard = 0
     bad = []
     for x in items:
-        for f in HELD_OUT if a.held_out else FRAMES:
-            ph, at = phrase(f, x.word)
+        for f in WRITTEN if compiler else HELD_OUT if a.held_out else FRAMES:
+            made = written(compiler, f, x) if compiler else phrase(f, x.word)
+            if made is None:
+                continue
+            ph, at = made
+            n += 1
             speak = Checked(b, checker, find=lambda _, at=at, x=x: [Doubt(at, x.rivals)]) if a.accurate else b
             m = judge(ears, speak.render(ph, NEUTRAL), ph, at, [x.word.phones, *x.rivals])
             if a.accurate:
@@ -49,7 +69,6 @@ def obey(a) -> None:
             heard += m >= CONFIDENT
             if m <= 0:
                 bad.append(f"{x.word.phones}({m:.1f})")
-    n = len(items) * 2
     print(f"{a.voice}{', checked' if a.accurate else ''}: {good}/{n} = {100 * good / n:.1f} % said as asked; of the {sure} confident judgements {100 * heard / max(sure, 1):.1f} %"
           + (f"; {np.mean(tries):.2f} renderings on average" if tries else "") + f"; wrong: {' '.join(bad)}", flush=True)
 
@@ -173,7 +192,7 @@ def latency(a) -> None:
             total.append(time.perf_counter() - t)
             cpu.append(time.process_time() - c)
             seconds = sum(len(x.audio) for x in chunks) / 24000
-        q = lambda v: f"{1000 * np.median(v):.0f}/{1000 * np.quantile(v, 0.95):.0f}"                 # noqa: E731
+        q = lambda v: f"{1000 * np.median(v):.0f}/{1000 * np.quantile(v, 0.95):.0f}"
         print(f"{a.voice}, {name}: first sound {q(first)} ms, all {q(total)} ms, cpu {1000 * np.median(cpu):.0f} ms, {seconds:.1f} s of sound in {len(chunks)} chunks"
               f"   (p50/p95 of {a.repeat}, {os.environ.get('PVE_THREADS', '2')} threads, load {os.getloadavg()[0]:.1f})", flush=True)
 

@@ -100,8 +100,9 @@ def _letters(w: Spoken) -> tuple[str, tuple[str, ...]]:
 
 def _different(w: Spoken, letters: str, chunks: tuple[str, ...], always: bool) -> set[int]:
     """Letters whose vowel tells the chosen reading from a more or equally usual one."""
-    chosen = w.source.reading
-    lex = lambda r: r.scores.get("lex", -20.0)                        # noqa: E731
+    if w.source is None or (chosen := w.source.reading) is None:
+        return set()
+    lex = lambda r: r.scores.get("lex", -20.0)
     others = sorted((r for r in w.source.readings if r.phones != chosen.phones), key=lex, reverse=True)
     out: set[int] = set()
     for r in others:

@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from pve.engine import Engine   # noqa: E402
+from pve.engine import Engine
 
 SAMPLES = [
     ("01_homographs", "علی سوار کشتی شد و برای تماشای کشتی به ورزشگاه رفت.", {}),

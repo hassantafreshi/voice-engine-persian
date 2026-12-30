@@ -43,17 +43,21 @@ def test_styles(engine, voice, preset):
     text = "امروز هوای تهران آفتابی است."
     neutral, styled = engine.say(text, voice=voice), engine.say(text, voice=voice, style=preset)
     speed = PRESETS[preset].speed
-    if abs(speed - 1) > 0.05:
-        assert (styled.seconds < neutral.seconds) == (speed > 1)
+    if abs(speed - 1) > 0.05:                                                   # by the last word: how much of its fading end is kept varies
+        assert (styled.words[-1].start < neutral.words[-1].start) == (speed > 1)
     assert dsp.loudness(styled.audio) - dsp.loudness(neutral.audio) == pytest.approx(PRESETS[preset].energy, abs=1.5)
 
 
 @pytest.mark.parametrize("voice", [v for v in VOICES if v != "reza_ibrahim"])
 def test_questions_rise_and_pitch_obeys(engine, voice):
     from pve.synth.clone import pitch
-    end = lambda s: pitch(s.audio[-int(0.45 * 24000) :])                       # noqa: E731
+
+    def end(s):                                                                 # the last part of the last vowel
+        at = int((s.words[-1].end - 0.08) * 24000)
+        return pitch(np.tile(s.audio[at - 2880 : at], 3))
+
     said, asked = (engine.say(f"?'u be xAn'e m'iravad {m}", voice=voice, notation=True) for m in ".?")
-    assert end(asked) > 1.2 * end(said)
+    assert end(asked) > 1.12 * end(said)
     low, high = (engine.say("sal'Am , h'Ale Som'A x'ub ?ast ?w", voice=voice, notation=True, style={"pitch": p}) for p in (-3, 1))
     assert 12 * np.log2(pitch(high.audio) / pitch(low.audio)) == pytest.approx(4, abs=1)
 

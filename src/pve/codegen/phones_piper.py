@@ -31,7 +31,7 @@ class Form:
 
     @classmethod
     def of(cls, d: Mapping) -> Form:
-        return cls(**{k: tuple(v) if k == "cut" else v for k, v in d.items()})
+        return cls(**{**d, "cut": tuple(d.get("cut", ()))})
 
     def json(self) -> dict:
         return {f.name: list(v) if isinstance(v, tuple) else v for f in fields(self) if (v := getattr(self, f.name)) != f.default}

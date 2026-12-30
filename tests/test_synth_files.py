@@ -6,9 +6,23 @@ import logging
 import numpy as np
 import pytest
 
-from pve.models import DEFAULT_VOICE, DownloadError, ModelMissing, Registry, UnknownVoice
+from pve.models import (
+    DEFAULT_VOICE,
+    DownloadError,
+    ModelMissing,
+    Registry,
+    UnknownVoice,
+)
 from pve.synth import audio as dsp
-from pve.synth.clone import ClipError, CloneStore, ConsentError, Target, check_clip, check_consent, pitch
+from pve.synth.clone import (
+    ClipError,
+    CloneStore,
+    ConsentError,
+    Target,
+    check_clip,
+    check_consent,
+    pitch,
+)
 from pve.synth.speaker import Speaker
 
 
@@ -121,6 +135,7 @@ def test_good_clips():
     c = check_clip(dsp.wav(voice_like(7, 120)), FakeConverter())
     assert c.f0 == pytest.approx(120, rel=0.03) and not c.warnings and dsp.loudness(c.audio) == pytest.approx(-20, abs=0.3)
     assert check_clip(dsp.wav(voice_like(4.2, 120)), FakeConverter()).warnings
+    assert "only one person" in check_clip(dsp.wav(voice_like(3.5, 120)), FakeConverter()).warnings[-1]
     assert len(check_clip(dsp.wav(voice_like(30, 120)), FakeConverter()).audio) <= 10 * 24000
 
 

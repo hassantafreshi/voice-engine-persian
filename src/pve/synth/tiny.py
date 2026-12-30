@@ -15,7 +15,15 @@ import numpy as np
 from ..codegen.phones_speech import Spoken
 from ..codegen.phones_tiny import MARKS, Tokens, Variant, forms, tokens
 from ..phonemes import VOWELS
-from .base import Phrase, Raw, SynthesisError, fixed_noise, read_variants, session, threads
+from .base import (
+    Phrase,
+    Raw,
+    SynthesisError,
+    fixed_noise,
+    read_variants,
+    session,
+    threads,
+)
 from .graph import open_tiny
 from .style import SEMITONE, Limits, Prosody
 
@@ -57,7 +65,7 @@ class TinyAva:
         if n > self.max_tokens:
             raise SynthesisError(f"a phrase of {n} phones is too long for this voice")
         length, start, end = self._plan(t, phrase, p)
-        one = lambda x: np.array([x], np.float32)                                      # noqa: E731
+        one = lambda x: np.array([x], np.float32)
         audio, frames = self.session.run(["audio", "durations"], {
             "tokens": np.array([[self.ids[s] for s in t.symbols]], np.int64), "stress": np.array([t.stress], np.int64), "voice": np.array([self.voice], np.int64),
             "speed": one(p.speed), "pitch_shift": one(p.pitch * SEMITONE), "pitch_range": one(p.range), "dur_mul": length[None], "f0_from": start[None],

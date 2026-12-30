@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from functools import lru_cache
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -97,7 +98,7 @@ class Listener:
         skip = np.zeros((len(seqs), size), bool)
         for k, s in enumerate(seqs):
             state[k, 1 : 2 * len(s) : 2] = s
-            skip[k, 3 : 2 * len(s) : 2] = [a != b for a, b in zip(s, s[1:])]
+            skip[k, 3 : 2 * len(s) : 2] = [a != b for a, b in pairwise(s)]
         a = np.zeros((len(seqs), size))
         a[:, :2] = heard[0][state[:, :2]]
         total = np.zeros(len(seqs))
@@ -148,7 +149,7 @@ def errors(want: str, got: str) -> int:
 # ------------------------------------------------------------------------------------------------ features
 @lru_cache(maxsize=1)
 def _mel(bins: int = 80, low: float = 20.0, high: float = 7600.0, size: int = 512, rate: int = 16000) -> np.ndarray:
-    mel = lambda f: 1127.0 * np.log1p(np.asarray(f) / 700.0)                          # noqa: E731
+    mel = lambda f: 1127.0 * np.log1p(np.asarray(f) / 700.0)
     edges = mel(low) + np.arange(bins + 2) * (mel(high) - mel(low)) / (bins + 1)
     m = mel(np.arange(size // 2) * rate / size)
     up = (m[None] - edges[:-2, None]) / (edges[1:-1] - edges[:-2])[:, None]

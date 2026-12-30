@@ -97,7 +97,7 @@ class Voice:
 class Registry:
     directory: Path = field(default_factory=models_dir)
     manifest: Path = MANIFEST
-    clones: Path | None = None
+    clones: Path = Path()                    # default: $PVE_CLONES, else beside the models
     models: dict[str, Model] = field(init=False)
     voices: dict[str, Voice] = field(init=False)
     _loaded: dict[str, Backend] = field(init=False, default_factory=dict)
@@ -107,7 +107,7 @@ class Registry:
 
     def __post_init__(self) -> None:
         self.directory = Path(self.directory)
-        self.clones = Path(self.clones) if self.clones else clones_dir() if "PVE_CLONES" in os.environ else self.directory / "clones"
+        self.clones = Path(self.clones) if self.clones != Path() else clones_dir() if "PVE_CLONES" in os.environ else self.directory / "clones"
         d = json.loads(self.manifest.read_text("utf-8"))
         self.models = {k: Model(k, tuple(File(**f) for f in m["files"]), m["licence"], m["source"], m.get("package", "")) for k, m in d["models"].items()}
         self.voices = {v["id"]: Voice(**v) for v in d["voices"]}

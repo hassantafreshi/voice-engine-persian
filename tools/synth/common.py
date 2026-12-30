@@ -16,10 +16,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from pve.codegen.phones_speech import Line, Spoken, read_notation, stress   # noqa: E402
-from pve.synth.base import Phrase, Raw                                      # noqa: E402
-from pve.synth.listen import Listener                                       # noqa: E402
-from pve.synth.style import Prosody                                         # noqa: E402
+from pve.codegen.phones_speech import Line, Spoken, read_notation, stress
+from pve.ir import Ezafe
+from pve.synth.base import Phrase, Raw
+from pve.synth.listen import Listener
+from pve.synth.style import Prosody
 
 FRAMES = ("?al'i g'oft {} x'ub ?ast .", "?'in kalam'e , {} , ?'ast .")                 # for choosing a form
 HELD_OUT = ("m'an {} rA ?az ?'ab'i d'idam .", "?'u g'oft , {} , va r'aft .")             # for judging the choice
@@ -41,6 +42,23 @@ def phrase(frame: str, word: Spoken) -> tuple[Phrase, int]:
     words = list(line.words)
     words[at] = replace(word, brk=words[at].brk)
     return Phrase(tuple(words), line.contour), at
+
+
+WRITTEN = ("علی گفت {} خوب است.", "این کلمه، {}، است.")
+
+
+def written(compiler, frame: str, item: Item) -> tuple[Phrase, int] | None:
+    """The same from a text, for a voice that reads letters: the spelling, with the wanted reading chosen by force."""
+    from pve.codegen.phones_speech import lines
+
+    u = compiler.compile(frame.format(item.spelling))
+    w = next((w for w in u.words if w.text == item.spelling), None)
+    n = next((i for i, r in enumerate(w.readings) if r.phones == item.word.phones), None) if w else None
+    if w is None or n is None:
+        return None
+    w.chosen, w.ezafe = n, Ezafe.NONE
+    line = lines(u)[0]
+    return Phrase(line.words, line.contour), next(i for i, x in enumerate(line.words) if x.source is w)
 
 
 def _skeleton(p: str) -> str:

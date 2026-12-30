@@ -59,10 +59,10 @@ class Checked:
     def render(self, phrase: Phrase, p: Prosody, forms: Mapping[int, Any] = {}) -> Raw:
         asked = self.find(phrase)
         now = dict(forms) or {d.at: f for d in asked if (f := self.known.get(phrase.words[d.at].said)) is not None}
-        raw = self._render(phrase, p, now)
         if not asked:
             self.last.verdict = Verdict({})
-            return raw
+            return self.voice.render(phrase, p, now)
+        raw = self._render(phrase, p, now)
         best = self.judge(raw, phrase, asked) if raw else {d.at: -np.inf for d in asked}
         tried: dict[int, int] = {}
         tries = 1

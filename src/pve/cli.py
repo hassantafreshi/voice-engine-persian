@@ -82,7 +82,8 @@ def models(a) -> None:
 
 def serve(a) -> None:
     from .engine import Engine
-    from .server import Config, serve as run
+    from .server import Config
+    from .server import serve as run
     config = Config.from_env(host=a.host, port=a.port, voice=a.voice_given, workers=a.workers)
     run(config, lambda: Engine.load(config.voice, corrections=corrections_dir()))
 

@@ -79,7 +79,7 @@ def threads() -> int:
 
 def session(model: bytes | Path, *, folder: Path | None = None, intra: int = 0):
     """`folder`: where the external weights of a graph given as bytes are."""
-    import onnxruntime as ort
+    import onnxruntime as ort  # type: ignore[import-untyped]
 
     o = ort.SessionOptions()
     o.intra_op_num_threads = intra or threads()
@@ -100,7 +100,7 @@ def fixed_noise(size: int, kind: str = "normal") -> np.ndarray:
     return x
 
 
-def read_variants(voice: str, form: type, path: Path = VARIANTS) -> dict[str, Any]:
+def read_variants(voice: str, form: Any, path: Path = VARIANTS) -> dict[str, Any]:
     """The words and endings that this voice says as asked only in another form. Made by tools/synth/calibrate.py."""
     if not path.exists():
         return {}

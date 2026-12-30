@@ -33,6 +33,7 @@ import binascii
 import hmac
 import json
 import logging
+import math
 import os
 import queue
 import re
@@ -113,7 +114,8 @@ class Service:
     """The engine, how many may use it at once, and whether it is ready. The handler below only speaks HTTP."""
 
     def __init__(self, config: Config, load: Callable[[], Engine]):
-        self.config, self._load, self.engine, self.ready = config, load, None, threading.Event()
+        self.config, self._load, self.ready = config, load, threading.Event()
+        self.engine: Engine | None = None
         self._free, self._waiting, self._lock = threading.Semaphore(config.workers), 0, threading.Lock()
 
     def warm(self) -> None:
@@ -147,12 +149,13 @@ class Service:
         """Sound as it is made. A worker is held while there is something to compute, not while the client is slow to
         read: the chunks wait in memory for it."""
         out: queue.SimpleQueue = queue.SimpleQueue()
-        stop = threading.Event()
+        stop, engine = threading.Event(), self.engine
+        assert engine is not None                                              # the handler asks for it only when `ready`
 
         def make() -> None:
             try:
                 with self.turn(lambda: stop.is_set() or gone()):
-                    for c in self.engine.stream(r.text, voice=r.voice, style=r.style, ahead=0, **r.options):
+                    for c in engine.stream(r.text, voice=r.voice, style=r.style, ahead=0, **r.options):
                         out.put(c.audio)
                         if stop.is_set():
                             return
@@ -176,8 +179,8 @@ class Handler(BaseHTTPRequestHandler):
     service: Service
 
     def setup(self) -> None:
-        self.timeout = self.service.config.client_timeout
         super().setup()
+        self.connection.settimeout(self.service.config.client_timeout)
 
     def log_message(self, *a) -> None:                                          # requests are logged by `_speak`, without text
         pass
@@ -239,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ClientGone, BrokenPipeError, ConnectionResetError, TimeoutError):
             log.info("the client hung up")
             self.close_connection = True
-        except Exception as e:                                                   # noqa: BLE001 - every failure gets an answer
+        except Exception as e:
             if has_body and not self._read:
                 self.close_connection = True
             refused = _as_refusal(e)
@@ -260,7 +263,7 @@ class Handler(BaseHTTPRequestHandler):
             raise Refused(401, "the API key is missing or wrong", "invalid_api_key")
 
     def _engine(self) -> Engine:
-        if not self.service.ready.is_set():
+        if self.service.engine is None:
             raise Refused(503, "loading", "loading", {"Retry-After": "2"})
         return self.service.engine
 
@@ -387,7 +390,7 @@ class Handler(BaseHTTPRequestHandler):
         if kind.startswith("multipart/form-data"):
             fields, files = _multipart(self._body(MAX_CLIP, "the recording is missing or larger than 20 MB"), kind)
             clip = files[0] if files else b""
-            consent = {k.removeprefix("consent_"): v for k, v in fields.items() if k.startswith("consent_")}
+            consent: dict[str, Any] = {k.removeprefix("consent_"): v for k, v in fields.items() if k.startswith("consent_")}
             consent["granted"] = consent.get("granted", "").lower() in ("true", "1", "yes")
             d: dict[str, Any] = {**fields, "consent": consent}
         else:
@@ -399,7 +402,7 @@ class Handler(BaseHTTPRequestHandler):
         if not all(isinstance(d.get(k, ""), str) for k in ("name", "gender", "base")):
             raise Refused(400, "name, gender and base are strings")
         with self.service.turn(self._gone):
-            voice, advice = engine.clone(clip, d.get("name", ""), d.get("consent"), d.get("gender", ""), d.get("base", ""))
+            voice, advice = engine.clone(clip, d.get("name", ""), d.get("consent") or {}, d.get("gender", ""), d.get("base", ""))
         self._json({"voice_id": voice.id, "requires_verification": False, "voice": voice.json(), "advice": list(advice)})
 
 
@@ -438,7 +441,7 @@ def _eleven_request(d: dict[str, Any], voice: str) -> Speak:
     if not isinstance(s, dict):
         raise Refused(400, "voice_settings must be an object")
     how = s.get("style")
-    style: dict[str, Any] = {"preset": how} if isinstance(how, str) else {"range": 1 + 0.4 * min(max(how, 0.0), 1.0)} if isinstance(how, (int, float)) and how == how else {}
+    style: dict[str, Any] = {"preset": how} if isinstance(how, str) else {"range": 1 + 0.4 * min(max(how, 0.0), 1.0)} if isinstance(how, (int, float)) and not math.isnan(how) else {}
     if s.get("speed") is not None:
         style["speed"] = s["speed"]
     return Speak(_text(d), voice, Style.of(style))
@@ -447,7 +450,7 @@ def _eleven_request(d: dict[str, Any], voice: str) -> Speak:
 def _format(name: str) -> tuple[str, int, int]:
     m = FORMAT.fullmatch(name)
     rate = int(m[2] or (44100 if m[1] == "mp3" else 24000)) if m else 0
-    if rate not in RATES or m[1] == "mp3" and rate not in (16000, 22050, 24000, 32000, 44100, 48000) or m[3] and not 16 <= int(m[3]) <= 320:
+    if m is None or rate not in RATES or m[1] == "mp3" and rate not in (16000, 22050, 24000, 32000, 44100, 48000) or m[3] and not 16 <= int(m[3]) <= 320:
         raise Refused(400, "output_format is one of wav_24000, pcm_16000, pcm_22050, pcm_24000, pcm_44100, mp3_22050_32, mp3_44100_128, opus_48000_64 ...", "invalid_output_format")
     return m[1], rate, int(m[3] or 0)
 

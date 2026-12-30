@@ -25,7 +25,7 @@ import shutil
 import threading
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -45,8 +45,8 @@ PROMPT = 4.0                                     # seconds of the clip that the 
 CLIPPED = 0.002                                  # share of samples at full scale
 QUIETEST = -45.0                                 # LUFS
 LEAST_SNR = 15.0                                 # dB between speech and the pauses in the clip
-ONE_SPEAKER = 0.55                               # least cosine between the voice print of a part and the rest: finds 9 of 10 clips with two
-                                                 # speakers and refuses 1 of 25 with one
+ONE_SPEAKER = 0.55                               # least cosine between the voice print of a part and the rest. On Common Voice clips long enough to
+                                                 # tell, it refuses 2 of 21 with one speaker and finds 26 of 30 with two: a help, not a proof
 SILENCE_TOKEN, TOKEN_RATE = 4299, 25
 _ID = re.compile(r"clone_[0-9a-f]{12}")
 
@@ -150,7 +150,7 @@ def pitch(x: np.ndarray, rate: int = dsp.RATE) -> float:
     window = np.fft.irfft(np.abs(np.fft.rfft(np.hanning(size), 2 * size)) ** 2)[:size]
     r = np.fft.irfft(np.abs(np.fft.rfft(f, 2 * size, 1)) ** 2, axis=1)[:, :size] / np.maximum(window, 1e-3 * window[0])
     r /= np.maximum(r[:, :1], 1e-12)
-    low, high = 8000 // 400, 8000 // 65
+    low, high = 8000 // 500, 8000 // 65
     part = r[:, low:high]
     best = part.max(1)
     first = (part >= 0.9 * best[:, None]).argmax(1)          # the shortest good period: not an octave below
@@ -186,9 +186,11 @@ def check_clip(data: bytes, converter: Converter) -> Clip:
     if loud - float(np.percentile(level, 5)) < LEAST_SNR:
         raise ClipError("there is noise or music behind the voice: record in a quiet room")
     x = _cut(x, level, LONGEST)
-    if (same := _one_speaker(x, converter)) < ONE_SPEAKER:
+    if (same := _one_speaker(x, converter)) is not None and same < ONE_SPEAKER:
         raise ClipError(f"there seems to be more than one speaker in the recording (likeness of its parts {same:.2f})")
-    warnings = () if speech >= ADVISED else (f"{speech:.1f} s of speech work, {ADVISED:.0f} to {LONGEST:.0f} s give a closer likeness",)
+    warnings: tuple[str, ...] = () if speech >= ADVISED else (f"{speech:.1f} s of speech work, {ADVISED:.0f} to {LONGEST:.0f} s give a closer likeness",)
+    if same is None:
+        warnings += ("too short to check that only one person speaks",)
     return Clip(x * np.float32(10 ** ((-20 - dsp.loudness(x)) / 20)), pitch(x), warnings)
 
 
@@ -200,8 +202,8 @@ def _cut(x: np.ndarray, level: np.ndarray, seconds: float) -> np.ndarray:
     return dsp.fade(x[: (n - 50 + int(level[n - 50 : n].argmin())) * dsp.RATE // 50])
 
 
-def _one_speaker(x: np.ndarray, converter: Converter, window: float = 1.6) -> float:
-    """Least cosine between the voice print of a part and that of the rest."""
+def _one_speaker(x: np.ndarray, converter: Converter, window: float = 1.6) -> float | None:
+    """Least cosine between the voice print of a part and that of the rest; None: too little speech to tell (shorter parts mislead)."""
     size = int(window * dsp.RATE)
     speech = _levels(x)
     speech = x[: len(speech) * dsp.RATE // 50].reshape(len(speech), -1)[speech > np.percentile(speech, 95) - 25].reshape(-1)      # a pause has no voice print
@@ -211,7 +213,7 @@ def _one_speaker(x: np.ndarray, converter: Converter, window: float = 1.6) -> fl
         v = converter.analyse(p).print.reshape(-1).astype(np.float64)
         prints.append(v / np.linalg.norm(v))
     if len(prints) < 2:
-        return 1.0
+        return None
     all_ = np.stack(prints)
     return float(min((all_[i] @ (r := np.delete(all_, i, 0).mean(0))) / np.linalg.norm(r) for i in range(len(prints))))
 
@@ -251,8 +253,8 @@ class CloneStore:
         if under.base:
             raise ClipError("a cloned voice cannot be the base of another one")
         backend = self.registry.backend(under.id)
-        whole, part = converter.analyse(found.audio), converter.analyse(_cut(found.audio, _levels(found.audio), PROMPT))
-        target = Target(part.tokens, whole.print, part.features)       # the print is of all the speech, the rest costs time
+        whole, short = converter.analyse(found.audio), converter.analyse(_cut(found.audio, _levels(found.audio), PROMPT))
+        target = Target(short.tokens, whole.print, short.features)       # the print is of all the speech, the rest costs time
         gain = self._gain(Converted(backend, converter, target))
         voice_id = "clone_" + secrets.token_hex(6)
         record = {"id": voice_id, "name": name, "gender": gender or under.gender, "backend": "s3gen", "model": "s3gen-turbo-q4", "speaker": None, "base": under.id,
@@ -324,7 +326,7 @@ def read_clones(folder: Path) -> dict[str, Voice]:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 __all__ = ["Clip", "ClipError", "CloneStore", "ConsentError", "Converted", "Converter", "Target", "check_clip", "check_consent", "pitch", "read_clones"]

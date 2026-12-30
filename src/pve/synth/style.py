@@ -84,7 +84,7 @@ class Style:
         known = {f.name for f in fields(cls)}
         given = {("preset" if k == "style" else k): v for k, v in value.items()}
         if unknown := given.keys() - known:
-            raise ValueError(f"unknown style parameter {sorted(unknown)[0]!r}; known: {', '.join(sorted(known))}")
+            raise ValueError(f"unknown style parameter {min(unknown)!r}; known: {', '.join(sorted(known))}")
         return cls(**given)
 
     def prosody(self, limits: Limits = Limits()) -> Prosody:

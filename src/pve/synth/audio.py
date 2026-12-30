@@ -140,7 +140,7 @@ def fade(x: np.ndarray, rate: int = RATE, seconds: float = 0.005) -> np.ndarray:
 
 
 def silence(seconds: float, rate: int = RATE) -> np.ndarray:
-    return np.zeros(int(round(max(0.0, seconds) * rate)), np.float32)
+    return np.zeros(round(max(0.0, seconds) * rate), np.float32)
 
 
 # ------------------------------------------------------------------------------------------------ formats
@@ -182,7 +182,7 @@ def read_wav(data: bytes) -> tuple[np.ndarray, int]:
     width = bits // 8
     body = body[: len(body) - len(body) % (width * channels or 1)]
     if kind == 3 and bits == 32:
-        x = np.frombuffer(body, "<f4").astype(np.float32)
+        x: np.ndarray = np.frombuffer(body, "<f4").astype(np.float32)
     elif kind == 1 and bits == 16:
         x = np.frombuffer(body, "<i2").astype(np.float32) / 32768
     elif kind == 1 and bits == 32:
@@ -208,7 +208,7 @@ def decode(data: bytes, rate: int = RATE, seconds: float = 120.0) -> tuple[np.nd
     if not (exe := ffmpeg()):
         raise ValueError("only WAV can be read here: ffmpeg is not installed")
     run = subprocess.run([exe, "-v", "error", "-nostdin", "-protocol_whitelist", "pipe", "-i", "pipe:0", "-t", str(seconds), "-f", "f32le", "-ac", "1", "-ar", str(rate), "pipe:1"],
-                         input=data, capture_output=True, timeout=60)
+                         input=data, capture_output=True, timeout=60, check=False)
     if run.returncode or not run.stdout:
         raise ValueError("the file is not audio that ffmpeg can read")
     return np.frombuffer(run.stdout, "<f4").astype(np.float32), rate
@@ -246,27 +246,29 @@ def _pipe(command: list[str], chunks: Iterable[np.ndarray]) -> Iterator[bytes]:
     import threading
 
     p = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    sink, source = p.stdin, p.stdout
+    assert sink is not None and isinstance(source, io.BufferedReader)
     failed: list[BaseException] = []
 
     def feed() -> None:
         try:
             for x in chunks:
-                p.stdin.write(pcm16(x))
-                p.stdin.flush()
+                sink.write(pcm16(x))
+                sink.flush()
         except BrokenPipeError:
             pass
         except BaseException as e:                                       # noqa: BLE001 - raised again below
             failed.append(e)
         finally:
             try:
-                p.stdin.close()
+                sink.close()
             except OSError:
                 pass
 
     t = threading.Thread(target=feed, daemon=True)
     t.start()
     try:
-        while data := p.stdout.read1(65536):
+        while data := source.read1(65536):
             yield data
         t.join()
         if failed:

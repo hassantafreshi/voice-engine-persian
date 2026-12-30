@@ -26,10 +26,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from ..ir import Break, Ezafe, Kind, Reading, Sentence, Utterance, Word
+from ..ir import Break, Ezafe, Reading, Sentence, Utterance, Word
 from ..passes.postlex import Style, surface
 from ..phonemes import VOWELS, ezafe_form, is_valid
 
+STANDARD = Style()
 DATA = Path(__file__).resolve().parents[1] / "data"
 CONTOURS = ("statement", "yes-no question", "wh-question", "exclamation", "command", "open")
 
@@ -158,7 +159,7 @@ def contour(sentence: Sentence, grammar=None) -> str:
     return {"?": "yes-no question", "؟": "yes-no question", "!": "exclamation", "": "open"}.get(sentence.terminal, "statement")
 
 
-def lines(utterance: Utterance, style: Style = Style(), grammar=None) -> list[Line]:
+def lines(utterance: Utterance, style: Style = STANDARD, grammar=None) -> list[Line]:
     out: list[Line] = []
     for n, s in enumerate(utterance.sentences):
         words: list[Spoken] = []

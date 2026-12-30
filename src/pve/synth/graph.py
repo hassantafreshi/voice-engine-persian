@@ -102,7 +102,7 @@ class Node:
         return n
 
     def dump(self) -> bytes:
-        s = lambda number, xs: b"".join(_msg(number, x.encode()) for x in xs)                       # noqa: E731
+        s = lambda number, xs: b"".join(_msg(number, x.encode()) for x in xs)
         return s(1, self.inputs) + s(2, self.outputs) + s(3, [self.name]) + s(4, [self.op]) + self.rest
 
 

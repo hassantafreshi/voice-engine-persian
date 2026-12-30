@@ -102,8 +102,8 @@ def forms(w: Spoken) -> list[Variant]:
         out += [Variant(None, (c,)) for c in (v + 1, v + 2, v, v - 1)]
         out += [Variant(((v, 1),), (v + 1,)), Variant((), (v + 1,)), Variant(None, (v, v + 1)), Variant(None, (v + 1, v + 2))]
     first = 2 if w.phones[:1] == "?" else 1                   # a gap before the first sound would do nothing
-    seen: list[Variant] = [Variant(), Variant(((w.stress if w.stress >= 0 else last, 1),))]
-    return [x for x in out if all(first <= c < len(w.phones) for c in x.cut) and x not in seen and not seen.append(x)]
+    usual = (Variant(), Variant(((w.stress if w.stress >= 0 else last, 1),)))
+    return [x for x in dict.fromkeys(out) if all(first <= c < len(w.phones) for c in x.cut) and x not in usual]
 
 
 __all__ = ["BOS", "EOS", "GAP", "MARKS", "SYMBOL", "Tokens", "Variant", "forms", "tokens"]

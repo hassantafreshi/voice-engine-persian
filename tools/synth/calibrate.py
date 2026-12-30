@@ -14,7 +14,17 @@ import os
 import time
 
 import numpy as np
-from common import FRAMES, HELD_OUT, NEUTRAL, homographs, judge, listeners, phrase, sample, voice
+from common import (
+    FRAMES,
+    HELD_OUT,
+    NEUTRAL,
+    homographs,
+    judge,
+    listeners,
+    phrase,
+    sample,
+    voice,
+)
 
 from pve.codegen.phones_piper import Form
 from pve.codegen.phones_tiny import Variant
@@ -54,7 +64,7 @@ def endings(b: Bench, items: list, n: int) -> dict:
         if len(mine) < 12:
             continue
         choose, test = mine[: len(mine) // 2], mine[len(mine) // 2 :]
-        rate = lambda form, xs, fs: float(np.mean([m > 0 for x in xs for m in b.margins(x, form, fs)]))         # noqa: E731
+        rate = lambda form, xs, fs: float(np.mean([m > 0 for x in xs for m in b.margins(x, form, fs)]))
         base = rate(None, choose, FRAMES)
         if base >= 0.95:
             print(f"-{e}: {100 * base:.0f} % as asked, nothing to do", flush=True)

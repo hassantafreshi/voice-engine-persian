@@ -29,7 +29,7 @@ class Pokka:
     def __init__(self, folder: Path, voice: str = "fa", temperature: float = 0.25):
         os.environ.setdefault("RAYON_NUM_THREADS", str(threads()))
         try:
-            from pokka import PokkaTTS
+            from pokka import PokkaTTS  # type: ignore[import-untyped]
         except ImportError:
             raise SynthesisError('this voice needs the package pokka-tts: pip install "persian-voice-engine[pokka]"') from None
         self.tts = PokkaTTS.from_pretrained(str(folder), variant="mini", backend="cpu")

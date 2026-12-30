@@ -1,4 +1,18 @@
 {
+"mana": {
+"CeSm": {"stress": [[1, 2]]},
+"bolandaS": {"cut": [6]},
+"farzandaS": {"cut": [1, 2]},
+"gard": {"stress": []},
+"jelow": {"cut": [2]},
+"kifaS": {"stress": [[3, 2]]},
+"kuCak": {"cut": [3]},
+"kuCaki": {"cut": [5]},
+"nehAyat": {"stress": [[1, 1]]},
+"pulaS": {"cut": [4]},
+"sereS": {"stress": []},
+"xodaS": {"cut": [2]}
+},
 "parisa": {
 "?a?mAl": {"stress": [[1, 1]], "cut": [2]},
 "?en": {"cut": [2]},
