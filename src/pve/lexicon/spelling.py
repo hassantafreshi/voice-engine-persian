@@ -80,8 +80,10 @@ def _chunks(letter: str, i: int, word: str) -> tuple[str, ...]:
         forms = [c + v for v in SHORT] + [c + c + v for v in SHORT]
         if letter == "ن" and word[i + 1 : i + 2] in ("ب", "پ"):
             forms += ["m" + v for v in SHORT]
-        if letter == "ل" and i > 2 and word[i - 1] == "ا" and word[i + 1 : i + 2] in SUN:
-            forms.append("")                                    # the Arabic article: dArossalAm
+        if letter == "ل" and i and word[i - 1] == "ا" and word[i + 1 : i + 2] in SUN and (i > 2 or i == 1):
+            forms.append("")                                    # the Arabic article: dArossalAm, ?oddin
+        if letter == "ل" and i and word[i - 1] in "ال" and word[i + 1 : i + 2] == "ه":
+            forms += ["lA", "llA"]                              # the A of الله، الهی، الهه has no letter
         return tuple(forms)
     if letter == "آ":
         return ("?A", "A", "yA") if not first else ("?A", "A")
@@ -160,6 +162,27 @@ def alignments(word: str, phones: str, limit: int = 8) -> tuple[tuple[str, ...],
 
     walk(0, 0, ())
     return tuple(out)
+
+
+_SAID_H = re.compile("^(م(توجه|تنبه|شابه|تشابه|وجه|رفه|نزه|واجه|شبه|ثابه|کره|شافه)|گره|زره|فربه|ابله|اله|هفده|هجده|سیه|(گه|نا|آ|ن|جای|خر|در|بار|لشکر)گه|پادشه|"
+                     "(باز|شیر|سود|بهره|فرمان|رای|نان|زیان|آب|یاد|حاصل)ده)$")
+
+
+def silent_h(word: str, phones: str) -> str:
+    """The ه after a final /e/ is a letter, no sound: Sode and not "Sodeh", also inside «چهره‌ها». It is said in «گره», «متوجه»."""
+    if "h" not in phones or "ه" not in word:
+        return phones
+    for al in alignments(word, phones, 1):
+        out, part = list(al), 0
+        for i, c in enumerate(word):
+            if c == ZWNJ:
+                part = i + 1
+                continue
+            last = c == "ه" and al[i] == "h" and i > part + 1 and (i == len(word) - 1 or word[i + 1] == ZWNJ) and out[i - 1][-1:] in ("e", "a")
+            if last and sum(ch in "aeoAiu" for ch in "".join(out[part:i])) > 1 and not _SAID_H.match(word[part : i + 1]):
+                out[i], out[i - 1] = "", out[i - 1][:-1] + "e"
+        return "".join(out)
+    return phones
 
 
 def consistent(word: str, phones: str) -> bool:

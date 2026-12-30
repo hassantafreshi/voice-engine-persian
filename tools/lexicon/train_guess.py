@@ -1,9 +1,10 @@
-"""Letter statistics for `pve.lexicon.guess.RuleGuesser`, from the CC0 shard only.
+"""Letter statistics for `pve.lexicon.guess.RuleGuesser`, from the CC0 shard and the project's own words.
 
     python tools/lexicon/train_guess.py [--data src/pve/data] [--check]
 
---check leaves every tenth word out, prints the accuracy on it and on the Wiktionary words that the CC0
-shard does not contain, and writes nothing.
+The own words count three times: they are names and loan words, the kind that has to be guessed.
+--check leaves every tenth word out (of the own words every fifth, with everything that begins like it), prints the
+accuracy on them and on the Wiktionary words that neither file contains, and writes nothing.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import collections
 import math
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,26 +69,38 @@ def score(g: RuleGuesser, rows, limit: int) -> str:
     return f"top1 {hit / n:.1%}  top3 {in3 / n:.1%}  top5 {in5 / n:.1%}  N={n}"
 
 
+OWN_WEIGHT = 3
+
+
+def fold_of(word: str, folds: int = 5) -> int:
+    """Words that begin alike go into the same fold, so that no inflected form gives its stem away."""
+    return zlib.crc32(word[:4].encode()) % folds
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=ROOT / "src" / "pve" / "data")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     rows = list(words(a.data / "cc0.tsv"))
+    own = list(words(a.data / "own.tsv")) if (a.data / "own.tsv").exists() else []
     if not a.check:
-        train(rows, a.data / "guess.tsv")
+        train(rows + own * OWN_WEIGHT, a.data / "guess.tsv")
         print("guess.tsv", (a.data / "guess.tsv").stat().st_size / 1e6, "MB")
         return
     held = [r for i, r in enumerate(rows) if i % 10 == 0 and sum(e.weight for e in r[1]) >= 2]
     with tempfile.TemporaryDirectory() as d:
         path = Path(d) / "guess.tsv"
-        train([r for i, r in enumerate(rows) if i % 10], path)
+        out = {w for w, _ in held}
+        train([r for i, r in enumerate(rows) if i % 10] + [r for r in own if fold_of(r[0]) and r[0] not in out] * OWN_WEIGHT, path)
         g = RuleGuesser(path)
-        print("held-out CC0 words     ", score(g, held, 1500))
         known = {w for w, _ in rows}
+        print("held-out CC0 words     ", score(g, held, 1500))
+        print("held-out own words     ", score(g, [r for r in own if not fold_of(r[0]) and r[0] not in known], 1500))
+        known |= {w for w, _ in own}
         new = [(w, m) for w, es in words(a.data / "wiktionary.tsv") if w not in known and len(w) > 2
                for m in [[e for e in es if e.weight >= 2]] if m]
-        print("Wiktionary, not in CC0 ", score(g, new, 1500))
+        print("Wiktionary, in neither ", score(g, new, 1500))
         g.BONUS = 0.0
         print("   without the patterns", score(g, new, 1500))
 

@@ -23,6 +23,7 @@ class Analysis:
     weight: float                    # expected number of occurrences in the reference corpus (~3 M words)
     register: str = ""
     source: str = "morph:verb"
+    sense: str = ""
 
 
 @dataclass(slots=True, frozen=True)
@@ -213,6 +214,10 @@ class Verbs:
                 a, b = item.split(":")
                 allowed[a + "ن"].add(b)
             self.preverbs.append((let, ph, dict(allowed)))
+        rows: dict[str, int] = defaultdict(int)
+        for let, *_ in self.table:
+            rows[let + "ن"] += 1
+        self.homographs = {lemma for lemma, n in rows.items() if n > 1}      # کشتن koStan, keStan
         self._pres_of: dict[str, set[tuple[str, str]]] = defaultdict(set)
         for let, ph, plet, pph, _ in self.table:
             for a in ph.split("/"):
@@ -355,6 +360,10 @@ class Verbs:
             return st.phones in pasts or st.register in (COLLOQUIAL, "formal")
         return st.register == COLLOQUIAL or any((p, st.phones) in self._pres_of[st.lemma] for p in pasts)
 
+    def pasts_of(self, lemma: str) -> list[tuple[str, str]]:
+        """(past stem, present stem) of an infinitive written `lemma`."""
+        return sorted(self._pres_of.get(lemma, ()))
+
     def _finish(self, s, j, cuts, borders, st: Stem, sph, reg, pre, pph, feats, wt, pre_ph, preverb, out) -> None:
         rest = s[j:]
         base = st.weight * wt * ((0.03 if st.lemma in preverb[1] else 0.0005) if preverb else 1.0)
@@ -377,12 +386,15 @@ class Verbs:
                 if st.intrans and any(k == "Clitic" for k, _ in end.feats) and end.feats[2][1] != "3Sing":
                     continue
                 emit(_attach(pph, sph, pre) + end.phones, end, {"Tense": "Past", "Mood": "Ind"}, base)
+            if rest == "ه" and pre in ("می", "نمی"):          # می‌خواسته (است)
+                emit(_attach(pph, sph, pre) + "e", End("e", _person("3S"), 0.02), {"Tense": "Past", "Aspect": "Perf", "Mood": "Ind"}, base)
             if rest[:1] == "ه" and len(rest) > 1 and pre in ("", "می", "ن", "نمی", "همی"):   # رفته‌ام، نرفته‌اند
                 for end in PERF_END.get(rest[1:], ()):
                     ph = _attach(pph, sph, pre) + "e"
                     ph = ph[:-1] + end.phones[1:] if end.phones[0] == "<" else ph + end.phones
                     e2 = End(ph, end.feats, end.weight, end.register, (1,))
-                    emit(ph, e2, {"Tense": "Past", "Aspect": "Perf", "Mood": "Ind"}, base * 0.3)
+                    joined = rest[1:] == "ای" and j + 1 not in cuts      # «برآوردهای» is rather برآورد + های
+                    emit(ph, e2, {"Tense": "Past", "Aspect": "Perf", "Mood": "Ind"}, base * (0.01 if joined else 0.3))
             return
         mood = {"": "Ind", "می": "Ind", "نمی": "Ind", "همی": "Ind"}.get(pre, "Sub")
         for end in PRES_END[st.vowel_end].get(rest, ()):
@@ -460,7 +472,8 @@ def _squeeze(word: str) -> tuple[str, frozenset[int]]:
     """The word without its ZWNJs, and where they stood."""
     if ZWNJ not in word:
         return word, frozenset()
-    out, cuts = [], set()
+    out: list[str] = []
+    cuts: set[int] = set()
     for c in word:
         if c == ZWNJ:
             cuts.add(len(out))

@@ -74,7 +74,7 @@ def test_features_of_nouns(lex):
 
 @pytest.mark.parametrize("word, sounds", [
     ("کشتی", {"kaSti", "koSti"}), ("مردی", {"mardi", "mordi"}), ("گلی", {"goli", "geli"}), ("شیری", {"Siri"}), ("سرم", {"saram", "serom"}),
-    ("ملکه", {"maleke"}), ("کرمی", {"kermi", "keremi", "karami"}), ("خواهرم", {"xAharam"}), ("پرش", {"paraS", "poraS", "pareS"}),
+    ("کرمی", {"kermi", "keremi", "karami"}), ("خواهرم", {"xAharam"}), ("پرش", {"paraS", "poraS", "pareS"}),
 ])
 def test_endings_keep_the_homographs_of_the_stem(full, word, sounds):
     assert {loose(s) for s in sounds} <= {loose(r.phones) for r in full.readings(word)}

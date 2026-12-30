@@ -1,7 +1,7 @@
 """Compiled dictionary shards: one sorted text file per licence, searched in place.
 
-A line is  word TAB reading TAB reading ...   and a reading is  phones|pos|weight|register|sense , with
-empty fields at the end left out. "phones+ye" is a word that carries its written ezafe («برای»). Lines
+A line is  word TAB reading TAB reading ...   and a reading is  phones|pos|weight|register|sense|features ,
+with empty fields at the end left out. "phones+ye" is a word that carries its written ezafe («برای»). Lines
 are sorted by the bytes of the word, so a lookup is a binary search in the memory-mapped file: nothing
 is parsed at start-up, the files diff well in git, and a shard is added or removed by its file alone.
 
@@ -12,7 +12,7 @@ stays valid without any of them.
 from __future__ import annotations
 
 import mmap
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +30,7 @@ class ShardInfo:
 
 
 SHARDS = {s.name: s for s in (
+    ShardInfo("own", "project licence", "written by an AI model, reviewed by a second model, not by a native speaker", 1.0, "modern"),
     ShardInfo("wiktionary", "CC BY-SA 4.0", "English and Persian Wiktionary, IPA in English Wikipedia", 1.0, "modern",
               credit="Pronunciations from Wiktionary (en.wiktionary.org, fa.wiktionary.org) and Wikipedia (en.wikipedia.org), by their "
                      "contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changed: converted to the engine's "
@@ -56,6 +57,7 @@ class Entry:
     register: str
     sense: str
     ezafe: bool = False
+    feats: dict[str, str] = field(default_factory=dict)
 
 
 class Shard:
@@ -109,7 +111,7 @@ def parse_entry(text: str, trust: float = 1.0) -> Entry:
         phones = phones[:-3]
     reg = {"l": "literary", "c": "colloquial"}.get(f[3], "") if len(f) > 3 else ""
     return Entry(phones, f[1] if len(f) > 1 else "", float(f[2]) * trust if len(f) > 2 and f[2] else trust, reg,
-                 f[4] if len(f) > 4 else "", ezafe)
+                 f[4] if len(f) > 4 else "", ezafe, dict(x.split("=") for x in f[5].split(",")) if len(f) > 5 else {})
 
 
 def open_shards(data: Path, enabled: set[str] | None) -> list[Shard]:

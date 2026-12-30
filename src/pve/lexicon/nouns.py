@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Callable, Iterable
+from dataclasses import replace
 
 from .spelling import ZWNJ
 from .verbs import COLLOQUIAL, LITERARY, Analysis, End, _squeeze
@@ -90,7 +91,8 @@ _TAIL: dict[str, list[tuple[str, str, dict[str, str], float, str, bool]]] = {
         ("ییه", "yiye", {"Ye": "i"} | _clitic("3S", _COP), 0.0005, COLLOQUIAL, False),
     ],
     E: [
-        ("ی", "", _EZ, 0.1, "", False), ("ای", "?i", _YE, 0.05, "", False), ("ئی", "?i", _YE, 0.003, "", False),
+        ("ی", "", _EZ, 0.1, "", False), ("ای", "?i", _YE, 0.05, "", True), ("ئی", "?i", _YE, 0.003, "", False),
+        ("ای", "?i", _YE, 0.002, "", False),                      # «برندهای» are brands; "a winner" is written «برنده‌ای»
         ("یی", "?i", _YE, 0.003, "", False),
         ("ام", "?am", _clitic("1S", "Poss|Cop"), 0.015, "", False), ("ات", "?at", _clitic("2S"), 0.005, "", False),
         ("اش", "?aS", _clitic("3S"), 0.02, "", False), ("مان", "mAn", _clitic("1P"), 0.005, "", False),
@@ -192,6 +194,19 @@ for _l, _p, _c, _f, _w, _r in _ORDINAL:
         ORDINAL.setdefault(_l + _tl, []).append(
             End(_p + _tp, tuple((_f | _tf).items()), _w * _tw, _tr, (len(_l),), len(_l) if _tn else -1))
 LONGEST = max(len(k) for t in ENDINGS.values() for k in t)
+# What can follow a ZWNJ only as an ending («محدوده‌ای», «پانل‌های»), never as the second half of a compound.
+BOUND = {let for t in ENDINGS.values() for let, ends in t.items() if let.startswith(("ها", "تر")) or any(e.need == 0 for e in ends)}
+
+
+def bound_stem(word: str) -> str:
+    """The stem that the spelling itself cuts off: «پانل» of «پانل‌هایش» and of «پانلهایش»; "" = no such ending."""
+    a, z, b = word.rpartition(ZWNJ)
+    if z and b in BOUND:
+        return bound_stem(a) or a if b in ("ام", "ات", "اش", "ای", "اند") and a.endswith(("ها", "تر")) else a
+    for k in range(3, len(word) - 1):
+        if word[k:] in BOUND and word[k:].startswith(("های", "هام", "هاش", "ترین")) and word[k - 1] != ZWNJ:
+            return word[:k]
+    return ""
 
 
 def sound_class(letters: str, phones: str) -> str:
@@ -220,6 +235,8 @@ def analyse(word: str, stems: Stems) -> list[Analysis]:
         if not rest:
             continue
         head = word[:k]
+        if head.startswith(("می" + ZWNJ, "نمی" + ZWNJ)) and not head.endswith(ZWNJ):      # «می‌توان» is no noun, so no "it is a mitavAn"
+            continue
         for st in stems(head):
             cls = sound_class(head, st.phones)
             for end in ENDINGS[cls].get(rest, ()):
@@ -250,6 +267,13 @@ def analyse(word: str, stems: Stems) -> list[Analysis]:
                     for end in _AFTER_GI.get(rest[2:], ()):
                         if (not cuts or cuts <= {c + 2 for c in end.cuts} | {2}) and (end.need < 0 or end.need + 2 in cuts):
                             out.append(_made(st, st.phones + "gi" + end.phones, end, {"Derived": "gi"}, 0.03))
+        if rest.startswith("ات") and len(head) > 1 and (k < 2 or word[k - 1] != "ی"):      # جمله + ات = جملات
+            for st in stems(head + "ه"):
+                if st.phones[-1:] == "e" and st.pos in ("NOUN", "") and "Derived" not in st.feats:
+                    for end in _AFTER_GAN.get(rest[2:], ()):
+                        if (not cuts or cuts <= {c + 2 for c in end.cuts} | {2}) and (end.need < 0 or end.need + 2 in cuts):
+                            short = replace(st, phones=st.phones[:-1], feats={k: v[:-1] if k == "VariantOf" else v for k, v in st.feats.items()})
+                            out.append(_made(short, short.phones + "At" + end.phones, end, _PL, 0.01))
     return out
 
 
@@ -272,4 +296,11 @@ def _made(st: Analysis, ph: str, end: End, more: dict[str, str] | None = None, k
     register = end.register or st.register
     if st.register == LITERARY:
         register = LITERARY
-    return Analysis(ph, pos or "NOUN", st.lemma, feats, st.weight * end.weight * k, register, "morph:noun")
+    if "VariantOf" in feats:                                      # namunehA is to nemunehA as namune is to nemune
+        main = feats["VariantOf"]
+        tail = ph[len(st.phones) - (end.phones[:1] == "<") :]
+        feats["VariantOf"] = (main[:-1] if end.phones[:1] == "<" else main) + tail
+    if feats.get("Number") and st.pos == "ADJ" and st.feats.get("VerbForm") != "Part":
+        k *= 0.3                                                  # «پرهای» are feathers, not "the full ones"
+    source = "guess" if st.source == "guess" else "morph:noun"
+    return Analysis(ph, pos or "NOUN", st.lemma, feats, st.weight * end.weight * k, register, source, st.sense)

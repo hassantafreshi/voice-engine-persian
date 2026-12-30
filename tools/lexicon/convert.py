@@ -21,6 +21,7 @@ from pve.lexicon.spelling import (
     alignments,
     consistent,
     fold,
+    silent_h,
     well_formed,
 )
 from pve.phonemes import is_valid
@@ -134,7 +135,7 @@ def _checked(word: str, ph: str, tail: str) -> str | None:
         return None
     if word.endswith("ه") and ph[-1] not in "ehao":
         return None                                          # negAh, not the label's "negA"
-    return restore_ow(word, ph) + tail
+    return restore_ow(word, silent_h(word, ph)) + tail
 
 
 _TODAY = ((re.compile("^mota(?=[^aeoAiu])"), "mote", "مت"), (re.compile("(?<=[aeoAiu][^aeoAiu])ag(?=i$|An$|Ani$|i)"), "eg", ""),
@@ -179,7 +180,7 @@ def dictionary_reading(word: str, ph: str, ph_ow: str | None) -> str | None:
         return None
     if not ph_ow:
         p = restore_ow(word, p)
-    return today(word, p) if is_valid(p) else None
+    return today(word, silent_h(word, p)) if is_valid(p) else None
 
 
 def marked_ow(word: str, ph: str, spec: str) -> str:

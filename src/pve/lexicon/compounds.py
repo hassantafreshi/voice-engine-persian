@@ -6,9 +6,12 @@ those of a listed word, so that a compound is a fallback and never competes with
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable, Iterable
 
 from ..ir import Reading
+from .guess import by_pattern
+from .nouns import BOUND
 from .spelling import SUN, ZWNJ
 from .verbs import COLLOQUIAL, Analysis
 
@@ -33,7 +36,6 @@ PREFIXES = (
     ("پسا", "pasA", "NOUN"), ("پاد", "pAd", "NOUN"), ("میان", "miyAn", "NOUN"), ("برون", "borun", "NOUN"), ("درون", "darun", "NOUN"), ("سوء", "su?e", "NOUN"),
     ("فوق", "fowqe", "ADJ"), ("مافوق", "mAfowqe", "ADJ"), ("شبه", "Sebhe", "NOUN"), ("قابل", "qAbele", "ADJ"), ("عدم", "?adame", "NOUN"),
     ("نو", "now", "ADJ"), ("تازه", "tAze", "ADJ"), ("یک", "yek", "ADJ"), ("دو", "do", "ADJ"), ("سه", "se", "ADJ"), ("پاک", "pAk", "ADJ"),
-    ("ال", "?al", "PROPN"),
 )
 _BY_SUFFIX = sorted(SUFFIXES, key=lambda x: -len(x[0]))
 
@@ -80,7 +82,7 @@ def derived(word: str, find: Find) -> list[Analysis]:
         rest = word[len(let):]
         zw = rest.startswith(ZWNJ)
         rest = rest.lstrip(ZWNJ)
-        if not zw and (len(rest) < 4 or let in ("دو", "سه", "یک", "نو", "ال", "ابر", "باز")):
+        if not zw and (len(rest) < 4 or let in ("دو", "سه", "یک", "نو", "ابر", "باز")):
             continue
         for st, share in _shared(find(rest), 3):
             if st.pos == "VERB" and st.feats.get("VerbForm") == "Fin":
@@ -90,6 +92,20 @@ def derived(word: str, find: Find) -> list[Analysis]:
     return out
 
 
+# What is cut (بریدن), not carried (بردن): «شیشه‌بر» SiSebor, but «نامه‌بر» nAmebar, «زمان‌بر» zamAnbar.
+_CUT = frozenset(re.split(" ", "شیشه چوب آهن سنگ کاغذ فلز پارچه گوشت برگ کابل لوله شاخ شاخه ناخن مو پشم نخ فوم ورق کیک نان پیتزا سیم لیزر چمن کاشی سرامیک دم گوش جیب "
+                 "کیف سر میوه یونجه علف درخت ام‌دی‌اف"))
+
+
+def _agent(first: str, last: str) -> list[tuple[Analysis, float]]:
+    """«بر» as the second half of a compound is a verb stem, never the preposition."""
+    if last not in ("بر", "بری"):
+        return []
+    ye, pos = ("i", "NOUN") if last == "بری" else ("", "NOUN")
+    bor = 0.95 if first in _CUT else 0.05
+    return [(Analysis("bor" + ye, pos, "بریدن", {}, 3.0), bor), (Analysis("bar" + ye, pos, "بردن", {}, 3.0), 1 - bor)]
+
+
 def by_zwnj(word: str, find: Find, tail: Find) -> list[Analysis]:
     """«کتاب‌خوان», «گفت‌وگو», «تصمیم‌گیری»: the writer marked the border."""
     out: list[Analysis] = []
@@ -97,6 +113,8 @@ def by_zwnj(word: str, find: Find, tail: Find) -> list[Analysis]:
         if c != ZWNJ:
             continue
         a, b = word[:k], word[k + 1 :]
+        if b in BOUND or a in ("می", "نمی"):                       # an ending or a prefix makes no compound
+            continue
         if b.startswith("و") and len(b) > 2:                       # the linking o of a pair
             for x, p in _shared(find(a), 2):
                 for y, q in _shared(tail(b[1:].lstrip(ZWNJ)), 2):
@@ -104,7 +122,7 @@ def by_zwnj(word: str, find: Find, tail: Find) -> list[Analysis]:
                     pair.pos = "NOUN" if y.pos == "ADJ" else pair.pos
                     out.append(pair)
         for x, p in _shared(find(a), 4):
-            for y, q in _shared(tail(b), 4):
+            for y, q in _agent(a, b) or _shared(tail(b), 4):
                 out.append(_pair(word, x, y, "", 0.02 * p * q))
     return out
 
@@ -127,6 +145,22 @@ def arabic_pair(word: str, find: Find) -> list[Analysis]:
                         out.append(Analysis(x.phones + vowel + joint + rest, "NOUN", word, {}, 0.02 * share * p * q
                                             * (x.weight * y.weight) ** 0.25, "", "morph:compound"))
         k = word.find("ال", k + 1)
+    return out
+
+
+def article(word: str, find: Find) -> list[Analysis]:
+    """«(حجت) الاسلام», «(بین) المللی»: the second half of an Arabic pair, written as a word of its own. After a word
+    its glottal stop is not said (`Liaison`)."""
+    if not word.startswith("ال") or len(word) < 5:
+        return []
+    out = []
+    joint = SUN.get(word[2], "l")
+    for st, p in _shared(find(word[2:]), 2):
+        if st.pos == "VERB" or st.phones[:2] == joint * 2:
+            continue
+        for vowel, share in (("o", 0.6), ("a", 0.4)):
+            out.append(Analysis("?" + vowel + joint + st.phones, st.pos, word, {**st.feats, "Liaison": "1"},
+                                0.006 * share * p * st.weight ** 0.5, "", "morph:compound"))
     return out
 
 
@@ -175,12 +209,30 @@ def _pair(word: str, x: Analysis, y: Analysis, link: str, k: float) -> Analysis:
     return Analysis(_glue(x.phones + link, y.phones, tight), pos, word, feats, w, reg, "morph:compound")
 
 
+def _arabic(letters: str, phones: str) -> bool:
+    """Does a noun look Arabic? Only such words take the tanvin: «احتمالا», «قبلا», not «روزا», «دکترا»."""
+    if re.search("[پچژگ]", letters) or phones[-1] in "aeoAu":
+        return False
+    if len(letters) == 3:                                         # قبل، بعد، ابد، کل: no long vowel inside
+        return re.fullmatch("[^aeoAiu][aeo][^aeoAiu]{2}|[^aeoAiu]a[^aeoAiu][ae][^aeoAiu]|.a?[^aeoAiu][ai][^aeoAiu]", phones) is not None
+    if len(letters) == 2:
+        return phones[-1] == phones[-2]                           # کلا، جدا
+    if letters[-1] == "ت" and phones.endswith("at") and len(letters) > 3:
+        return True
+    same = phones.replace("?", "").replace("ow", "o")
+    return any(p.replace("?", "").replace("ow", "o") == same for p in by_pattern(letters)) or phones.endswith("iyy")
+
+
 def tanvin(word: str, find: Find) -> list[Analysis]:
-    """«احتمالا», «نهایتا»: the adverb written without its mark."""
+    """«احتمالا», «نهایتا»: the adverb written without its mark; «معمولن»: written as it is said."""
+    if len(word) >= 4 and word[-1] == "ن":
+        # the grammar passes know by this role that no ezafe can follow («خوبن», «معمولن»)
+        return [Analysis(a.phones, "ADV", word[:-1] + "ا", {"CliticRole": "Cop"}, a.weight, COLLOQUIAL, "morph:spelling", a.sense)
+                for a in find(word[:-1] + "ا") if a.phones.endswith("an")]
     if len(word) < 4 or word[-1] != "ا":
         return []
     out = [Analysis(a.phones + "an", "ADV", word, {}, a.weight * 0.02, "", "morph:spelling")
-           for a in find(word[:-1]) if a.phones[-1] not in "aeoAu" and a.pos != "PROPN" and "Derived" not in a.feats]
+           for a in find(word[:-1]) if a.pos != "PROPN" and "Derived" not in a.feats and _arabic(word[:-1], a.phones)]
     if word.endswith("تا"):
         out += [Analysis(a.phones[:-1] + "atan", "ADV", word, {}, a.weight * 0.005, "", "morph:spelling")
                 for a in find(word[:-2] + "ه") if a.phones[-1] == "e" and a.pos != "PROPN"]

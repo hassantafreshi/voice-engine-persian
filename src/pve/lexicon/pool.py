@@ -13,10 +13,10 @@ from ..phonemes import canonical
 from .verbs import LITERARY, Analysis
 
 # Which source's way of writing the phones is kept when several agree (gemination, glottal stops).
-PREFER = {"curated": 1e6, "wiktionary": 10.0, "sokhan": 10.0, "aryanpour": 10.0, "cc0": 5.0, "morph": 400.0,
+PREFER = {"curated": 1e6, "own": 50.0, "form": 50.0, "wiktionary": 10.0, "sokhan": 10.0, "aryanpour": 10.0, "cc0": 5.0, "morph": 400.0,
           "moein": 1.0, "dehkhoda": 0.5, "names": 1.0, "geonames": 0.5}
 NAMES = {"geonames", "names"}
-HEADWORDS = {"curated", "wiktionary", "moein", "dehkhoda", "sokhan", "aryanpour"}
+HEADWORDS = {"curated", "own", "wiktionary", "moein", "dehkhoda", "sokhan", "aryanpour"}
 FINITE = ("Person", "Number", "Tense", "Aspect", "Mood", "Polarity", "Clitic", "CliticRole")
 
 
@@ -49,11 +49,17 @@ class Cand:
     weight: float = 0.0
     morph: float = 0.0                       # the part of the weight that the morphology gave
     share: float = 0.0                       # given by hand, in percent
+    top: float = 0.0                         # the largest of the shares given by hand: its meaning is shown
     groups: set[str] = field(default_factory=set)
+    listed_as: set[str] = field(default_factory=set)      # the word classes that a dictionary gives it
     sources: dict[str, None] = field(default_factory=dict)
     registers: dict[str, float] = field(default_factory=dict)
     sense: str = ""
     lemma: str = ""
+    usual: float = 0.0                       # how common the project's own dictionary thinks it is, in its weights
+    count: float = 0.0                       # occurrences in the corpus
+    variant_of: str = ""                     # another way to say that reading, no other word
+    liaison: bool = False                    # loses its glottal stop after a word: «(حجت) الاسلام»
     feats: dict[str, str] = field(default_factory=dict)
     feats_w: float = -1.0
 
@@ -78,6 +84,8 @@ class Pool:
         self.cands: dict[tuple[str, str], Cand] = {}      # (key of the sound, kind of form) -> candidate
         self._pairs: dict[str, list[str]] = {}             # loose key -> strict keys that must stay apart
         self._ow: dict[str, str] = {}                      # key with ow written o -> key of a trusted source
+        self.judged = 0.0                                  # weight of the own dictionary's opinion about the shares
+        self._denied: list[str] = []
 
     def __iter__(self):
         return iter(self.cands.values())
@@ -101,6 +109,64 @@ class Pool:
                             c.phones = {phones[0]: 0.01}
                         self.cands[self.key(c.best_phones), kind] = c
 
+    def splits(self, phones: str) -> bool:
+        """Is the sound one of two that only a doubled consonant tells apart?"""
+        return loose(phones) in self._pairs
+
+    def deny(self, phones: str) -> None:
+        """A reviewer says that nobody reads the word so."""
+        self._denied.append(phones)
+
+    def drop_denied(self) -> None:
+        """Take out what was denied, unless another reviewed source lists it."""
+        gone = {self.key(p) for p in self._denied}
+        for (key, kind), c in list(self.cands.items()):
+            if key not in gone or c.groups & {"curated", "own", "form"} or len(self.cands) < 2:
+                continue
+            if "wiktionary" in c.groups:                       # two sources against one: a rarity
+                c.weight *= 0.1
+            else:
+                del self.cands[key, kind]
+
+    def judge(self, weights: dict[int, float]) -> dict[int, float]:
+        """Mix the shares the own dictionary believes in with the evidence. `weights`: id(candidate) -> weight. Two words
+        written alike: the corpus counts for more from a thousand occurrences on. Two ways to say one word: its labels only
+        show what their maker preferred, so the dictionary decides."""
+        believed = {id(c): c.usual for c in self}
+        for c in self:                                     # «سری»: its "seri" covers serri too, which others tell apart
+            if c.usual and (same := [x for x in self if not x.usual and id(x) in weights and x.groups & HEADWORDS
+                                     and x.best_phones != c.best_phones and loose(x.best_phones) == loose(c.best_phones)]):
+                part = sum(weights[id(x)] for x in same) + weights.get(id(c), 0.0)
+                for x in (c, *same):
+                    believed[id(x)] = c.usual * weights.get(id(x), 0.0) / part if part else 0.0
+        for c in self:                                     # «نشست»: one entry of it means the session and "sat", told apart by hand
+            if c.share and (same := [x for x in self if x is not c and is_finite(x.feats) and id(x) in weights
+                                     and self.key(x.best_phones) == self.key(c.best_phones)]):
+                both = (c, *same)
+                part, usual = sum(weights[id(x)] for x in both), sum(believed[id(x)] for x in both)
+                for x in both:
+                    believed[id(x)] = usual * weights[id(x)] / part if part else 0.0
+        total, all_usual = sum(weights.values()), sum(believed[i] for i in weights)
+        if not self.judged or total <= 0 or all_usual <= 0:
+            return weights
+        n = 1000.0 * self.judged / 6.0
+        mu = 0.65 if any(c.share for c in self) else n / (n + sum(c.count for c in self))
+        out = {i: (1 - mu) * w + mu * total * believed[i] / all_usual for i, w in weights.items()}
+        families: dict[str, list[Cand]] = {}
+        linked = {self.key(c.variant_of) for c in self if c.variant_of}
+        for c in self:
+            if (c.usual or c.variant_of or self.key(c.best_phones) in linked and not is_finite(c.feats)) and id(c) in out:
+                families.setdefault(self.key(c.variant_of or c.best_phones), []).append(c)
+        for family in families.values():
+            if any(c.variant_of for c in family) and (usual := sum(c.usual for c in family)):
+                whole = sum(out[id(c)] for c in family)
+                built = sum(c.morph for c in family)
+                half = 0.5 if built and any(not c.usual for c in family) else 0.0      # «سینماست» was listed with one of the two sounds of «سینما»
+                for c in family:
+                    part = (1 - half) * c.usual / usual + (half * c.morph / built if half else 0.0)
+                    out[id(c)] = 0.1 * out[id(c)] + 0.9 * whole * part
+        return out
+
     def key(self, phones: str) -> str:
         k = loose(phones)
         pair = self._pairs.get(k)
@@ -113,7 +179,7 @@ class Pool:
             feats: dict[str, str] | None = None) -> Cand:
         feats = feats or {}
         key = self.key(phones)
-        if group in ("curated", "wiktionary", "sokhan", "aryanpour"):
+        if group in ("curated", "own", "wiktionary", "sokhan", "aryanpour"):
             if "ow" in key:
                 self._ow.setdefault(key.replace("ow", "o"), key)
         elif "o" in key and "ow" not in key and (key, "") not in self.cands:
@@ -122,13 +188,17 @@ class Pool:
         c = self.cands.setdefault((key, kind), Cand())
         w = max(weight, 0.01)
         c.phones[phones] = c.phones.get(phones, 0.0) + PREFER.get(group, 1.0) * w
-        by_hand = 1e6 if group == "curated" else 1.0
+        by_hand = 1e8 if group == "curated" else 1e4 if group in ("own", "form") else 1.0
         if pos and group not in NAMES:
             c.pos[pos] = c.pos.get(pos, 0.0) + w * by_hand
+            if group != "morph":
+                c.listed_as.add(pos)
         c.registers[register] = c.registers.get(register, 0.0) + w * by_hand
         c.weight += weight
         if group == "morph":
             c.morph += weight
+        elif group == "cc0":
+            c.count += weight
         c.groups.add(group)
         c.sources[source] = None
         if feats and weight > c.feats_w:
@@ -145,10 +215,15 @@ class Pool:
             self.contrast(a.phones for a in nominal)
         for a in analyses:
             old = self.cands.get((self.key(a.phones), ""))
-            own = joined and a.source == "morph:noun" and old is not None and old.groups & HEADWORDS
+            own = joined and a.source == "morph:noun" and old is not None and (
+                old.groups & HEADWORDS or a.feats.get("Clitic") == "2Sing" and old.count > 10 * a.weight)      # «مراقبت» is no "your"
             c = self.add(a.phones, a.pos, a.weight, "morph", a.source, a.register, None if own else a.feats)
             if not own and a.weight >= c.feats_w:
                 c.lemma = a.lemma
+            if not own and a.sense and not c.sense:
+                c.sense = a.sense
+            if "VariantOf" in a.feats and not c.variant_of:
+                c.variant_of = a.feats["VariantOf"]
 
     def settle_finite(self) -> None:
         """A dictionary or the corpus says "miravad" without saying which form it is. If the generator knows the
@@ -160,7 +235,8 @@ class Pool:
         sounds = {k for k, f in finite if f.morph > 0.002 * top}
         for (key, kind), c in list(self.cands.items()):
             listed = c.weight - c.morph
-            if kind or listed <= 0 or c.share or (c.pos.keys() - {"VERB", "PROPN"} and not c.morph):
+            if kind or listed <= 0 or c.share or c.listed_as - {"VERB", "AUX", "PROPN"} or (
+                    c.pos.keys() - {"VERB", "AUX", "PROPN"} and not c.morph):
                 continue
             forms = [f for (k, kd), f in self.cands.items() if k == key and kd not in ("", "Ezafe")]
             total = c.morph + sum(f.morph for f in forms)
@@ -170,10 +246,13 @@ class Pool:
                 if len(sounds) < 2:
                     f.weight += listed * f.morph / total
                     f.groups |= c.groups - {"morph"}
+                f.usual += c.usual * f.morph / total
+                f.sense, f.variant_of = f.sense or c.sense, f.variant_of or c.variant_of
                 f.sources = dict.fromkeys((*f.sources, *(s for s in c.sources if s.startswith("lex:"))))
                 for ph, w in c.phones.items():
                     f.phones[ph] = f.phones.get(ph, 0.0) + w
             if c.morph:
                 c.weight = c.morph + listed * c.morph / total
+                c.usual *= c.morph / total
             else:
                 del self.cands[key, kind]

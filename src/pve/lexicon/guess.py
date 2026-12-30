@@ -15,12 +15,12 @@ import mmap
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 
 from ..phonemes import is_valid
-from .spelling import ZWNJ, _chunks, consistent, well_formed
+from .spelling import ZWNJ, _chunks, alignments, consistent, well_formed
 
 
 class Guesser(Protocol):
@@ -33,7 +33,7 @@ V = "aeoAiu"
 PATTERNS = [(re.compile("^" + "".join("([بتثجحخدذرزسشصضطظعغفقکلمنهوی])" if c in "123" else c for c in let) + "$"), ph) for let, ph in (
     ("م1ا2ه3", "mo1A2e3e"), ("م1ا23ه", "mo1A2e3e"), ("م1ا23ات", "mo1A2e3At"), ("ت12ی3", "ta12i3"), ("ت12ی3ات", "ta12i3At"),
     ("ا1ت2ا3", "?e1te2A3"), ("ا1ت2ا3ی", "?e1te2A3i"), ("ا1ت2ا3ات", "?e1te2A3At"), ("است12ا3", "?este12A3"),
-    ("استا2ا3", "?este2A3e"), ("ان1 2ا3".replace(" ", ""), "?en1e2A3"), ("ا12ا3", "?e12A3"), ("ا12ا3", "?a12A3"),
+    ("است1ا2ه", "?este1A2e"), ("ان1 2ا3".replace(" ", ""), "?en1e2A3"), ("ا12ا3", "?e12A3"), ("ا12ا3", "?a12A3"),
     ("م12و3", "ma12u3"), ("م12و3ه", "ma12u3e"), ("م12و3ی", "ma12u3i"), ("ت1ا23", "ta1A2o3"), ("مت1ا23", "mota1A2e3"),
     ("مست123", "mosta12e3"), ("م1ت23", "mo1ta2e3"), ("مت123", "mota1a22e3"), ("من123", "mon1a2e3"),
     ("م123", "mo1a22e3"), ("م123", "ma12a3"), ("م123", "mo12e3"), ("1ا23", "1A2e3"), ("1ا23ه", "1A2e3e"),
@@ -109,6 +109,20 @@ class RuleGuesser:
                 p[c] = (1 - lam) * p[c] + lam * row.get(c, 0) / total
         return {c: math.log(x) for c, x in p.items() if x > 1e-6}
 
+    def score(self, word: str, phones: str) -> float | None:
+        """Natural-log probability of a reading that somebody else proposes, before `guess` normalises; None: the letters do not fit."""
+        best = None
+        for al in alignments(word, phones, 6):
+            total, prev = 0.0, ""
+            for i, chunk in enumerate(al):
+                if word[i] == ZWNJ:
+                    continue
+                p = self._p(tuple(contexts(word, i, prev)), _chunks(word[i], i, word))
+                total += p.get(chunk, -12.0)
+                prev = chunk or prev
+            best = total if best is None or total > best else best
+        return best
+
     def guess(self, word: str, n: int = 5) -> list[tuple[str, float]]:
         beam: list[tuple[float, str, str]] = [(0.0, "", "")]
         for i, letter in enumerate(word):
@@ -168,7 +182,8 @@ class NeuralGuesser:
 
     def __init__(self, model_dir: Path | str, inner: Guesser, beams: int = 4):
         self.model_dir, self.inner, self.beams = str(model_dir), inner, beams
-        self._model = self._tokenizer = None
+        self._model: Any = None
+        self._tokenizer: Any = None
 
     def guess(self, word: str, n: int = 5) -> list[tuple[str, float]]:
         if self._model is None:
@@ -180,7 +195,7 @@ class NeuralGuesser:
         out = self._model.generate(**enc, num_beams=self.beams, num_return_sequences=min(n, self.beams), max_new_tokens=64,
                                    output_scores=True, return_dict_in_generate=True)
         texts = self._tokenizer.batch_decode(out.sequences, skip_special_tokens=True)
-        found = {}
+        found: dict[str, float] = {}
         for text, score in zip(texts, out.sequences_scores.tolist()):
             ph = re.sub(r"[-\s]", "", text)
             ph = "?" + ph if ph[:1] in tuple(V) else ph

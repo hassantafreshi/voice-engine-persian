@@ -1,6 +1,6 @@
 """Compile the dictionary shards into src/pve/data/.
 
-    python tools/lexicon/build.py --dicts DIR --homorich homorich.pkl --names zarlio-lexicon.jsonl
+    python tools/lexicon/build.py --dicts DIR --homorich homorich.pkl --names zarlio-lexicon.jsonl --own DIR
                                   [--shards cc0,wiktionary,...] [--with sokhan,aryanpour] [--out DIR]
 
 Rerunnable: give newer source files and the same command. One shard per licence; no shard looks at another.
@@ -19,6 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "src")]
+import own as own_words
 from convert import corpus_reading, dictionary_reading, latin_reading, marked_ow
 
 from pve.lexicon.pool import loose as pool_key
@@ -61,23 +62,32 @@ def write(t: Table, path: Path, digits: int = 2) -> tuple[int, int, int]:
             items.append("|".join(f))
         lines.append((word.encode() + b"\t", "\t".join(items).encode()))
     lines.sort()
-    path.write_bytes(b"".join(k + v + b"\n" for k, v in lines))
+    tmp = path.with_suffix(".new")                       # a running engine has the old file mapped: replace it, never truncate it
+    tmp.write_bytes(b"".join(k + v + b"\n" for k, v in lines))
+    tmp.replace(path)
     return len(lines), sum(len(s) for s in t.values()), path.stat().st_size
 
 
+_NO_GLOSS = re.compile(r"\b(form|stem|spelling|plural|degree|participle|transliteration|name of the letter|singular|abbreviation|contraction|"
+                       r"synonym|misspelling|infinitive) (of|in|for)\b|\b(first|second|third)-person\b|a transliteration")
+
+
 def gloss(text: str | None) -> str:
+    """A short meaning; "plural of X", "third-person singular" say what the grammar knows already."""
     if not text:
         return ""
     g = re.sub(r"\(.*?\)", "", text).split(";")[0].split(",")[0].strip(" .:|")
     g = re.sub(r"[\t\n|]+", " ", g)
+    if _NO_GLOSS.search(g):
+        return ""
     return g if len(g) <= 32 else g[:32].rsplit(" ", 1)[0]
 
 
 # ------------------------------------------------------------------------------------------- sources
-def corpus(path: Path) -> tuple[Table, collections.Counter]:
+def corpus(path: Path, split: str) -> tuple[Table, collections.Counter]:
     """Natural frequency of every reading. A sentence written FOR a homograph does not count for that word
     and its inflected forms: those sentences are balanced on purpose, which is how به once became "beh"."""
-    rows = pickle.load(path.open("rb"))
+    rows = [r for r in pickle.load(path.open("rb")) if split == "all" or r["split"] == split]
     raw: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
     natural: collections.Counter = collections.Counter()     # words of the sentences not written for a homograph
     for r in rows:
@@ -215,29 +225,32 @@ def verb_table(counts: collections.Counter, data: Path) -> collections.Counter:
         if line and line[0] != "#":
             f = (line.split("\t") + [""] * 5)[:5]
             if "n=" not in f[4]:
-                n = max(1.0, freq[f[0] + "ن"])
-                f[4] = (f[4] + f" n={n:.0f}").strip()
+                f[4] = (f[4] + f" n={max(1.0, freq[f[0] + 'ن']):.0f}").strip()
             line = "\t".join(f)
         out.append(line)
     (data / "verbs.tsv").write_text("\n".join(out) + "\n", "utf-8")
     return freq
 
 
-def write_sources(data: Path) -> None:
+def write_sources(data: Path, rows: str) -> None:
     """data/sources.json: origin, licence and attribution of every file the package ships."""
-    own_words = "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker"
+    by_model = "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker"
     own = {
-        "curated.tsv": (f"{own_words}; checked against corpus counts", "project licence"),
-        "verbs.tsv": (f"{own_words}; n= counts taken from HomoRich (CC0)", "project licence"),
-        "preverbs.tsv": (own_words, "project licence"),
-        "guess.tsv": ("spelling statistics learned from cc0.tsv alone", "CC0-1.0"),
+        "curated.tsv": (f"{by_model}; checked against corpus counts", "project licence"),
+        "verbs.tsv": (f"{by_model}; n= counts taken from HomoRich (CC0)", "project licence"),
+        "preverbs.tsv": (by_model, "project licence"),
+        "guess.tsv": ("spelling statistics learned from cc0.tsv and own.tsv", "project licence"),
     }
-    files = {n: {"origin": o, "licence": lic} for n, (o, lic) in own.items() if (data / n).exists()}
+    files: dict[str, dict[str, object]] = {n: {"origin": o, "licence": lic} for n, (o, lic) in own.items() if (data / n).exists()}
     for s in SHARDS.values():
         path = data / f"{s.name}.tsv"
         if path.exists():
             files[path.name] = {"origin": s.origin, "licence": s.licence, "on_by_default": s.default,
                                 "words": sum(1 for _ in path.open("rb"))} | ({"credit": s.credit} if s.credit else {})
+    note = "its train rows only" if rows == "train" else "all its rows"
+    for name in ("cc0.tsv", "verbs.tsv"):
+        if name in files:
+            files[name]["counted"] = f"HomoRich, {note}"
     (data / "sources.json").write_text(json.dumps(files, ensure_ascii=False, indent=1) + "\n", "utf-8")
 
 
@@ -245,16 +258,23 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dicts", type=Path, required=True)
     ap.add_argument("--homorich", type=Path)
+    ap.add_argument("--rows", choices=("train", "all"), default="train",
+                    help="rows of HomoRich to count: train keeps its dev and test rows clean for measuring, all is for a product")
     ap.add_argument("--names", type=Path)
-    ap.add_argument("--shards", default="cc0,wiktionary,moein,dehkhoda,geonames,names")
+    ap.add_argument("--own", type=Path, help="directory with words_*.jsonl and senses_*.jsonl")
+    ap.add_argument("--shards", default="own,cc0,wiktionary,moein,dehkhoda,geonames,names")
     ap.add_argument("--with", dest="extra", default="")
     ap.add_argument("--out", type=Path, default=HERE.parents[1] / "src" / "pve" / "data")
     a = ap.parse_args()
     src, want = a.dicts / "src", {x for x in (a.shards + "," + a.extra).split(",") if x}
     a.out.mkdir(parents=True, exist_ok=True)
     report = {}
+    if "own" in want and a.own:
+        problems: list[str] = []
+        report["own"] = own_words.write(own_words.build(a.own, problems), a.out / "own.tsv")
+        print(f"own: {len(problems)} entries whose spelling does not show the reading (kept)")
     if "cc0" in want:
-        table, counts = corpus(a.homorich)
+        table, counts = corpus(a.homorich, a.rows)
         for d in records(src / "wikidata.jsonl"):
             ph = dictionary_reading(fold(d["word"]), d["ph"], d["ph_ow"])
             if ph:
@@ -284,7 +304,7 @@ def main() -> None:
                 if ph:
                     add(table, fold(d["word"]), ph, d.get("pos") or "", 5.0, "", gloss(d.get("gloss")))
             report[extra] = write(table, a.out / f"{extra}.tsv")
-    write_sources(a.out)
+    write_sources(a.out, a.rows)
     for name, (words, readings, size) in report.items():
         print(f"{name:11} {words:7} words {readings:7} readings {size / 1e6:6.2f} MB")
 

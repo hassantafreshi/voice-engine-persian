@@ -27,18 +27,27 @@ from . import compounds, nouns
 from .guess import Guesser, RuleGuesser
 from .marks import compatible, geminate, split_marks
 from .overrides import Override, Overrides
-from .pool import NAMES, Cand, Pool, is_finite, loose
+from .pool import HEADWORDS, NAMES, Cand, Pool, is_finite, loose
 from .spelling import ZWNJ, fold, respell
 from .store import Entry, open_shards
 from .verbs import COLLOQUIAL, LITERARY, Analysis, Verbs
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 FLOOR = 1e-6                       # smallest share a reading may have
+# What speaks for a reading of a word that nobody lists (natural-log units). Fitted by tools/lexicon/fit_unlisted.py on the
+# project's own word list, read without that list and with a guesser that has not seen the word.
+_UNLISTED = {"letters": 0.23, "guessed": 0.26, "guess": -0.34, "morph:noun": 1.3, "morph:verb": 0.31, "morph:split": 0.99, "morph:derived": 0.96,
+             "morph:compound": 1.2, "morph:spelling": 0.11, "names": 1.43, "frequency": 0.07, "spoken": -0.31, "ezafe": -0.21}
+CERTAIN = 0.7                      # below this share the best reading of such a word is reported as a guess
+_PLAIN = ("ها", "های", "هایی", "ی", "شان", "ترین")
+NOISE = 0.003                      # share below which an unexplained reading is no rival of a listed word
 KEEP = 14                          # readings returned for one word, at most
 LONGEST, PARTS = 40, 5             # a longer "word" is no word: it is read piece by piece
-_AGREE = {"wiktionary": 5.0, "sokhan": 5.0, "aryanpour": 5.0, "moein": 1.6, "dehkhoda": 1.3, "morph": 2.0, "names": 1.2}
-_MODERN = {"curated", "cc0", "wiktionary", "sokhan", "aryanpour"}
+_AGREE = {"own": 5.0, "wiktionary": 5.0, "sokhan": 5.0, "aryanpour": 5.0, "moein": 1.6, "dehkhoda": 1.3, "morph": 2.0, "names": 1.2}
+_MODERN = {"curated", "own", "form", "cc0", "wiktionary", "sokhan", "aryanpour"}
 _LIVING = _MODERN | {"morph"}
+_GUESSED = {"guess", "morph:split"}                # sources that are no knowledge about the word
+_AS_SUFFIX = {"gerA": "garA"}                      # طبیعت‌گرا is tabi?atgarA, although the verb is gerAyidan
 
 
 @dataclass(slots=True, frozen=True)
@@ -64,9 +73,13 @@ class Lexicon:
         self.verbs = Verbs(self.data)
         self.curated: dict[str, str] = {}
         self.closed: set[str] = set()
+        self.glosses: dict[str, list[tuple[str, ...]]] = {}
         for line in (self.data / "curated.tsv").read_text("utf-8").splitlines():
             if line and line[0] != "#":
                 word, _, rest = line.partition("\t")
+                if word[0] == "~":                               # only a meaning: phones POS gloss | ...
+                    self.glosses[word[1:]] = [tuple(item.split(None, 2)) for item in rest.split("|")]
+                    continue
                 if word[0] == "=":
                     word = word[1:]
                     self.closed.add(word)
@@ -79,6 +92,7 @@ class Lexicon:
             self._pasts[let].append(Analysis(ph.split("/")[0], "NOUN", let + "ن", {}, 3.0))
         self._base = lru_cache(maxsize=30_000)(self._base_uncached)
         self._known = lru_cache(maxsize=50_000)(self._known_uncached)
+        self._senses = lru_cache(maxsize=2_000)(self._infinitive_senses)
 
     # ----------------------------------------------------------------------------------- public
     def lookup(self, word: Word) -> list[Reading]:
@@ -199,6 +213,7 @@ class Lexicon:
         out: dict[str, list[Analysis]] = defaultdict(list)
         for let, _, plet, pph, flags in self.verbs.table:
             p = pph.split("/")[0]
+            p = _AS_SUFFIX.get(p, p)
             if len(plet) < 2 or "l" in flags.split():
                 continue
             phones = "?" + p if p[0] in "aeoAiu" else p
@@ -210,9 +225,17 @@ class Lexicon:
                 out[a + "ی"].append(Analysis(b + ("?i" if b[-1] in "Au" else "i"), "NOUN", let + "ن", {"Suffixoid": "1", "Ye": "i"}, 3.0))
         return dict(out)
 
+    def _verbal_noun(self, key: str) -> list[Analysis]:
+        """«پالایش» pAlAyeS, «پراکنش» parAkaneS: present stem + -eS, and no "refine it!"."""
+        if len(key) < 4 or not key.endswith("ش") or key[-2] in "او":
+            return []
+        return [Analysis(a.phones + "eS", "NOUN", key, {"Derived": "ش"}, 3.0, "", "morph:derived", "")
+                for a in self._suffixoids.get(key[:-1], ()) if a.phones[-1] not in "Aui"]
+
     def _base_uncached(self, letters: str) -> tuple[Analysis, ...]:
         """The listed readings of a spelling that can carry noun endings, as analyses."""
         pool = self._listed(letters)
+        pool.drop_denied()
         out = list(self.verbs.nominal(letters))
         total = sum(c.weight for c in pool)
         by_hand = sum(c.share for c in pool)
@@ -221,7 +244,9 @@ class Lexicon:
         forms = [a for a in self.verbs.analyse(letters) if is_finite(a.feats)] if pool else []
         finite = {loose(a.phones) for a in forms}
         common = any(a.weight >= 1 for a in forms)
-        weak = {"cc0", *NAMES}
+        weak = {"cc0", "form", *NAMES}
+        weights = {id(c): c.share / 100 * total if by_hand else c.weight for c in pool}
+        weights = pool.judge(weights)
         # «مادرش» is in the corpus but it is no stem: its own analysis carries every further ending
         forms_of = []
         if any(c.groups <= weak for c in pool):
@@ -236,20 +261,22 @@ class Lexicon:
                 continue                                 # «بخواب» is no noun, so «بخوابید» is no noun with a copula
             if pos in ("AUX", "CCONJ", "SCONJ", "PART", "INTJ") or is_finite(c.feats) or c.feats.keys() & {"Clitic", "Ezafe"}:
                 continue
-            w = c.share / 100 * total if by_hand else c.weight
+            w = weights[id(c)]
             if w < 0.01 * total:
                 continue
             if maybe and c.groups <= weak and not c.share:
                 w *= 0.3
             feats = {k: v for k, v in c.feats.items() if pos == "VERB" or k not in ("VerbForm", "Tense")}
-            out.append(Analysis(c.best_phones, pos, letters, feats, w * (0.5 if pos == "ADP" else 1.0), c.register))
+            if c.variant_of:
+                feats["VariantOf"] = c.variant_of
+            out.append(Analysis(c.best_phones, pos, letters, feats, w * (0.5 if pos == "ADP" else 1.0), c.register, sense=c.sense))
         out.sort(key=lambda a: -a.weight)
         seen: dict[str, None] = {}
         best = []
         for a in out:
             if (k := pool.key(a.phones)) not in seen:
                 seen[k] = None
-                best.append(a)
+                best.append(a if a.sense else replace(a, sense=next((c.sense for c in pool if c.sense and pool.key(c.best_phones) == k), "")))
         return tuple(best[:6])
 
     def _stems(self, overrides: Overrides | None):
@@ -272,10 +299,17 @@ class Lexicon:
                 share = f[2]
                 feats = dict(x.split("=") for x in f[4].split(",")) if len(f) > 4 else {}
                 c = pool.add(f[0], f[1], 0.0, "curated", "lex:curated", {"l": LITERARY, "c": COLLOQUIAL}.get(share[-1], ""), feats)
-                c.share += float(share.rstrip("lc"))
-                c.sense = f[3].replace("_", " ") if len(f) > 3 else ""
+                n = float(share.rstrip("lc"))
+                if n > c.top and len(f) > 3:                     # mardom is "people", though also "pupil of the eye"
+                    c.sense, c.top = f[3].replace("_", " "), n
+                c.share += n
                 c.lemma = key
-            if key in self.closed:
+            if key in self.closed:                               # no new readings; the glosses are welcome
+                for shard in self.shards:
+                    for e in shard.get(key) if shard.info.name == "own" else ():
+                        known = pool.cands.get((pool.key(e.phones), ""))
+                        if known is not None and e.weight:
+                            known.sense, known.variant_of = e.sense or known.sense, e.feats.get("VariantOf", "")
                 return pool
         for shard in self.shards:
             entries: list[Entry] = shard.get(key)
@@ -289,22 +323,43 @@ class Lexicon:
             name = shard.info.name
             pool.contrast(e.phones for e in entries)
             for e in entries:
-                c = pool.add(e.phones, e.pos, e.weight, name, f"lex:{name}", e.register, {"Ezafe": "ye"} if e.ezafe else None)
+                if name == "own":
+                    if e.weight <= 0:
+                        pool.deny(e.phones)
+                        continue
+                    if "Part" not in e.feats:                    # the whole word was described, so the shares mean something
+                        pool.judged += e.weight
+                c = pool.add(e.phones, e.pos, e.weight, "form" if "Form" in e.feats else name, f"lex:{name}", e.register,
+                             {"Ezafe": "ye"} if e.ezafe else None)
+                if name == "own":
+                    if not c.sense or not pool.splits(e.phones):
+                        c.sense = e.sense or c.sense
+                    c.variant_of = e.feats.get("VariantOf", "")
+                    c.liaison = "Liaison" in e.feats
+                    if "Part" not in e.feats:
+                        c.usual += e.weight
                 c.sense = c.sense or e.sense
                 c.lemma = c.lemma or key
+        for phones, pos, sense in self.glosses.get(key, ()):
+            for c in pool:
+                if not c.sense and loose(c.best_phones) == loose(phones):
+                    c.sense = sense.strip()
+                    if not c.pos:
+                        c.pos[pos] = 1.0
         return pool
 
     def _known_uncached(self, key: str, overrides: Overrides | None = None) -> _Known:
         pool = self._listed(key)
         if key in self.closed:
-            return self._finish(key, pool, ())
+            return self._finish(key, pool)
         if len(key) > LONGEST or key.count(ZWNJ) >= PARTS:
             return self._piecewise(key)
         find = self._stems(overrides)
         suffixoids = self._suffixoids
 
         def second(letters: str) -> list[Analysis]:
-            return [*suffixoids.get(letters, ()), *find(letters)]
+            own = suffixoids.get(letters, ())                       # «نویس» after a noun is nevis, whatever a label says
+            return [*own, *(a for a in find(letters) if not own or a.pos not in ("VERB", "PROPN"))]
 
         def tail(letters: str) -> list[Analysis]:
             """Second members of compounds: a listed word, one of its inflected forms, or a present stem."""
@@ -316,15 +371,19 @@ class Lexicon:
             return out or (compounds.by_zwnj(letters, find, tail) if ZWNJ in letters else [])
 
         pool.take(self.verbs.analyse(key))
+        pool.take(self._verbal_noun(key))
         if ZWNJ in key:
             pool.take(compounds.periphrastic(key, lambda s: self._known(s).readings))
-        pool.take(nouns.analyse(key, find), joined=ZWNJ not in key)
-        pool.take(compounds.tanvin(key, find))
+        adverbs = compounds.tanvin(key, find)
+        said = {a.phones for a in adverbs} if key[-1] == "ن" else set()              # «معمولن» is no "they are usual"
+        pool.take((a for a in nouns.analyse(key, find) if a.phones not in said), joined=ZWNJ not in key)
+        pool.take(adverbs)
         pool.take(compounds.madda(key, find))
         pool.take(compounds.madda(key, self.verbs.analyse))
         pool.settle_finite()
-        flags: tuple[str, ...] = ()
+        pool.drop_denied()
         living = max((c.weight for c in pool if c.groups & _LIVING), default=0.0)
+        weighed = False
         if not any(c.share for c in pool):
             if living < 3:
                 pool.take(compounds.tehrani(key, find))
@@ -334,21 +393,86 @@ class Lexicon:
                 pool.take(compounds.derived(key, head))
                 if ZWNJ in key:
                     pool.take(compounds.by_zwnj(key, head, tail))
-                if max((c.weight for c in pool), default=0.0) < 0.02:      # «غیرقانونی‌ها»: an ending on a derived word
-                    pool.take(nouns.analyse(key, lambda s: [*compounds.derived(s, head),
-                                                           *(compounds.by_zwnj(s, head, tail) if ZWNJ in s else ())]))
-            if not pool:
+                if max((c.weight for c in pool), default=0.0) < 0.02 or nouns.bound_stem(key):      # «غیرقانونی‌ها»: an ending on a derived word
+                    pool.take(nouns.analyse(key, self._unlisted_stem(key)))
+            if all(c.groups <= {"morph", *NAMES} for c in pool) and not any(self._firm(c, key) for c in pool):
+                pool.take(compounds.article(key, find))
                 pool.take(compounds.by_split(key, find, tail))
-                flags = ("W-GUESS",)
-        if not pool:
-            flags = ("W-GUESS",)
-            for phones, s in self.guesser.guess(key, 5):
-                pool.add(phones, "", math.exp(s), "guess", "guess").lemma = key
-        elif flags or all(c.groups <= NAMES for c in pool):      # cut in two at a guess, or romanised by a machine: worth little more
-            top = max(c.weight for c in pool)
-            for phones, s in self.guesser.guess(key, 3):
-                pool.add(phones, "", 0.4 * top * math.exp(s), "guess", "guess")
-        return self._finish(key, pool, flags)
+                self._weigh(key, pool)
+                weighed = True
+        return self._finish(key, pool, weighed)
+
+    def _unlisted_stem(self, key: str):
+        """The stem that the spelling cuts off by itself, read by whatever means there are: a derived word, a compound, a guess."""
+        stem = nouns.bound_stem(key)
+
+        def find(letters: str) -> list[Analysis]:
+            if not stem or letters != stem:
+                return []
+            out = []
+            for r in self._known(stem).readings[:4]:
+                feats = {k: v for k, v in r.feats.items() if k != "AltPOS"}
+                if feats.get("CliticRole") == "Cop|Def" and r.phones.endswith("e"):      # میان + ه: whatever it is, the word is miyAne
+                    feats = {}
+                if not is_finite(feats) and not feats.keys() & {"Clitic", "Ezafe"}:
+                    source = "guess" if set(r.sources) <= _GUESSED else "morph:derived"
+                    out.append(Analysis(r.phones, r.pos or "NOUN", stem, feats, math.exp(r.scores["lex"]), r.register, source, r.sense))
+            return out
+        return find
+
+    @staticmethod
+    def _firm(c: Cand, key: str) -> bool:
+        """Is there a rule behind the reading, and not only a way to cut the letters?"""
+        if ZWNJ in key and c.sources.keys() - {"morph:split", *(f"lex:{n}" for n in NAMES)}:
+            return True                                             # the writer showed the border
+        if "guess" in c.sources or c.lemma == key[:-1] + "ا" and key[-1] == "ن":
+            return True
+        if "morph:verb" not in c.sources or c.register == COLLOQUIAL:
+            return False
+        # a rare verb is still a verb («نمیپوسند»), but four letters are easily cut into one, and most words into "do it to him!"
+        personal = is_finite(c.feats) and c.feats.get("Mood") != "Imp" and not c.feats.get("Clitic")
+        return c.weight >= (0.02 if len(key) < 6 or not personal else 1e-6)
+
+    def _weigh(self, key: str, pool: Pool) -> None:
+        """Nobody lists the word. Known pieces, romanised names and guesses compete, and the letters have a say in all of them,
+        so that «ورساچه» is no "varasA + Ce" and «میلو» no "his wish"."""
+        guesses = self.guesser.guess(key, 5)
+        for phones, s in guesses:
+            pool.add(phones, "", 0.0, "guess", "guess").lemma = key
+        chance = {pool.key(p): s for p, s in reversed(guesses)}
+        if len(key) > 4 and key.endswith(("ای", "وی")):              # «جلفای»: an unknown name with its written ezafe
+            for r in self._known(key[:-1]).readings[:3]:
+                if r.phones[-1] in "Auo" and not is_finite(r.feats) and not r.feats.keys() & {"Clitic", "Case"}:
+                    c = pool.add(r.phones, r.pos, 0.0, "guess", "guess", r.register, {"Ezafe": "ye"})
+                    c.lemma, c.count = key[:-1], math.exp(r.scores["lex"])
+        for c, f in self._signs(key, pool, chance):
+            c.weight = math.exp(sum(_UNLISTED[k] * v for k, v in f.items()))
+
+    def _signs(self, key: str, pool: Pool, chance: dict[str, float]) -> list[tuple[Cand, dict[str, float]]]:
+        """The evidence for each candidate of an unlisted word, by the names of `_UNLISTED`."""
+        judge = getattr(self.guesser, "score", None)
+        letters = {id(c): judge(key, c.best_phones) if judge else None for c in pool}
+        top = max((s for s in letters.values() if s is not None), default=0.0)
+        out = []
+        for c in pool:
+            s = letters[id(c)]
+            f = {"letters": max(-12.0, (s if s is not None else top - 5.0) - top)}
+            p = chance.get(pool.key(c.best_phones))
+            if p is not None:
+                f |= {"guess": 1.0, "guessed": max(p, -6.0)}
+            for x in c.sources:
+                if x.startswith("morph:"):
+                    f[x] = 1.0
+            if c.groups & NAMES:
+                f["names"] = 1.0
+            if c.feats.get("Ezafe") and not c.morph:
+                f = {"ezafe": 1.0, "guessed": max(math.log(c.count or 1e-3), -6.0)}
+            if c.morph:
+                f["frequency"] = max(-12.0, math.log(c.morph))
+                if c.register == COLLOQUIAL:
+                    f["spoken"] = 1.0
+            out.append((c, f))
+        return out
 
     def _piecewise(self, key: str) -> _Known:
         """A string that somebody tied together with ZWNJs, or a run of letters without a space."""
@@ -356,18 +480,19 @@ class Lexicon:
         phones = "".join(self._known(p).readings[0].phones for p in parts)
         return _Known((Reading(phones, "", key, sources=("guess",), scores={"lex": 0.0}),), ("W-GUESS",))
 
-    def _finish(self, key: str, pool: Pool, flags: tuple[str, ...]) -> _Known:
+    def _finish(self, key: str, pool: Pool, weighed: bool = False) -> _Known:
         """Turn evidence into shares: agreement counts more than volume, old dictionaries never outrank today's use."""
+        written = self._attested_first(key, pool)
         formed = max((c.morph for c in pool), default=0.0)
         for c in pool:
-            if c.groups <= {"cc0", *NAMES} and formed > 0.002 * c.weight:
+            if c is not written and c.groups <= {"cc0", *NAMES} and formed > 0.002 * c.weight:
                 c.weight *= 0.05                 # a label of the corpus that the grammar cannot produce: mahasulAt, *mikanam
         for c in pool:
-            if formed >= 2 and c.groups <= {"cc0", "morph", *NAMES} and c.morph < 1e-3 * formed:
+            if c is not written and formed >= 2 and c.groups <= {"cc0", "morph", *NAMES} and c.morph < 1e-3 * formed:
                 c.weight = min(c.weight, 3e-3 * formed)      # a frequent stem with its ending: «مادرت» is not *mAderat
         rivals = [c for c in pool if c.morph > 0.02 * formed]
         listed = [c.weight - c.morph for c in rivals]
-        if len(rivals) > 1 and max(listed) < max(20.0, 0.9 * sum(listed)):
+        if written is None and len(rivals) > 1 and max(listed) < max(20.0, 0.9 * sum(listed)):
             for c in pool:                       # mixed labels of a homograph are noise: stem and ending decide
                 if not c.share and c.groups <= {"morph", "cc0", *NAMES}:
                     c.weight = c.morph + 0.1 * (c.weight - c.morph)
@@ -388,15 +513,81 @@ class Lexicon:
             formed = sum(c.weight for c in pool if not c.share and c.morph) or 1.0
             for c in pool:
                 c.weight = c.share or (left * c.weight / formed if c.morph else 0.02)
+        weights = pool.judge({id(c): c.weight for c in pool})
+        for c in pool:
+            c.weight = weights[id(c)]
         total = sum(c.weight for c in pool) or 1.0
         ranked = sorted(pool, key=lambda c: -c.weight)
+        ranked = _without_noise(key, ranked, total)
+        total = sum(c.weight for c in ranked) or 1.0
+        self._link_variants(ranked, pool)
+        flags: tuple[str, ...] = ()
+        if set(ranked[0].sources) <= _GUESSED or weighed and ranked[0].weight < CERTAIN * total:
+            flags = ("W-GUESS",)
         out = [self._reading(key, c, max(c.weight / total, FLOOR)) for c in ranked[:KEEP]]
         if self._conflict(ranked):
             flags = (*flags, "W-CONFLICT")
         return _Known(tuple(out), flags)
 
     @staticmethod
-    def _reading(key: str, c: Cand, share: float) -> Reading:
+    def _attested_first(key: str, pool: Pool) -> Cand | None:
+        """A reading that people wrote down for this very word beats one that only the grammar can think of: «بازو» is bAzu,
+        no "bAz + o"; «آمیزش» is ?AmizeS. (Of 1,400 words with a second witness the written one was right five times as often.)
+        The grammar is believed against it for a personal verb form, for the command of a frequent verb, for a plain plural or -i seen once, and for a stem with
+        its own ending where the two differ in the ending only (ketAbaS, ketAbeS)."""
+        best = max((c for c in pool if c.count >= 0.5 and not is_finite(c.feats)), key=lambda c: c.count, default=None)
+        if best is None or best.count < 2 and key.endswith(_PLAIN):
+            return None
+        rivals = [c for c in pool if c.morph and not (c.count or c.share or c.usual or c.groups & HEADWORDS)]
+        if any(is_finite(c.feats) and not c.feats.get("Clitic") and c.morph > (3 if c.feats.get("Mood") == "Imp" else 0.02) for c in rivals):
+            return None
+        said = False
+        for c in rivals:
+            if best.morph and best.lemma == c.lemma and best.feats.get("Clitic") == c.feats.get("Clitic"):
+                continue
+            c.weight = c.morph = min(c.morph, 0.2 * best.count)
+            said = True
+        return best if said else None
+
+    def _link_variants(self, ranked: list[Cand], pool: Pool) -> None:
+        """Two ways to say one word are no question of meaning. `VariantOf` names the main reading as it stands in the list."""
+        forms: dict[tuple, Cand] = {}
+        for c in ranked:
+            if is_finite(c.feats) and c.lemma not in self.verbs.homographs:      # beSnavad, beSenavad
+                same = (c.lemma, *sorted(c.feats.items()))
+                if same in forms and not c.variant_of:
+                    c.variant_of = forms[same].best_phones
+                forms.setdefault(same, c)
+        by_key = {pool.key(c.best_phones): c for c in reversed(ranked)}
+        for c in ranked:
+            if c.variant_of:
+                main = by_key.get(pool.key(c.variant_of))
+                if main is not None and main.variant_of and main is not c:
+                    main = by_key.get(pool.key(main.variant_of))
+                c.variant_of = "" if main is None or main is c or loose(main.best_phones) == loose(c.best_phones) else main.best_phones
+
+    def _verb_sense(self, lemma: str, phones: str) -> str:
+        """The gloss of the infinitive whose stem is in this form: کشت is kill or sow, koSt or keSt."""
+        senses = self._senses(lemma)
+        if not senses and lemma.endswith("اندن"):                 # لرزاندن: to make it لرزیدن
+            plain = next((s for s in (*self._senses(lemma[:-4] + "یدن").values(), *self._senses(lemma[:-4] + "تن").values()) if s), "")
+            return "causing: " + plain if plain else ""
+        if len(senses) < 2:
+            return next(iter(senses.values()), "")
+        phones = phones.replace("ow", "av")
+        for past, pres in self.verbs.pasts_of(lemma):
+            if past in phones or pres in phones:
+                return senses.get(loose(past + "an"), "")
+        return "" if lemma in self.verbs.homographs else next(iter(senses.values()))
+
+    def _infinitive_senses(self, lemma: str) -> dict[str, str]:
+        out = {loose(phones): sense.strip() for phones, _, sense in self.glosses.get(lemma, ())}
+        for c in self._listed(lemma):
+            if c.sense and c.best_phones.endswith("an"):
+                out.setdefault(loose(c.best_phones), c.sense)
+        return out
+
+    def _reading(self, key: str, c: Cand, share: float) -> Reading:
         pos, feats = c.best_pos, dict(c.feats)
         if not is_finite(feats):
             also = [p for p, w in c.pos.items() if p != pos and w > 0.05 * c.pos[pos]]
@@ -404,7 +595,15 @@ class Lexicon:
                 also.append("PROPN")
             if also:
                 feats["AltPOS"] = "|".join(also)
-        return Reading(c.best_phones, pos, c.lemma or key, c.sense, feats, tuple(c.sources), {"lex": math.log(share)}, c.register)
+        if c.variant_of:
+            feats["VariantOf"] = c.variant_of
+        else:
+            feats.pop("VariantOf", None)
+        if c.liaison:
+            feats["Liaison"] = "1"
+        lemma = c.lemma or key
+        sense = c.sense or (self._verb_sense(lemma, c.best_phones) if pos in ("VERB", "AUX") or "VerbForm" in feats else "")
+        return Reading(c.best_phones, pos, lemma, sense, feats, tuple(c.sources), {"lex": math.log(share)}, c.register)
 
     @staticmethod
     def _conflict(ranked: list[Cand]) -> bool:
@@ -412,6 +611,35 @@ class Lexicon:
         if len(ranked) < 2 or any(c.share or c.groups & (_LIVING | {"guess"}) for c in ranked):
             return False
         return ranked[1].weight > 0.34 * ranked[0].weight
+
+
+def _without_noise(key: str, ranked: list[Cand], total: float) -> list[Cand]:
+    """Where the whole word is known, what hardly ever happens and nobody explains is no reading but noise: a cut into a stem
+    and an ending («نقش» is no "his nag"), a hamlet with the same letters, a slip in the labels of the corpus. A rare reading
+    with a gloss, a hand-written one and a regular verb form stay."""
+    if not ranked[0].groups - {"guess", "morph", *NAMES} and not is_finite(ranked[0].feats):
+        return ranked
+
+    explained = ranked[0].sense or ranked[0].groups & HEADWORDS
+
+    def stays(c: Cand) -> bool:
+        if c.share or c.usual or c.sense and c.groups & HEADWORDS or is_finite(c.feats) and c.register != COLLOQUIAL:
+            return True
+        if c.weight < NOISE * total:
+            return ZWNJ in key and bool(c.morph) and c.register != COLLOQUIAL and c.weight > 1e-4 * total
+        return bool(c.sense) or c.weight >= 6 * NOISE * total or not explained or len(c.groups & {"morph", "cc0"}) == 2
+    return [c for c in ranked if stays(c)]
+
+
+def all_glossed(readings: Iterable[Reading]) -> bool:
+    """Has every live reading a gloss? Ways to say one word (`VariantOf`, a glottal stop, a doubled consonant) count once.
+    A model that compares glosses is only fair to a word when this holds."""
+    seen: dict[str, bool] = {}
+    for r in readings:
+        if not r.pruned_by:
+            k = loose(r.feats.get("VariantOf", r.phones))
+            seen[k] = seen.get(k, False) or bool(r.sense)
+    return bool(seen) and all(seen.values())
 
 
 def _settle_clitics(pool: Pool) -> None:
@@ -423,3 +651,4 @@ def _settle_clitics(pool: Pool) -> None:
             both = c.weight + spoken.weight
             c.weight, spoken.weight = 0.8 * both, 0.2 * both
             spoken.registers = {COLLOQUIAL: 1.0}
+            spoken.variant_of = c.best_phones

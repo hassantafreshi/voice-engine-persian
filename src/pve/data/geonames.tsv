@@ -119,7 +119,7 @@
 آبرومند	?Abrumand|PROPN|0.15
 آبرون	?Abrun|PROPN|0.15
 آبرویه	?Abruye|PROPN|0.15
-آبرگه	?Abregah|PROPN|0.15
+آبرگه	?Abrege|PROPN|0.15
 آبری	?Abri|PROPN|0.15
 آبریز	?Abriz|PROPN|0.15
 آبریزک	?Abrizak|PROPN|0.15
@@ -186,7 +186,7 @@
 آبغار	?AbqAr|PROPN|0.15
 آبغه	?Abqe|PROPN|0.15
 آبقد	?Abqad|PROPN|0.15
-آبقه	?Abqah|PROPN|0.15
+آبقه	?Abqe|PROPN|0.15
 آبلت	?Abelat|PROPN|0.15
 آبلش	?AbleS|PROPN|0.15
 آبله	?Able|PROPN|0.15	?Abele|PROPN|0.15
@@ -657,7 +657,7 @@
 آرمودلی	?Armudli|PROPN|0.15
 آرمکلا	?AramkolA|PROPN|0.15
 آرمیش	?ArmiS|PROPN|0.15
-آرمیشه	?ArmiSah|PROPN|0.15
+آرمیشه	?ArmiSe|PROPN|0.15
 آرمین	?Armin|PROPN|0.15
 آرمینا	?AraminA|PROPN|0.15
 آرمیچ	?ArmiC|PROPN|0.15
@@ -1347,7 +1347,7 @@
 آلشکوه	?AlaSkuh|PROPN|0.15
 آلغوچ	?AlquC|PROPN|0.15
 آلفا	?AlfA|PROPN|0.15
-آلفه	?Alefah|PROPN|0.15
+آلفه	?Alefe|PROPN|0.15
 آلق	?Alaq|PROPN|0.15
 آلقر	?Alqar|PROPN|0.15
 آلقو	?Alequ|PROPN|0.15	?Alqu|PROPN|0.15
@@ -1857,7 +1857,7 @@
 ابد	?abad|PROPN|0.15
 ابدال	?abdAl|PROPN|0.15
 ابدالان	?abdAlAn|PROPN|0.15
-ابدالله	?abdollah|PROPN|0.15
+ابدالله	?abdolle|PROPN|0.15
 ابدان	?abdAn|PROPN|0.15
 ابدر	?abdar|PROPN|0.15
 ابده	?abde|PROPN|0.06
@@ -2569,7 +2569,7 @@
 اروف	?oruf|PROPN|0.15
 اروم	?arum|PROPN|0.15	?orum|PROPN|0.15
 اروملو	?orumlu|PROPN|0.15
-ارومیه	?orumiye|PROPN|0.15	?orumiyah|PROPN|0.15
+ارومیه	?orumiye|PROPN|0.15
 ارون	?arun|PROPN|0.15	?orun|PROPN|0.15	?arvan|PROPN|0.06
 ارونج	?arvanaj|PROPN|0.06
 اروند	?arvand|PROPN|0.06
@@ -2751,7 +2751,7 @@
 ازگندی	?azgandi|PROPN|0.15
 ازگنه	?azgane|PROPN|0.15
 ازگنین	?azganin|PROPN|0.15
-ازگه	?azgah|PROPN|0.06
+ازگه	?azge|PROPN|0.06
 ازگوش	?azguS|PROPN|0.15
 ازگون	?azgun|PROPN|0.15
 ازگیل	?azgil|PROPN|0.15
@@ -2786,7 +2786,7 @@
 اسبس	?asbos|PROPN|0.06
 اسبستان	?esbestAn|PROPN|0.15	?asbestAn|PROPN|0.15
 اسبستون	?asbestun|PROPN|0.15
-اسبشه	?asbeSah|PROPN|0.06
+اسبشه	?asbeSe|PROPN|0.06
 اسبفروشان	?asbforuSAn|PROPN|0.15
 اسبقران	?asbqarAn|PROPN|0.15
 اسبل	?asbal|PROPN|0.15
@@ -3105,7 +3105,7 @@
 اسمعیل	?esma?il|PROPN|0.15
 اسمعیلاباد	?esma?ilAbAd|PROPN|0.15
 اسمن	?asman|PROPN|0.15
-اسمه	?esmah|PROPN|0.15
+اسمه	?esme|PROPN|0.15
 اسمی	?esmi|PROPN|0.15
 اسمیلیک	?asmilik|PROPN|0.15
 اسمین	?esmin|PROPN|0.15
@@ -3187,7 +3187,7 @@
 اسپندیچ	?espondiC|PROPN|0.15
 اسپنگ	?espang|PROPN|0.06
 اسپنگان	?espangAn|PROPN|0.15
-اسپه	?aspe|PROPN|0.15	?espah|PROPN|0.15	?espe|PROPN|0.06
+اسپه	?espe|PROPN|0.15	?aspe|PROPN|0.15
 اسپهبدان	?espahabdAn|PROPN|0.15
 اسپهری	?espahri|PROPN|0.15
 اسپو	?aspu|PROPN|0.15
@@ -3299,7 +3299,7 @@
 اسکیک	?eskik|PROPN|0.15
 اسگرد	?asgerd|PROPN|0.06
 اسگلو	?osgelu|PROPN|0.15
-اسگه	?asgah|PROPN|0.15
+اسگه	?asge|PROPN|0.15
 اسگی	?asgi|PROPN|0.15
 اسگیلی	?asgili|PROPN|0.15
 اسی	?asi|PROPN|0.15
@@ -3455,7 +3455,7 @@
 اشکاره	?eSkAre|PROPN|0.15
 اشکارون	?eSkArun|PROPN|0.15
 اشکارکه	?eSkArke|PROPN|0.15
-اشکارگه	?aSkArgah|PROPN|0.15
+اشکارگه	?aSkArge|PROPN|0.15
 اشکاری	?aSkAri|PROPN|0.15
 اشکاف	?aSkAf|PROPN|0.15
 اشکال	?aSkAl|PROPN|0.15	?eSkAl|PROPN|0.15
@@ -3738,7 +3738,7 @@
 افلاک	?aflAk|PROPN|0.15
 افلاکی	?aflAki|PROPN|0.15
 افلته	?aflate|PROPN|0.06
-افله	?aflah|PROPN|0.15	?afle|PROPN|0.15
+افله	?afle|PROPN|0.15
 افلوک	?afluk|PROPN|0.15
 افوز	?afuz|PROPN|0.15
 افوس	?afus|PROPN|0.15
@@ -3925,7 +3925,7 @@
 القچین	?alqeCin|PROPN|0.15
 القیان	?alqi?An|PROPN|0.15
 اللر	?allar|PROPN|0.06
-الله	?allah|PROPN|0.15
+الله	?alle|PROPN|0.15
 اللهی	?ellahi|PROPN|0.15
 الم	?alam|PROPN|0.15
 الما	?elmA|PROPN|0.15	?almA|PROPN|0.15
@@ -4070,7 +4070,7 @@
 الیرد	?elyerd|PROPN|0.06
 الیش	?eliS|PROPN|0.15
 الیشورکی	?aliSuraki|PROPN|0.15
-الیله	?alilah|PROPN|0.15	?alile|PROPN|0.15
+الیله	?alile|PROPN|0.15
 الیمالات	?elimAlAt|PROPN|0.15	?olimAlAt|PROPN|0.15
 الیمون	?alimun|PROPN|0.15
 الین	?alin|PROPN|0.15	?olin|PROPN|0.15
@@ -4084,7 +4084,7 @@
 امارات	?emArAt|PROPN|0.15
 امارت	?emArat|PROPN|0.15
 امارلو	?amArlu|PROPN|0.15
-امارگه	?amArgah|PROPN|0.15
+امارگه	?amArge|PROPN|0.15
 امازک	?amAzak|PROPN|0.15
 اماشدم	?emASdam|PROPN|0.15
 امافت	?emAft|PROPN|0.15
@@ -4092,7 +4092,7 @@
 امامت	?emAmat|PROPN|0.15
 امامحسن	?emAmhasan|PROPN|0.15
 امامرود	?emAmrud|PROPN|0.15
-امامزاده	?emAmzAde|PROPN|0.15	?emAmzAdah|PROPN|0.15
+امامزاده	?emAmzAde|PROPN|0.15
 امامزادگان	?emAmzAdegAn|PROPN|0.15	?emAmzAdgAn|PROPN|0.15
 امامقلی	?emAmqoli|PROPN|0.15
 امامه	?emAme|PROPN|0.15
@@ -4181,9 +4181,9 @@
 املا	?amlA|PROPN|0.15
 املاح	?amlAh|PROPN|0.15
 املاک	?amlAk|PROPN|0.15
-املحه	?amlahe|PROPN|0.15	?amlahah|PROPN|0.06
+املحه	?amlahe|PROPN|0.15
 املش	?amlaS|PROPN|0.06
-امله	?amalah|PROPN|0.15	?amele|PROPN|0.06
+امله	?amale|PROPN|0.15	?amele|PROPN|0.06
 امن	?aman|PROPN|0.15	?amn|PROPN|0.15
 امند	?amand|PROPN|0.06
 امندان	?omandAn|PROPN|0.15	?amandAn|PROPN|0.15
@@ -4737,7 +4737,7 @@
 اورتایورد	?ortAyurd|PROPN|0.15
 اورتل	?ortal|PROPN|0.15
 اورتلی	?urtli|PROPN|0.15
-اورته	?orte|PROPN|0.15	?urte|PROPN|0.15	?urtah|PROPN|0.15
+اورته	?orte|PROPN|0.15	?urte|PROPN|0.15
 اورتور	?ortur|PROPN|0.15
 اورتولو	?ortulu|PROPN|0.15
 اورتولی	?urtuli|PROPN|0.15
@@ -5113,7 +5113,7 @@
 ایدلک	?idalak|PROPN|0.15
 ایدلی	?idali|PROPN|0.15	?eydali|PROPN|0.15	?eydli|PROPN|0.15
 ایدنک	?eydanak|PROPN|0.06
-ایده	?idah|PROPN|0.15	?ide|PROPN|0.15
+ایده	?ide|PROPN|0.15
 ایدهلو	?idahlu|PROPN|0.15
 ایدهلی	?idehli|PROPN|0.15
 ایدو	?idu|PROPN|0.15
@@ -5877,7 +5877,7 @@
 بازارک	bAzArak|PROPN|0.15
 بازارکار	bAzArkAr|PROPN|0.15
 بازارگاه	bAzArgAh|PROPN|0.15
-بازارگه	bAzArgah|PROPN|0.15	bAzArge|PROPN|0.15
+بازارگه	bAzArge|PROPN|0.15
 بازان	bAzAn|PROPN|0.15
 بازاپ	bAzAp|PROPN|0.15
 بازخانی	bAzxAni|PROPN|0.15
@@ -5917,7 +5917,7 @@
 بازنگ	bAzang|PROPN|0.15
 بازنگنه	bAzangane|PROPN|0.15
 بازنگی	bAzangi|PROPN|0.15
-بازه	bAze|PROPN|0.15	bAzah|PROPN|0.15
+بازه	bAze|PROPN|0.15
 بازو	bAzu|PROPN|0.15
 بازوئیه	bAzu?iye|PROPN|0.15
 بازور	bAzur|PROPN|0.15
@@ -6055,7 +6055,7 @@
 باطون	bAtun|PROPN|0.15
 باعا	bA?A|PROPN|0.15
 باعث	bA?es|PROPN|0.15
-باعشته	bA?eStah|PROPN|0.15
+باعشته	bA?eSte|PROPN|0.15
 باغ	bAq|PROPN|0.15
 باغا	bAqA|PROPN|0.15
 باغات	bAqAt|PROPN|0.15
@@ -6105,7 +6105,7 @@
 باغلان	bAqlAn|PROPN|0.15
 باغلجا	bAqlejA|PROPN|0.15
 باغلق	bAqleq|PROPN|0.15
-باغله	bAqelah|PROPN|0.15	bAqle|PROPN|0.15	bAqale|PROPN|0.15	bAqele|PROPN|0.15
+باغله	bAqele|PROPN|0.15	bAqle|PROPN|0.15	bAqale|PROPN|0.15
 باغلو	bAqlu|PROPN|0.15
 باغلوجه	bAqluje|PROPN|0.15
 باغلچه	bAqlaCe|PROPN|0.15
@@ -6283,7 +6283,7 @@
 بالنگه	bAlange|PROPN|0.15
 بالنگو	bAlangu|PROPN|0.15
 بالنگی	bAlangi|PROPN|0.15
-باله	bAle|PROPN|0.15	bAlah|PROPN|0.15
+باله	bAle|PROPN|0.15
 بالها	bAlhA|PROPN|0.15
 بالو	bAlu|PROPN|0.15
 بالوا	bAlvA|PROPN|0.15
@@ -6366,7 +6366,7 @@
 باندینی	bAndini|PROPN|0.15
 بانریوند	bAnrivand|PROPN|0.15
 بانزار	bAnazAr|PROPN|0.15
-بانزرکه	bAnzerkah|PROPN|0.15
+بانزرکه	bAnzerke|PROPN|0.15
 بانستان	bAnestAn|PROPN|0.15
 بانسر	bAnsar|PROPN|0.15	bAnasar|PROPN|0.15
 بانسره	bAnesare|PROPN|0.15
@@ -6386,7 +6386,7 @@
 بانمر	bAnmar|PROPN|0.15
 بانمزاران	bAnmazArAn|PROPN|0.15
 بانمک	bAnmak|PROPN|0.15
-بانه	bAne|PROPN|0.15	bAnah|PROPN|0.15
+بانه	bAne|PROPN|0.15
 بانهزیر	bAnehzir|PROPN|0.15
 بانهلان	bAnhalAn|PROPN|0.15
 بانو	bAnu|PROPN|0.15
@@ -6478,7 +6478,7 @@
 باژ	bAZ|PROPN|0.15
 باژار	bAZAr|PROPN|0.15
 باژرگاه	bAZergAh|PROPN|0.15
-باژرگه	bAZergah|PROPN|0.15
+باژرگه	bAZerge|PROPN|0.15
 باک	bAk|PROPN|0.15
 باکان	bAkAn|PROPN|0.15
 باکری	bAkari|PROPN|0.15
@@ -6743,7 +6743,7 @@
 بدرلو	badarlu|PROPN|0.15
 بدرم	badram|PROPN|0.15
 بدرنکان	badrankAn|PROPN|0.15
-بدره	badrah|PROPN|0.15	badre|PROPN|0.06
+بدره	badre|PROPN|0.15
 بدروزات	bedaruzAt|PROPN|0.15
 بدرک	badrak|PROPN|0.06
 بدری	badri|PROPN|0.15
@@ -7142,7 +7142,7 @@
 برزنگه	barzange|PROPN|0.06
 برزنگی	barzangi|PROPN|0.15
 برزنیدن	barzanidan|PROPN|0.15
-برزه	barze|PROPN|0.15	borze|PROPN|0.15	barzah|PROPN|0.06
+برزه	barze|PROPN|0.15	borze|PROPN|0.15
 برزو	borzu|PROPN|0.15	berzu|PROPN|0.15	barzu|PROPN|0.15
 برزوئی	borzu?i|PROPN|0.15
 برزوئیه	borzu?iye|PROPN|0.15
@@ -7323,7 +7323,7 @@
 برنطین	berentin|PROPN|0.15
 برنقور	baranqur|PROPN|0.15	boronqur|PROPN|0.15
 برنلق	baranlaq|PROPN|0.15
-برنه	borne|PROPN|0.15	barnah|PROPN|0.15	berne|PROPN|0.06	barne|PROPN|0.06
+برنه	borne|PROPN|0.15	barne|PROPN|0.15	berne|PROPN|0.06
 برنوئیه	barnu?iye|PROPN|0.15
 برنوکی	barnuki|PROPN|0.15
 برنوی	bornu?i|PROPN|0.15
@@ -7333,7 +7333,7 @@
 برنگو	berangu|PROPN|0.15
 برنی	berni|PROPN|0.15
 برنیگاه	barnigAh|PROPN|0.15
-بره	bare|PROPN|0.15	barah|PROPN|0.15	bore|PROPN|0.15	bere|PROPN|0.06
+بره	bare|PROPN|0.15	bore|PROPN|0.15	bere|PROPN|0.06
 برهان	borhAn|PROPN|0.15	barhAn|PROPN|0.15
 برهانلو	borhAnlu|PROPN|0.15
 برهانی	borhAni|PROPN|0.15	barhAni|PROPN|0.15
@@ -7988,7 +7988,7 @@
 بلاوج	balAvaj|PROPN|0.15
 بلاورجان	balAvarjAn|PROPN|0.15
 بلاولا	belAvalA|PROPN|0.15
-بلاوه	belAvah|PROPN|0.15	balAve|PROPN|0.15
+بلاوه	belAve|PROPN|0.15	balAve|PROPN|0.15
 بلاویه	belAviye|PROPN|0.15
 بلاچ	belAC|PROPN|0.15
 بلاک	belAk|PROPN|0.15
@@ -8016,7 +8016,7 @@
 بلجوک	balajuk|PROPN|0.15
 بلجک	boljak|PROPN|0.06
 بلحق	belhaq|PROPN|0.15
-بلحه	bolhah|PROPN|0.15	balhe|PROPN|0.15
+بلحه	bolhe|PROPN|0.15	balhe|PROPN|0.15
 بلحی	belhi|PROPN|0.15
 بلخ	balx|PROPN|0.15
 بلخا	balxA|PROPN|0.15
@@ -8300,7 +8300,7 @@
 بناوکه	banAveke|PROPN|0.15
 بناوی	benAvi|PROPN|0.15
 بناویز	banAviz|PROPN|0.15
-بناویله	benAvile|PROPN|0.15	banAveylah|PROPN|0.15
+بناویله	benAvile|PROPN|0.15	banAveyle|PROPN|0.15
 بناویه	banAviye|PROPN|0.15
 بناپ	bonAp|PROPN|0.15
 بناپرور	banAparvar|PROPN|0.15
@@ -8466,7 +8466,7 @@
 بنمور	bonmur|PROPN|0.15
 بنن	banan|PROPN|0.15
 بننگیر	bonangir|PROPN|0.15
-بنه	bone|PROPN|0.15	bene|PROPN|0.15	bane|PROPN|0.06	bonah|PROPN|0.06
+بنه	bone|PROPN|0.15	bene|PROPN|0.15	bane|PROPN|0.06
 بنهانه	benhAne|PROPN|0.15
 بنهر	bonhar|PROPN|0.15	benher|PROPN|0.15	banhar|PROPN|0.06
 بنهرو	benahru|PROPN|0.15
@@ -8543,7 +8543,7 @@
 بنگلو	bangalu|PROPN|0.15
 بنگلی	bangoli|PROPN|0.15
 بنگندر	bongandar|PROPN|0.06
-بنگه	bonge|PROPN|0.15	bongah|PROPN|0.15	bange|PROPN|0.06	benge|PROPN|0.06
+بنگه	bonge|PROPN|0.15	bange|PROPN|0.06	benge|PROPN|0.06
 بنگو	bongu|PROPN|0.15	bangu|PROPN|0.15
 بنگوئن	bengu?en|PROPN|0.15
 بنگور	bangur|PROPN|0.15
@@ -8955,7 +8955,7 @@
 بورکلی	burkali|PROPN|0.15
 بورکمری	burkamari|PROPN|0.15
 بورکنان	borkenAn|PROPN|0.15	burkenAn|PROPN|0.15
-بورکه	bureke|PROPN|0.15	burkah|PROPN|0.15
+بورکه	bureke|PROPN|0.15	burke|PROPN|0.15
 بورکی	burki|PROPN|0.15	buraki|PROPN|0.15
 بورگ	burg|PROPN|0.15
 بورگان	burgAn|PROPN|0.15
@@ -9056,7 +9056,7 @@
 بوغور	buqur|PROPN|0.15
 بوغوز	boquz|PROPN|0.15
 بوف	buf|PROPN|0.15
-بوفه	bufah|PROPN|0.15
+بوفه	bufe|PROPN|0.15
 بوق	buq|PROPN|0.15
 بوقاته	buqAte|PROPN|0.15
 بوقاتی	buqAti|PROPN|0.15
@@ -9409,7 +9409,7 @@
 بیبازگ	bibAzag|PROPN|0.15
 بیبالان	bibAlAn|PROPN|0.15
 بیبشه	bibSe|PROPN|0.15
-بیبه	bibah|PROPN|0.15
+بیبه	bibe|PROPN|0.15
 بیبی	bibi|PROPN|0.15
 بیت	beyt|PROPN|0.15	bit|PROPN|0.15
 بیتاب	bitAb|PROPN|0.15
@@ -9487,7 +9487,7 @@
 بیدبیدک	bidbidak|PROPN|0.15
 بیدجه	bidje|PROPN|0.15
 بیدخت	bidoxt|PROPN|0.15	bidaxt|PROPN|0.15
-بیدخله	bidxolah|PROPN|0.15
+بیدخله	bidxole|PROPN|0.15
 بیدخلو	bidxalu|PROPN|0.15
 بیدخوار	bidxAr|PROPN|0.15
 بیدخول	bidxul|PROPN|0.15
@@ -9538,7 +9538,7 @@
 بیدن	bidan|PROPN|0.15
 بیدندر	bidandar|PROPN|0.15
 بیدنه	bidane|PROPN|0.15
-بیده	bide|PROPN|0.15	bidah|PROPN|0.15
+بیده	bide|PROPN|0.15
 بیدها	bidhA|PROPN|0.15
 بیدهریم	bidehrim|PROPN|0.15
 بیدهند	bidhand|PROPN|0.15
@@ -9842,7 +9842,7 @@
 بیژه	biZe|PROPN|0.15
 بیژونگ	biZung|PROPN|0.15
 بیژگن	biZgan|PROPN|0.15
-بیژگه	biZgah|PROPN|0.15
+بیژگه	biZge|PROPN|0.15
 بیک	beyk|PROPN|0.15	bik|PROPN|0.15	boyok|PROPN|0.15
 بیکار	bikAr|PROPN|0.15
 بیکاران	bikArAn|PROPN|0.15
@@ -10017,7 +10017,6 @@
 تازهاباد	tAzehAbAd|PROPN|0.15
 تازهناب	tAzehnAb|PROPN|0.15
 تازهکند	tAzehkand|PROPN|0.15
-تازه‌آباد	tAzehAbAd|PROPN|0.15
 تازک	tAzak|PROPN|0.15
 تازکند	tAzkand|PROPN|0.15
 تازگیر	tAzgir|PROPN|0.15
@@ -10112,7 +10111,7 @@
 تالارد	tAlArd|PROPN|0.15
 تالارک	tAlArak|PROPN|0.15
 تالارگاه	tAlArgAh|PROPN|0.15
-تالارگه	tAlArgah|PROPN|0.15
+تالارگه	tAlArge|PROPN|0.15
 تالاری	tAlAri|PROPN|0.15
 تالاس	tAlAs|PROPN|0.15
 تالاسو	tAlAsu|PROPN|0.15
@@ -10210,7 +10209,7 @@
 تاوله	tAvale|PROPN|0.15
 تاولوتک	tAvlutak|PROPN|0.15
 تاون	tAvan|PROPN|0.15
-تاوه	tAve|PROPN|0.15	tAvah|PROPN|0.15
+تاوه	tAve|PROPN|0.15
 تاووس	tAvus|PROPN|0.15
 تاوچال	tAvCAl|PROPN|0.15
 تاوگوره	tAvgure|PROPN|0.15
@@ -10271,7 +10270,7 @@
 تایس	tAys|PROPN|0.15
 تایسیسه	tAysise|PROPN|0.15
 تایشه	tAyeSe|PROPN|0.15
-تایله	tAyelah|PROPN|0.15
+تایله	tAyele|PROPN|0.15
 تایولان	tAyulAn|PROPN|0.15
 تایوپلار	tAyuplAr|PROPN|0.15
 تایک	tAyek|PROPN|0.15
@@ -10823,7 +10822,7 @@
 تشتک	taStak|PROPN|0.06
 تشرودان	taSrudAn|PROPN|0.15
 تشل	teSal|PROPN|0.06
-تشله	toSlah|PROPN|0.15
+تشله	toSle|PROPN|0.15
 تشمنلو	toSmanlu|PROPN|0.15
 تشن	toSan|PROPN|0.15
 تشنه	teSne|PROPN|0.15
@@ -11778,11 +11777,11 @@
 تونلق	tunlaq|PROPN|0.15
 تونما	tunmA|PROPN|0.15
 توننگ	tunang|PROPN|0.15
-تونه	tunah|PROPN|0.15	tune|PROPN|0.15
+تونه	tune|PROPN|0.15
 تونک	tunak|PROPN|0.15
 تونی	tuni|PROPN|0.15
 تونیک	tunik|PROPN|0.15
-توه	tuh|PROPN|0.15	tovah|PROPN|0.15	tove|PROPN|0.15	tave|PROPN|0.15	tavah|PROPN|0.15
+توه	tuh|PROPN|0.15	tove|PROPN|0.15	tave|PROPN|0.15
 توها	tuhA|PROPN|0.15
 توهل	tuhol|PROPN|0.15
 توهما	tavahomA|PROPN|0.15
@@ -11796,7 +11795,7 @@
 توول	tavul|PROPN|0.15
 توون	tavun|PROPN|0.15
 تووه	tuve|PROPN|0.15
-تووچه	tuveCah|PROPN|0.15
+تووچه	tuveCe|PROPN|0.15
 تووی	tuvi|PROPN|0.15
 توویس	tuvis|PROPN|0.15
 توویستان	tuvistAn|PROPN|0.15
@@ -11862,7 +11861,7 @@
 توگاه	tugAh|PROPN|0.15
 توگبری	tugabri|PROPN|0.15
 توگلیله	tugalile|PROPN|0.15
-توگه	tugah|PROPN|0.15
+توگه	tuge|PROPN|0.15
 توگو	tugu|PROPN|0.15
 توگچ	tugoC|PROPN|0.15
 توی	tuy|PROPN|0.15	tovi|PROPN|0.15	tavi|PROPN|0.15
@@ -11950,7 +11949,7 @@
 تکلدان	tokaldAn|PROPN|0.15
 تکلش	taklaS|PROPN|0.06
 تکلن	taklan|PROPN|0.15
-تکله	takale|PROPN|0.15	taklah|PROPN|0.06	takle|PROPN|0.06
+تکله	takale|PROPN|0.15	takle|PROPN|0.06
 تکلی	takli|PROPN|0.15
 تکلیم	taklim|PROPN|0.15
 تکلیک	taklik|PROPN|0.15
@@ -11963,7 +11962,7 @@
 تکنجیک	tekanjik|PROPN|0.15
 تکنه	takne|PROPN|0.06
 تکنوج	taknuj|PROPN|0.15
-تکه	take|PROPN|0.15	takah|PROPN|0.15	teke|PROPN|0.15
+تکه	take|PROPN|0.15	teke|PROPN|0.15
 تکو	taku|PROPN|0.15
 تکوتکو	takutku|PROPN|0.15
 تکور	takur|PROPN|0.15
@@ -12186,7 +12185,7 @@
 تیلر	tilar|PROPN|0.15
 تیلم	tilam|PROPN|0.15
 تیله	tile|PROPN|0.15	teyle|PROPN|0.06
-تیلهته	tilehtah|PROPN|0.15
+تیلهته	tilehte|PROPN|0.15
 تیلو	tilu|PROPN|0.15
 تیلوار	tilvAr|PROPN|0.15
 تیلور	tilur|PROPN|0.15
@@ -12262,7 +12261,7 @@
 تیکلان	tikalAn|PROPN|0.15
 تیکله	tikle|PROPN|0.15
 تیکلی	tikli|PROPN|0.15
-تیکمه	tikmah|PROPN|0.15	tikme|PROPN|0.15
+تیکمه	tikme|PROPN|0.15
 تیکن	tikan|PROPN|0.15
 تیکو	teyku|PROPN|0.15
 تیکوه	teykuh|PROPN|0.15
@@ -12607,7 +12606,7 @@
 جبلگی	jebelgi|PROPN|0.15
 جبلی	jebeli|PROPN|0.15	jabli|PROPN|0.15
 جبلیه	jabaliye|PROPN|0.15
-جبه	jabah|PROPN|0.15	jabe|PROPN|0.15	jebe|PROPN|0.06
+جبه	jabe|PROPN|0.15	jebe|PROPN|0.06
 جبوک	jabuk|PROPN|0.15
 جبیب	jabib|PROPN|0.15
 جبیرات	jabirAt|PROPN|0.15
@@ -12720,7 +12719,7 @@
 جرنگ	jereng|PROPN|0.15
 جرنگی	jerangi|PROPN|0.15
 جرنی	jorni|PROPN|0.15
-جره	jare|PROPN|0.15	jarah|PROPN|0.15	jere|PROPN|0.06
+جره	jare|PROPN|0.15	jere|PROPN|0.06
 جرو	jaru|PROPN|0.15
 جروزال	jaruzAl|PROPN|0.15
 جرونده	jarunde|PROPN|0.15
@@ -12731,7 +12730,7 @@
 جرکم	jarkam|PROPN|0.06
 جرگل	jargol|PROPN|0.06
 جرگلان	jargalAn|PROPN|0.15
-جرگه	jorge|PROPN|0.15	jorgah|PROPN|0.15	jergah|PROPN|0.06
+جرگه	jorge|PROPN|0.15	jerge|PROPN|0.06
 جری	jeri|PROPN|0.15	jari|PROPN|0.15
 جریا	jereyA|PROPN|0.15
 جریان	jaryAn|PROPN|0.15
@@ -13168,7 +13167,7 @@
 جنیزه	janize|PROPN|0.15
 جنیس	janis|PROPN|0.15
 جنین	janin|PROPN|0.15
-جنیه	janyah|PROPN|0.15
+جنیه	janye|PROPN|0.15
 جنیها	janihA|PROPN|0.15
 جنیون	janivan|PROPN|0.15
 جه	jeh|PROPN|0.15
@@ -13370,7 +13369,7 @@
 جورنار	jurenAr|PROPN|0.15
 جورند	jurand|PROPN|0.15
 جورنی	jorni|PROPN|0.15
-جوره	jure|PROPN|0.15	jurah|PROPN|0.15
+جوره	jure|PROPN|0.15
 جورو	juru|PROPN|0.15
 جوروئی	juru?i|PROPN|0.15
 جوروروند	jururvand|PROPN|0.15
@@ -13568,7 +13567,7 @@
 جکرجو	jekarju|PROPN|0.15
 جکریز	jakriz|PROPN|0.15
 جکل	jakal|PROPN|0.15
-جکه	jakah|PROPN|0.15
+جکه	jake|PROPN|0.15
 جکو	jaku|PROPN|0.15
 جکورک	jekurak|PROPN|0.15
 جکویه	jekuye|PROPN|0.15
@@ -13746,7 +13745,7 @@
 حاجتلر	hAjatlar|PROPN|0.15
 حاجر	hAjar|PROPN|0.15	hAjer|PROPN|0.15
 حاجگ	hAjag|PROPN|0.15
-حاجگه	hAjegah|PROPN|0.15	hAjege|PROPN|0.15
+حاجگه	hAjege|PROPN|0.15
 حاجی	hAji|PROPN|0.15
 حاجیا	hAjji?A|PROPN|0.15
 حاجیاباد	hAjji?AbAd|PROPN|0.15
@@ -13895,7 +13894,7 @@
 حربه	harabe|PROPN|0.15
 حرتوبه	hartube|PROPN|0.15
 حرتک	hartak|PROPN|0.15
-حرتکه	hortekah|PROPN|0.06
+حرتکه	horteke|PROPN|0.06
 حرج	haraj|PROPN|0.15
 حرجند	horjand|PROPN|0.15
 حرجی	harji|PROPN|0.15
@@ -14188,7 +14187,7 @@
 حمزر	hamzar|PROPN|0.06
 حمزل	hamzal|PROPN|0.06
 حمزنک	hamzanak|PROPN|0.15
-حمزه	hamze|PROPN|0.15	hamzah|PROPN|0.15
+حمزه	hamze|PROPN|0.15
 حمزوی	hamzavi|PROPN|0.15
 حمزک	hamzak|PROPN|0.06
 حمزیان	hamzi?An|PROPN|0.15
@@ -14197,7 +14196,7 @@
 حمل	haml|PROPN|0.15	hamal|PROPN|0.15
 حملد	hamalod|PROPN|0.06
 حمله	hamle|PROPN|0.15
-حمه	hame|PROPN|0.15	hamah|PROPN|0.15
+حمه	hame|PROPN|0.15
 حمو	hamu|PROPN|0.15
 حموئی	hamu?i|PROPN|0.15
 حمود	hamud|PROPN|0.15
@@ -14546,7 +14545,7 @@
 خالدار	xAldAr|PROPN|0.15
 خالداری	xAldAri|PROPN|0.15
 خالدزاده	xAledzAde|PROPN|0.15
-خالده	xAledah|PROPN|0.15
+خالده	xAlede|PROPN|0.15
 خالدون	xAledun|PROPN|0.15
 خالدی	xAledi|PROPN|0.15
 خالدین	xAledin|PROPN|0.15
@@ -14661,7 +14660,7 @@
 خانگ	xAneg|PROPN|0.15
 خانگاه	xAnegAh|PROPN|0.15	xAngAh|PROPN|0.15
 خانگل	xAngol|PROPN|0.15
-خانگه	xAnege|PROPN|0.15	xAnge|PROPN|0.15	xAngah|PROPN|0.15
+خانگه	xAnege|PROPN|0.15	xAnge|PROPN|0.15
 خانگی	xAnegi|PROPN|0.15
 خانگیران	xAngirAn|PROPN|0.15
 خانی	xAni|PROPN|0.15
@@ -14691,7 +14690,7 @@
 خاوش	xAvaS|PROPN|0.15
 خاون	xAvan|PROPN|0.15
 خاوه	xAve|PROPN|0.15
-خاوگه	xAvgah|PROPN|0.15
+خاوگه	xAvge|PROPN|0.15
 خاویاری	xAvi?Ari|PROPN|0.15
 خاویز	xA?iz|PROPN|0.15	xAviz|PROPN|0.15
 خاپوره	xApure|PROPN|0.15
@@ -15125,7 +15124,7 @@
 خرمنگاه	xarmangAh|PROPN|0.15	xormangAh|PROPN|0.15
 خرمنی	xarmani|PROPN|0.15
 خرمنیری	xarmanyeri|PROPN|0.15
-خرمه	xorme|PROPN|0.15	xormah|PROPN|0.15
+خرمه	xorme|PROPN|0.15
 خرمو	xarmu|PROPN|0.15	xormu|PROPN|0.15
 خرموئک	xarmu?ak|PROPN|0.15
 خرموا	xormvA|PROPN|0.15
@@ -15263,7 +15262,7 @@
 خریله	xarile|PROPN|0.15
 خریم	xarim|PROPN|0.15
 خرینه	xarine|PROPN|0.15
-خریه	xariyah|PROPN|0.15
+خریه	xariye|PROPN|0.15
 خز	xaz|PROPN|0.15	xez|PROPN|0.15
 خزئل	xazal|PROPN|0.06
 خزائی	xazA?i|PROPN|0.15
@@ -15325,7 +15324,7 @@
 خسرین	xosrin|PROPN|0.15
 خسل	xasl|PROPN|0.15
 خسمخ	xesmax|PROPN|0.15
-خسه	xesah|PROPN|0.15
+خسه	xese|PROPN|0.15
 خسویه	xosuye|PROPN|0.15
 خسکک	xeskok|PROPN|0.06
 خسی	xasi|PROPN|0.15
@@ -15766,7 +15765,7 @@
 خوراسره	xurAsare|PROPN|0.15
 خوران	xurAn|PROPN|0.15	xorAn|PROPN|0.15
 خوربدی	xorbodi|PROPN|0.15
-خوربه	xurbah|PROPN|0.15	xorbe|PROPN|0.06
+خوربه	xurbe|PROPN|0.15	xorbe|PROPN|0.06
 خورت	xort|PROPN|0.15	xurt|PROPN|0.15
 خورتا	xortA|PROPN|0.15	xurtA|PROPN|0.15
 خورتاب	xortAb|PROPN|0.15	xurtAb|PROPN|0.15
@@ -16025,7 +16024,7 @@
 خوییل	xuyyel|PROPN|0.15
 خپدون	xapdun|PROPN|0.15
 خپل	xapal|PROPN|0.06
-خپگه	xapgah|PROPN|0.06
+خپگه	xapge|PROPN|0.06
 خپیک	xopik|PROPN|0.15
 خچ	xaC|PROPN|0.15
 خچابلاغ	xoCAbolAq|PROPN|0.15
@@ -16260,7 +16259,7 @@
 داربارود	dArbArud|PROPN|0.15
 دارباغ	dArbAq|PROPN|0.15
 دارباغه	dArbAqe|PROPN|0.15
-داربدره	dArbadrah|PROPN|0.15
+داربدره	dArbadre|PROPN|0.15
 داربر	dArbar|PROPN|0.15	dArber|PROPN|0.15
 داربران	dArbarAn|PROPN|0.15
 داربره	dArbare|PROPN|0.15
@@ -16386,7 +16385,7 @@
 دارنگول	dArangul|PROPN|0.15
 دارنگون	dArengun|PROPN|0.15
 دارنیله	dArnile|PROPN|0.15
-داره	dAre|PROPN|0.15	dArah|PROPN|0.15
+داره	dAre|PROPN|0.15
 دارهرو	dArharu|PROPN|0.15
 دارهل	dArhal|PROPN|0.15
 دارهمرو	dArhamru|PROPN|0.15
@@ -16448,7 +16447,7 @@
 دارگز	dArgaz|PROPN|0.15
 دارگنجی	dArganji|PROPN|0.15
 دارگنده	dArgande|PROPN|0.15
-دارگه	dArgah|PROPN|0.15	dArage|PROPN|0.15	dArge|PROPN|0.15
+دارگه	dArge|PROPN|0.15	dArage|PROPN|0.15
 دارگوز	dArguz|PROPN|0.15
 دارگویچ	dArgeviC|PROPN|0.15
 دارگیده	dArgide|PROPN|0.15
@@ -16849,7 +16848,7 @@
 دجران	dajrAn|PROPN|0.15
 دجناب	dojenAb|PROPN|0.15
 دجه	daje|PROPN|0.06
-دجگه	dejgah|PROPN|0.06
+دجگه	dejge|PROPN|0.06
 دجی	deji|PROPN|0.15
 دجیل	dajil|PROPN|0.15
 دجین	dojin|PROPN|0.15
@@ -16872,7 +16871,7 @@
 دخل	daxel|PROPN|0.15	daxl|PROPN|0.15
 دخماویه	daxmAviye|PROPN|0.15
 دخمه	daxme|PROPN|0.15	doxme|PROPN|0.15
-دخمه‌ی	daxmehye|PROPN|0.15
+دخمه‌ی	daxmeye|PROPN|0.15
 دخیل	daxil|PROPN|0.15
 دخیمه	daxime|PROPN|0.15
 دد	dada|PROPN|0.15	dad|PROPN|0.06
@@ -16883,7 +16882,7 @@
 ددرونی	dadruni|PROPN|0.15
 ددلو	dedlu|PROPN|0.15	dadlu|PROPN|0.15
 ددمو	dademu|PROPN|0.15
-دده	dade|PROPN|0.15	dadah|PROPN|0.15
+دده	dade|PROPN|0.15
 ددوان	dadavAn|PROPN|0.15
 ددول	dodul|PROPN|0.15
 ددگان	dadegAn|PROPN|0.15
@@ -17288,10 +17287,10 @@
 درمن	derman|PROPN|0.15	dermen|PROPN|0.15	darman|PROPN|0.06
 درمنه	darmane|PROPN|0.06	daramne|PROPN|0.06
 درمنک	dermanak|PROPN|0.06
-درمنگه	darmangah|PROPN|0.06
+درمنگه	darmange|PROPN|0.06
 درمنگی	darmangi|PROPN|0.15
 درمنی	dermeni|PROPN|0.15
-درمه	dorme|PROPN|0.15	dormah|PROPN|0.15	derme|PROPN|0.06	darme|PROPN|0.06
+درمه	dorme|PROPN|0.15	derme|PROPN|0.06	darme|PROPN|0.06
 درمهی	darmahi|PROPN|0.15
 درموتی	darmuti|PROPN|0.15
 درمور	darmur|PROPN|0.15
@@ -17342,7 +17341,7 @@
 درنیو	darniv|PROPN|0.15
 درنیگا	darnigA|PROPN|0.15
 درنییم	darniyam|PROPN|0.15
-دره	darah|PROPN|0.15	dare|PROPN|0.15	dore|PROPN|0.06
+دره	dare|PROPN|0.15	dore|PROPN|0.06
 درهاش	darhAS|PROPN|0.15
 درهج	darhaj|PROPN|0.06
 درهسی	darhasi|PROPN|0.15
@@ -17436,7 +17435,7 @@
 دروکا	darukA|PROPN|0.15
 دروکی	daruki|PROPN|0.15	doruki|PROPN|0.15
 دروگز	darugaz|PROPN|0.15
-دروگه	darugah|PROPN|0.15
+دروگه	daruge|PROPN|0.15
 دروی	darvi|PROPN|0.15
 درویان	darveyAn|PROPN|0.15	dareveyAn|PROPN|0.15	darvi?An|PROPN|0.15
 درویت	darvit|PROPN|0.15
@@ -17497,7 +17496,7 @@
 درکلن	darkeln|PROPN|0.06
 درکلکی	darkolaki|PROPN|0.15
 درکلی	darkoli|PROPN|0.15
-درکه	darake|PROPN|0.15	darke|PROPN|0.15	derkah|PROPN|0.06
+درکه	darake|PROPN|0.15	darke|PROPN|0.15	derke|PROPN|0.06
 درکهور	darkahur|PROPN|0.15
 درکهکمو	darkahkamu|PROPN|0.15
 درکو	darku|PROPN|0.15
@@ -17648,7 +17647,7 @@
 دزدرد	dozdard|PROPN|0.06
 دزدشت	dezdaSt|PROPN|0.06
 دزدشون	dozdSun|PROPN|0.15
-دزدقه	dozdqah|PROPN|0.06
+دزدقه	dozdqe|PROPN|0.06
 دزدلان	dozdelAn|PROPN|0.15
 دزدلیم	dezdalim|PROPN|0.15
 دزدن	dozdan|PROPN|0.15
@@ -17868,7 +17867,7 @@
 دقز	deqez|PROPN|0.06
 دقلان	doqlAn|PROPN|0.15
 دقمه	daqme|PROPN|0.15
-دقنه	deqnah|PROPN|0.15
+دقنه	deqne|PROPN|0.15
 دقو	daqu|PROPN|0.15
 دقوز	doquz|PROPN|0.15
 دقون	daqun|PROPN|0.15
@@ -17934,7 +17933,7 @@
 دلفیه	dolfiye|PROPN|0.15
 دلق	dalaq|PROPN|0.15	delq|PROPN|0.15
 دلقابان	delqAbAn|PROPN|0.15
-دلقره	delqarah|PROPN|0.15
+دلقره	delqare|PROPN|0.15
 دلقناب	delqanAb|PROPN|0.15
 دلقند	dalqand|PROPN|0.06	delqand|PROPN|0.06
 دلقندی	delqandi|PROPN|0.15
@@ -17956,7 +17955,7 @@
 دلنشن	delnaSan|PROPN|0.15
 دلنگ	dalang|PROPN|0.15	delang|PROPN|0.06
 دلنگی	delengi|PROPN|0.15
-دله	dole|PROPN|0.15	dele|PROPN|0.15	delah|PROPN|0.15	dale|PROPN|0.15
+دله	dole|PROPN|0.15	dele|PROPN|0.15	dale|PROPN|0.15
 دلو	dalu|PROPN|0.15	delu|PROPN|0.15	dolu|PROPN|0.15	dalv|PROPN|0.06
 دلوا	dalvA|PROPN|0.15	delvA|PROPN|0.15
 دلوار	dalvAr|PROPN|0.15	delvAr|PROPN|0.15
@@ -18121,7 +18120,7 @@
 دمکوه	damkuh|PROPN|0.15
 دمگاه	damgAh|PROPN|0.15
 دمگر	damgar|PROPN|0.06
-دمگه	damgah|PROPN|0.06
+دمگه	damge|PROPN|0.06
 دمگی	damegi|PROPN|0.15
 دمی	dami|PROPN|0.15	domi|PROPN|0.15
 دمیان	dami?An|PROPN|0.15
@@ -18398,7 +18397,7 @@
 دهگاه	dehgAh|PROPN|0.15
 دهگاهی	dehgAhi|PROPN|0.15
 دهگلان	dehgolAn|PROPN|0.15
-دهگه	dehgah|PROPN|0.15	dehge|PROPN|0.06
+دهگه	dehge|PROPN|0.15
 دهی	dehi|PROPN|0.15
 دهیا	dahyA|PROPN|0.15
 دهیدی	dehidi|PROPN|0.15
@@ -18429,7 +18428,7 @@
 دوار	dovAr|PROPN|0.15	davAr|PROPN|0.15
 دوارزان	davArzAn|PROPN|0.15
 دواریجان	davArijAn|PROPN|0.15
-دوازده	davAzdah|PROPN|0.15
+دوازده	davAzde|PROPN|0.15
 دوازدهم	davAzdahom|PROPN|0.15
 دوازدهی	davAzdahi|PROPN|0.15
 دواس	davAs|PROPN|0.15
@@ -18760,7 +18759,7 @@
 دولنگان	dolangAn|PROPN|0.15
 دولنگه	dulange|PROPN|0.15	dolenge|PROPN|0.06
 دولنیری	dulniri|PROPN|0.15
-دوله	dule|PROPN|0.15	dulah|PROPN|0.15	davale|PROPN|0.06
+دوله	dule|PROPN|0.15	davale|PROPN|0.06
 دولو	dulu|PROPN|0.15	davlu|PROPN|0.15	davalu|PROPN|0.15
 دولوان	dolavAn|PROPN|0.15
 دولوجان	dulujAn|PROPN|0.15
@@ -18828,7 +18827,7 @@
 دونی	devani|PROPN|0.15	duni|PROPN|0.15
 دونیق	duniq|PROPN|0.15
 دونیک	davanik|PROPN|0.15
-دوه	davah|PROPN|0.15	dave|PROPN|0.15	dove|PROPN|0.15	duh|PROPN|0.15
+دوه	dave|PROPN|0.15	dove|PROPN|0.15	duh|PROPN|0.15
 دوهاچا	duhACA|PROPN|0.15
 دوهسرداغ	dovehsardAq|PROPN|0.15
 دوهه	duhe|PROPN|0.15
@@ -18920,7 +18919,7 @@
 دژکرد	deZkord|PROPN|0.06
 دژگان	deZgAn|PROPN|0.15
 دژگاه	deZgAh|PROPN|0.15
-دژگه	deZgah|PROPN|0.15
+دژگه	deZge|PROPN|0.15
 دژگینه	doZgine|PROPN|0.15
 دک	dak|PROPN|0.06	dek|PROPN|0.06
 دکاشت	dakASt|PROPN|0.15
@@ -19236,7 +19235,7 @@
 دینگ	ding|PROPN|0.15
 دینگار	dingAr|PROPN|0.15
 دینگلک	dingalak|PROPN|0.15
-دینگه	dingah|PROPN|0.15	dinge|PROPN|0.15
+دینگه	dinge|PROPN|0.15
 دینگو	dingu|PROPN|0.15
 دینی	dini|PROPN|0.15
 دیه	diye|PROPN|0.15	deye|PROPN|0.06
@@ -19259,7 +19258,7 @@
 دیوانلق	divAnlaq|PROPN|0.15
 دیوانه	divAne|PROPN|0.15
 دیوانگاه	divAngAh|PROPN|0.15
-دیوانگه	divAngah|PROPN|0.15
+دیوانگه	divAnge|PROPN|0.15
 دیوانی	divAni|PROPN|0.15
 دیوبری	divbari|PROPN|0.15
 دیوخانه	divxAne|PROPN|0.15
@@ -20097,7 +20096,7 @@
 رمنج	ramenj|PROPN|0.06
 رمنده	ramande|PROPN|0.06
 رمنک	ramnak|PROPN|0.15
-رمه	ramah|PROPN|0.15	rame|PROPN|0.06
+رمه	rame|PROPN|0.15
 رمو	remu|PROPN|0.15
 رموئیه	ramu?iye|PROPN|0.15
 رموجان	ramujAn|PROPN|0.15
@@ -20283,7 +20282,7 @@
 روتخت	rutaxt|PROPN|0.15
 روتله	rutale|PROPN|0.15	rutele|PROPN|0.15
 روتن	rutan|PROPN|0.15
-روته	rute|PROPN|0.15	rutah|PROPN|0.15
+روته	rute|PROPN|0.15
 روتوند	rutvand|PROPN|0.15	rutavand|PROPN|0.15
 روتویه	rutuye|PROPN|0.15
 روتک	rutak|PROPN|0.15
@@ -20817,7 +20816,7 @@
 ریگسر	rigsar|PROPN|0.15
 ریگلی	rigali|PROPN|0.15
 ریگمند	rigmand|PROPN|0.15
-ریگنه	rignah|PROPN|0.15
+ریگنه	rigne|PROPN|0.15
 ریگه	rige|PROPN|0.15
 ریگو	rigu|PROPN|0.15	reygu|PROPN|0.15
 ریگون	rigun|PROPN|0.15
@@ -21001,7 +21000,7 @@
 زامرده	zAmorde|PROPN|0.15
 زامردونو	zAmardunu|PROPN|0.15
 زامری	zAmeri|PROPN|0.15
-زامله	zAmelah|PROPN|0.15
+زامله	zAmele|PROPN|0.15
 زامپوخ	zAmpux|PROPN|0.15
 زان	zAn|PROPN|0.15
 زانقو	zAnqu|PROPN|0.15
@@ -21086,7 +21085,7 @@
 زبردست	zebardast|PROPN|0.15
 زبرزی	zebarzi|PROPN|0.15
 زبرلو	zabarlu|PROPN|0.15
-زبرنه	zebarnah|PROPN|0.15
+زبرنه	zebarne|PROPN|0.15
 زبره	zabore|PROPN|0.15
 زبروک	zebruk|PROPN|0.15
 زبرک	zebarak|PROPN|0.15
@@ -21222,7 +21221,7 @@
 زردبون	zardbun|PROPN|0.15
 زردبیل	zardbil|PROPN|0.15
 زردبین	zardbin|PROPN|0.15
-زردبیه	zardabiyah|PROPN|0.15
+زردبیه	zardabiye|PROPN|0.15
 زردتگ	zardtag|PROPN|0.15
 زردخانه	zardxAne|PROPN|0.15
 زردخت	zardoxt|PROPN|0.06
@@ -21252,7 +21251,7 @@
 زردنجان	zardanjAn|PROPN|0.15
 زردنوره	zardnure|PROPN|0.15
 زردنی	zardani|PROPN|0.15
-زرده	zarde|PROPN|0.15	zerde|PROPN|0.15	zardah|PROPN|0.06
+زرده	zarde|PROPN|0.15	zerde|PROPN|0.15
 زردها	zardhA|PROPN|0.15
 زردو	zardu|PROPN|0.15
 زردوئی	zardu?i|PROPN|0.15
@@ -21432,7 +21431,7 @@
 زرگل	zargol|PROPN|0.06
 زرگلی	zargoli|PROPN|0.15
 زرگنده	zargande|PROPN|0.06
-زرگه	zarge|PROPN|0.06	zargah|PROPN|0.06
+زرگه	zarge|PROPN|0.06
 زرگوش	zarguS|PROPN|0.15
 زرگوشت	zarguSt|PROPN|0.15
 زرگک	zargak|PROPN|0.06
@@ -21593,7 +21592,7 @@
 زمک	zamak|PROPN|0.06
 زمکانی	zamkAni|PROPN|0.15
 زمگا	zamgA|PROPN|0.15
-زمگه	zemgah|PROPN|0.15	zamge|PROPN|0.15	zemge|PROPN|0.06
+زمگه	zemge|PROPN|0.15	zamge|PROPN|0.15
 زمی	zami|PROPN|0.15
 زمیدان	zemidAn|PROPN|0.15
 زمیر	zamir|PROPN|0.15
@@ -21926,7 +21925,7 @@
 زوفلق	zufolaq|PROPN|0.15
 زوفن	zufan|PROPN|0.15
 زوفی	zufi|PROPN|0.15
-زوقره	zuqarah|PROPN|0.15
+زوقره	zuqare|PROPN|0.15
 زوقور	zuqur|PROPN|0.15
 زوقوش	zuquS|PROPN|0.15
 زول	zul|PROPN|0.15	zol|PROPN|0.15
@@ -22116,7 +22115,7 @@
 زیرنج	zirenj|PROPN|0.15
 زیرنی	zirney|PROPN|0.15
 زیره	zire|PROPN|0.15
-زیره‌ای	zireh?i|PROPN|0.15
+زیره‌ای	zire?i|PROPN|0.15
 زیرو	ziru|PROPN|0.15
 زیروان	ziravAn|PROPN|0.15	zirvAn|PROPN|0.15
 زیرود	zirud|PROPN|0.15
@@ -22129,7 +22128,7 @@
 زیرچاه	zirCAh|PROPN|0.15
 زیرچشمه	zirCeSme|PROPN|0.15
 زیرچنگ	zirCang|PROPN|0.15
-زیرچه	zirCah|PROPN|0.15
+زیرچه	zirCe|PROPN|0.15
 زیرچوبی	zirCubi|PROPN|0.15
 زیرچیا	zirCi?A|PROPN|0.15
 زیرک	zirak|PROPN|0.15	zirk|PROPN|0.15
@@ -22251,7 +22250,7 @@
 زیور	zivar|PROPN|0.15
 زیولا	zivalA|PROPN|0.15
 زیون	zivan|PROPN|0.15
-زیوه	zive|PROPN|0.15	zivah|PROPN|0.15	zeyve|PROPN|0.06
+زیوه	zive|PROPN|0.15	zeyve|PROPN|0.06
 زیوکه	ziveke|PROPN|0.15
 زیویه	ziviye|PROPN|0.15
 زیپ	zip|PROPN|0.15
@@ -22270,7 +22269,7 @@
 سئوخ	sa?ux|PROPN|0.15
 سئین	sa?in|PROPN|0.15
 سا	sA|PROPN|0.15
-سائقه	sA?eqah|PROPN|0.15
+سائقه	sA?eqe|PROPN|0.15
 سائو	sA?u|PROPN|0.15
 سائوجا	sA?ujA|PROPN|0.15
 سائی	sA?i|PROPN|0.15
@@ -22344,7 +22343,7 @@
 سادریگان	sAdrigAn|PROPN|0.15
 سادقی	sAdeqi|PROPN|0.15
 سادنی	sAdeni|PROPN|0.15
-ساده	sAde|PROPN|0.15	sAdah|PROPN|0.15
+ساده	sAde|PROPN|0.15
 سادوان	sAdvAn|PROPN|0.15
 سادول	sAdul|PROPN|0.15
 سادگی	sAdegi|PROPN|0.15
@@ -22596,7 +22595,7 @@
 سالمی	sAlemi|PROPN|0.15
 سالمیه	sAlemiye|PROPN|0.15
 سالن	sAlen|PROPN|0.15	sAlan|PROPN|0.15	sAlon|PROPN|0.15
-ساله	sAleh|PROPN|0.15	sAle|PROPN|0.15
+ساله	sAle|PROPN|0.15
 سالو	sAlu|PROPN|0.15
 سالوا	sAlvA|PROPN|0.15	selvA|PROPN|0.15
 سالور	sAlur|PROPN|0.15
@@ -22638,7 +22637,7 @@
 سامغان	sAmqAn|PROPN|0.15
 سامقان	sAmqAn|PROPN|0.15
 ساملان	sAmelAn|PROPN|0.15
-سامله	sAmele|PROPN|0.15	sAmelah|PROPN|0.15
+سامله	sAmele|PROPN|0.15
 سامن	sAman|PROPN|0.15	sAmen|PROPN|0.15
 سامه	sAme|PROPN|0.15
 سامها	sAmahA|PROPN|0.15
@@ -22935,7 +22934,7 @@
 سداروک	sedAruk|PROPN|0.15
 سدان	sadAn|PROPN|0.15
 سدح	sedeh|PROPN|0.15
-سدره	sedrah|PROPN|0.15	sedre|PROPN|0.06	sadre|PROPN|0.06
+سدره	sedre|PROPN|0.15	sadre|PROPN|0.06
 سدن	sadan|PROPN|0.15
 سدنه	sedane|PROPN|0.06
 سده	sede|PROPN|0.15	sade|PROPN|0.06
@@ -23119,7 +23118,7 @@
 سربند	sarband|PROPN|0.15
 سربندان	sarbandAn|PROPN|0.15
 سربنه	sarbone|PROPN|0.06
-سربه	sarbah|PROPN|0.06
+سربه	sarbe|PROPN|0.06
 سربهاره	sarbahAre|PROPN|0.15
 سربورا	sarburA|PROPN|0.15
 سربوزی	sarbuzi|PROPN|0.15
@@ -23305,7 +23304,7 @@
 سردرق	sardaraq|PROPN|0.06
 سردرمه	sardarme|PROPN|0.15
 سردرنگ	sardarang|PROPN|0.06
-سردره	sardarah|PROPN|0.06
+سردره	sardare|PROPN|0.06
 سردرو	sardaru|PROPN|0.15
 سردرود	sardrud|PROPN|0.15
 سردرویه	sardruye|PROPN|0.15
@@ -23358,7 +23357,7 @@
 سرریگ	sarrig|PROPN|0.15
 سرریگان	sarrigAn|PROPN|0.15
 سرزار	sarzAr|PROPN|0.15
-سرزامله	sarzAmelah|PROPN|0.15
+سرزامله	sarzAmele|PROPN|0.15
 سرزاگاه	sarzAgAh|PROPN|0.15
 سرزبر	sarzebr|PROPN|0.15
 سرزج	sarzaj|PROPN|0.15
@@ -23398,7 +23397,7 @@
 سرسکو	sarsaku|PROPN|0.15
 سرسی	sarasi|PROPN|0.15	sarsi|PROPN|0.15
 سرسیب	sarsib|PROPN|0.15
-سرسیفله	sarsifalah|PROPN|0.15
+سرسیفله	sarsifale|PROPN|0.15
 سرسیل	sarsil|PROPN|0.15	sarseyl|PROPN|0.06
 سرش	soraS|PROPN|0.06
 سرشت	saraSt|PROPN|0.06
@@ -23459,7 +23458,7 @@
 سرلشگر	sarlaSgar|PROPN|0.15
 سرلنگاه	sarlangAh|PROPN|0.15
 سرلنگه	sarlange|PROPN|0.06
-سرله	sarle|PROPN|0.15	sarlah|PROPN|0.06
+سرله	sarle|PROPN|0.15
 سرلو	sarlu|PROPN|0.15
 سرلومان	sarlumAn|PROPN|0.15
 سرلوپ	sarlup|PROPN|0.15
@@ -23549,7 +23548,7 @@
 سرنگا	sarangA|PROPN|0.15
 سرنی	sarney|PROPN|0.15
 سرنیکو	sarniku|PROPN|0.15
-سره	sare|PROPN|0.15	serah|PROPN|0.15	sarah|PROPN|0.15	sere|PROPN|0.06	sore|PROPN|0.06
+سره	sare|PROPN|0.15	sere|PROPN|0.15	sore|PROPN|0.06
 سرهان	sarhAn|PROPN|0.15
 سرهانی	sarhAni|PROPN|0.15
 سرهد	sarhad|PROPN|0.15
@@ -23800,7 +23799,7 @@
 سرینه	sarine|PROPN|0.15
 سریوان	serivAn|PROPN|0.15
 سریوده	sarivde|PROPN|0.15
-سریوه	sarivah|PROPN|0.15
+سریوه	sarive|PROPN|0.15
 سریچه	sariCe|PROPN|0.15
 سریک	serik|PROPN|0.15	sarik|PROPN|0.15
 سریکو	sariku|PROPN|0.15
@@ -24095,7 +24094,7 @@
 سلن	salan|PROPN|0.15	selan|PROPN|0.06
 سلنجی	solenji|PROPN|0.15
 سلنگ	salang|PROPN|0.06
-سله	sele|PROPN|0.15	sale|PROPN|0.15	salah|PROPN|0.15	sole|PROPN|0.06
+سله	sele|PROPN|0.15	sale|PROPN|0.15	sole|PROPN|0.06
 سلو	salu|PROPN|0.15	selu|PROPN|0.15	solu|PROPN|0.15
 سلوئیه	salu?iye|PROPN|0.15	selu?iye|PROPN|0.15
 سلوا	selvA|PROPN|0.15
@@ -24663,7 +24662,7 @@
 سهلاب	sehlAb|PROPN|0.15
 سهلان	sahlAn|PROPN|0.15	saholAn|PROPN|0.15
 سهلاور	sahlAvar|PROPN|0.15
-سهله	sahlah|PROPN|0.15	sahle|PROPN|0.06
+سهله	sahle|PROPN|0.15
 سهلو	sehlu|PROPN|0.15	sahlu|PROPN|0.15
 سهلوی	sohlevi|PROPN|0.15
 سهلک	sehlak|PROPN|0.15	sahlak|PROPN|0.06
@@ -24730,7 +24729,7 @@
 سوارپیا	savArpi?A|PROPN|0.15
 سوارک	savArak|PROPN|0.15
 سوارکاری	savArkAri|PROPN|0.15
-سوارگه	savArgah|PROPN|0.15
+سوارگه	savArge|PROPN|0.15
 سواری	savAri|PROPN|0.15
 سواریان	savAri?An|PROPN|0.15
 سواز	savAz|PROPN|0.15
@@ -24976,7 +24975,7 @@
 سورگزی	surgazi|PROPN|0.15
 سورگلم	surgalm|PROPN|0.15
 سورگلی	surgoli|PROPN|0.15
-سورگه	surge|PROPN|0.15	surgah|PROPN|0.15
+سورگه	surge|PROPN|0.15
 سورگو	surgu|PROPN|0.15
 سورگور	surgur|PROPN|0.15
 سورگی	suregi|PROPN|0.15
@@ -25205,7 +25204,7 @@
 سوها	suhA|PROPN|0.15
 سوهانچی	suhAnCi|PROPN|0.15
 سوهانک	suhAnak|PROPN|0.15
-سوهبه	suhabah|PROPN|0.15
+سوهبه	suhabe|PROPN|0.15
 سوهداه	suhedAh|PROPN|0.15
 سوهو	suhu|PROPN|0.15
 سووارلا	suvArlA|PROPN|0.15
@@ -25342,7 +25341,7 @@
 سپنج	sapanj|PROPN|0.15
 سپندان	sepandAn|PROPN|0.15
 سپندر	sepandar|PROPN|0.06
-سپه	sepah|PROPN|0.06
+سپه	sepe|PROPN|0.06
 سپهبد	sepahbod|PROPN|0.15
 سپهدار	sepahdAr|PROPN|0.15
 سپهر	sepehr|PROPN|0.06
@@ -25624,7 +25623,7 @@
 سیبویه	sibviye|PROPN|0.15	sibuye|PROPN|0.15
 سیبک	sibak|PROPN|0.15	seybak|PROPN|0.06
 سیبکی	sibaki|PROPN|0.15	siboki|PROPN|0.15
-سیبگه	sibgah|PROPN|0.15
+سیبگه	sibge|PROPN|0.15
 سیبی	sibi|PROPN|0.15
 سیبیلان	sibilAn|PROPN|0.15
 سیبیلو	sibilu|PROPN|0.15
@@ -25731,7 +25730,7 @@
 سیرون	sirun|PROPN|0.15
 سیروندی	sirvandi|PROPN|0.15
 سیرونو	sirunu|PROPN|0.15
-سیروه	siruh|PROPN|0.15	sirvah|PROPN|0.15
+سیروه	siruh|PROPN|0.15	sirve|PROPN|0.15
 سیروک	siruk|PROPN|0.15
 سیرویه	siruye|PROPN|0.15
 سیرچ	sirC|PROPN|0.15
@@ -25745,7 +25744,7 @@
 سیرکه	sirke|PROPN|0.15
 سیرگ	sirag|PROPN|0.15
 سیرگاه	sirgAh|PROPN|0.15
-سیرگه	sirgah|PROPN|0.15
+سیرگه	sirge|PROPN|0.15
 سیری	siri|PROPN|0.15
 سیریان	siri?An|PROPN|0.15
 سیریز	siriz|PROPN|0.15
@@ -25762,7 +25761,7 @@
 سیز	siz|PROPN|0.15
 سیزاده	sizAde|PROPN|0.15
 سیزان	sizAn|PROPN|0.15
-سیزده	sizdah|PROPN|0.15
+سیزده	sizde|PROPN|0.15
 سیزه	size|PROPN|0.15
 سیزو	sizu|PROPN|0.15
 سیزونا	sizunA|PROPN|0.15
@@ -26094,7 +26093,7 @@
 شادکن	SAdkan|PROPN|0.15
 شادکی	SAdaki|PROPN|0.15
 شادگان	SAdegAn|PROPN|0.15	SAdgAn|PROPN|0.15
-شادگه	SAdgah|PROPN|0.15
+شادگه	SAdge|PROPN|0.15
 شادی	SAdi|PROPN|0.15
 شادیان	SAdi?An|PROPN|0.15
 شادیجه	SAdije|PROPN|0.15
@@ -26144,7 +26143,7 @@
 شارینی	SArini|PROPN|0.15
 شاز	SAz|PROPN|0.15
 شازان	SAzAn|PROPN|0.15
-شازده	SAzade|PROPN|0.15	SAzde|PROPN|0.15	SAzdah|PROPN|0.15
+شازده	SAzade|PROPN|0.15	SAzde|PROPN|0.15
 شازدهی	SAzdehi|PROPN|0.15
 شازند	SAzand|PROPN|0.15
 شازه	SAze|PROPN|0.15
@@ -26254,7 +26253,7 @@
 شانجان	SAnjAn|PROPN|0.15	SAnejAn|PROPN|0.15
 شاندرمن	SAnderman|PROPN|0.15	SAndarman|PROPN|0.15
 شاندیز	SAndiz|PROPN|0.15
-شانزده	SAnzdah|PROPN|0.15
+شانزده	SAnzde|PROPN|0.15
 شانزهی	SAnzehi|PROPN|0.15
 شانسلوئی	SAnslu?i|PROPN|0.15
 شانشیری	SAnSiri|PROPN|0.15
@@ -26310,7 +26309,7 @@
 شاهرودی	SAhrudi|PROPN|0.15
 شاهرک	SAhrak|PROPN|0.06
 شاهریز	SAhriz|PROPN|0.15
-شاهزاده	SAhzAde|PROPN|0.15	SAhzAdah|PROPN|0.15
+شاهزاده	SAhzAde|PROPN|0.15
 شاهزادگان	SAhzAdegAn|PROPN|0.15
 شاهزیار	SAhzi?Ar|PROPN|0.15
 شاهسرا	SAhsarA|PROPN|0.15
@@ -26637,7 +26636,7 @@
 شرند	Sarand|PROPN|0.06
 شرنز	Sarnaz|PROPN|0.15
 شرنگ	Serang|PROPN|0.06	Sarang|PROPN|0.06
-شره	Sarah|PROPN|0.15	Sare|PROPN|0.06	Sore|PROPN|0.06
+شره	Sare|PROPN|0.15	Sore|PROPN|0.06
 شرهان	SorhAn|PROPN|0.15	SarhAn|PROPN|0.15
 شرو	Saru|PROPN|0.15
 شروئی	Saru?i|PROPN|0.15
@@ -26661,7 +26660,7 @@
 شرکتی	Serkati|PROPN|0.15
 شرکی	Serki|PROPN|0.15	Saraki|PROPN|0.15
 شرگل	Sargol|PROPN|0.06
-شرگه	Sargah|PROPN|0.15	Sarege|PROPN|0.06	Sarge|PROPN|0.06
+شرگه	Sarge|PROPN|0.15	Sarege|PROPN|0.06
 شری	Sari|PROPN|0.15	Sori|PROPN|0.15
 شریاخ	SaryAx|PROPN|0.15
 شریتان	SaritAn|PROPN|0.15
@@ -26875,7 +26874,7 @@
 شلنگ	Salang|PROPN|0.15
 شلنگا	SalangA|PROPN|0.15
 شلنگرد	Selangerd|PROPN|0.06
-شله	Sele|PROPN|0.15	Sale|PROPN|0.06	Sole|PROPN|0.06	Salah|PROPN|0.06
+شله	Sele|PROPN|0.15	Sale|PROPN|0.06	Sole|PROPN|0.06
 شلو	Selu|PROPN|0.15	Salu|PROPN|0.15	Selv|PROPN|0.15
 شلوار	SalvAr|PROPN|0.15
 شلواران	SalvArAn|PROPN|0.15
@@ -26987,7 +26986,7 @@
 شمن	Saman|PROPN|0.06
 شمناکو	SamnAku|PROPN|0.15
 شمندر	Samandar|PROPN|0.06
-شمه	Samah|PROPN|0.15	Same|PROPN|0.06
+شمه	Same|PROPN|0.15
 شمو	Samu|PROPN|0.15
 شموس	Somus|PROPN|0.15	Samus|PROPN|0.15
 شموشک	SamuSak|PROPN|0.15
@@ -27163,7 +27162,7 @@
 شهرضا	SahrezA|PROPN|0.15
 شهرن	Sahran|PROPN|0.15
 شهرنه	Sahrene|PROPN|0.06
-شهره	Sahrah|PROPN|0.15	Sohre|PROPN|0.15	Sahre|PROPN|0.15
+شهره	Sahre|PROPN|0.15	Sohre|PROPN|0.15
 شهرو	Sahru|PROPN|0.15	Sohru|PROPN|0.15
 شهروئی	Sahru?i|PROPN|0.15
 شهروئیه	Sahru?iye|PROPN|0.15
@@ -27314,7 +27313,7 @@
 شورتی	Sorti|PROPN|0.15
 شورجا	SurjA|PROPN|0.15
 شورجستان	SurjestAn|PROPN|0.15
-شورجه	Surje|PROPN|0.15	Surjah|PROPN|0.15
+شورجه	Surje|PROPN|0.15
 شورجی	Surji|PROPN|0.15
 شورحه	Surahe|PROPN|0.15	Surehe|PROPN|0.15
 شورد	Surd|PROPN|0.15	Severd|PROPN|0.15
@@ -27328,7 +27327,7 @@
 شورز	Suraz|PROPN|0.15
 شورزه	Surze|PROPN|0.15
 شورزگاه	SurazgAh|PROPN|0.15
-شورزگه	Surazgah|PROPN|0.15
+شورزگه	Surazge|PROPN|0.15
 شورستاق	SurestAq|PROPN|0.15
 شورستان	SurestAn|PROPN|0.15
 شورسو	Sursu|PROPN|0.15
@@ -27473,7 +27472,7 @@
 شونگ	Suneg|PROPN|0.15
 شونگان	SungAn|PROPN|0.15
 شونی	Suni|PROPN|0.15
-شوه	Savah|PROPN|0.15	Suh|PROPN|0.15	Sove|PROPN|0.06	Sovah|PROPN|0.06
+شوه	Save|PROPN|0.15	Suh|PROPN|0.15	Sove|PROPN|0.06
 شوهان	SuhAn|PROPN|0.15
 شوهدر	Suhdar|PROPN|0.15
 شوهواره	SuhvAre|PROPN|0.15
@@ -27582,7 +27581,7 @@
 شکفتی	Sekafti|PROPN|0.15
 شکفتیک	Sekaftik|PROPN|0.15
 شکفدون	Sekofdun|PROPN|0.15
-شکله	Seklah|PROPN|0.15	Sekle|PROPN|0.06
+شکله	Sekle|PROPN|0.15
 شکم	Sekam|PROPN|0.15
 شکمبه	Sekambe|PROPN|0.15
 شکن	Sekan|PROPN|0.15
@@ -27757,7 +27756,7 @@
 شیرزادی	SirzAdi|PROPN|0.15
 شیرزان	SirzAn|PROPN|0.15
 شیرزر	Sirzar|PROPN|0.15
-شیرزه	Sirzah|PROPN|0.15
+شیرزه	Sirze|PROPN|0.15
 شیرستان	SirestAn|PROPN|0.15
 شیرشکن	SirSekan|PROPN|0.15
 شیرشیر	SirSir|PROPN|0.15
@@ -27776,7 +27775,7 @@
 شیرنگ	Sirang|PROPN|0.15
 شیرنگی	Sirangi|PROPN|0.15
 شیرنی	Sirani|PROPN|0.15
-شیره	Sirah|PROPN|0.15	Sire|PROPN|0.15
+شیره	Sire|PROPN|0.15
 شیرو	Siru|PROPN|0.15
 شیروئی	Siru?i|PROPN|0.15
 شیروار	SirvAr|PROPN|0.15
@@ -27885,7 +27884,7 @@
 شیلش	SileS|PROPN|0.15
 شیلمک	Silmak|PROPN|0.15
 شیلنوک	Silnuk|PROPN|0.15
-شیله	Sile|PROPN|0.15	Silah|PROPN|0.15
+شیله	Sile|PROPN|0.15
 شیلوه	Silve|PROPN|0.15
 شیلگ	Silag|PROPN|0.15
 شیلگان	SilgAn|PROPN|0.15
@@ -27935,7 +27934,7 @@
 شیونه	Sivane|PROPN|0.15
 شیونگا	SivangA|PROPN|0.15
 شیونی	Sivani|PROPN|0.15
-شیوه	Sive|PROPN|0.15	Sivah|PROPN|0.15
+شیوه	Sive|PROPN|0.15
 شیوگل	Sivgol|PROPN|0.15
 شیوگپ	Sivgap|PROPN|0.15
 شیویار	SivyAr|PROPN|0.15
@@ -27995,7 +27994,7 @@
 صالحیان	sAlehi?An|PROPN|0.15
 صالحین	sAlehin|PROPN|0.15
 صالحیه	sAlehiye|PROPN|0.15
-صاله	sAle|PROPN|0.15	sAleh|PROPN|0.15
+صاله	sAle|PROPN|0.15
 صامتیه	sAmatiye|PROPN|0.15
 صامر	sAmer|PROPN|0.15
 صامرا	sAmerA|PROPN|0.15
@@ -28218,7 +28217,7 @@
 صوفیانده	sufi?Ande|PROPN|0.15
 صوفیلار	sufilAr|PROPN|0.15
 صوفیلر	sufilar|PROPN|0.15
-صوفیه	sufiyah|PROPN|0.15	sufiye|PROPN|0.15
+صوفیه	sufiye|PROPN|0.15
 صوفیکم	sufikam|PROPN|0.15
 صول	sul|PROPN|0.15
 صولاکان	sulAkAn|PROPN|0.15
@@ -28578,7 +28577,7 @@
 طهماسب	tahmAsb|PROPN|0.15	tahmAseb|PROPN|0.15
 طهماسبی	tahmAsbi|PROPN|0.15	tahmAsebi|PROPN|0.15
 طهمورثارت	tahmuresArat|PROPN|0.15
-طهنه	tahnah|PROPN|0.06	tahne|PROPN|0.06
+طهنه	tahne|PROPN|0.06
 طهور	tahur|PROPN|0.15
 طهورث	tahures|PROPN|0.15
 طهوری	tahuri|PROPN|0.15
@@ -28784,7 +28783,7 @@
 عبدالان	?abdAlAn|PROPN|0.15
 عبدالرحمان	?abdorrahmAn|PROPN|0.15
 عبدالقادر	?abdolqAder|PROPN|0.15
-عبدالله	?abdollah|PROPN|0.15
+عبدالله	?abdolle|PROPN|0.15
 عبدالمحمدی	?abdolmohamadi|PROPN|0.15
 عبدالواحد	?abdolvAhed|PROPN|0.15
 عبدالوطن	?abdolvatan|PROPN|0.06
@@ -28818,7 +28817,7 @@
 عبوله	?abule|PROPN|0.15
 عبک	?abak|PROPN|0.15
 عبید	?abid|PROPN|0.15	?obeyd|PROPN|0.15
-عبیدالله	?obeydollah|PROPN|0.15
+عبیدالله	?obeydolle|PROPN|0.15
 عبیده	?obeyde|PROPN|0.15
 عبیر	?abir|PROPN|0.15
 عبیس	?abis|PROPN|0.15
@@ -28878,7 +28877,7 @@
 عربستان	?arabestAn|PROPN|0.15
 عربشاه	?arabSAh|PROPN|0.15
 عربشاهی	?arabSAhi|PROPN|0.15
-عربشه	?arabSah|PROPN|0.15
+عربشه	?arabSe|PROPN|0.15
 عربلو	?arablu|PROPN|0.15
 عربلین	?arablin|PROPN|0.15
 عربها	?arabhA|PROPN|0.15
@@ -28942,7 +28941,7 @@
 عسل	?asal|PROPN|0.06	?asl|PROPN|0.06
 عسله	?asle|PROPN|0.15
 عسلو	?asalu|PROPN|0.15
-عسلویه	?asaluyah|PROPN|0.15	?asaluye|PROPN|0.15
+عسلویه	?asaluye|PROPN|0.15
 عسلک	?asalak|PROPN|0.06	?aslak|PROPN|0.06
 عسلی	?asali|PROPN|0.15	?asli|PROPN|0.15
 عسمی	?asemi|PROPN|0.15
@@ -29084,7 +29083,7 @@
 علمده	?alamde|PROPN|0.15
 علمستان	?alamestAn|PROPN|0.15
 علملی	?alamli|PROPN|0.15
-علمه	?alame|PROPN|0.15	?alamah|PROPN|0.06
+علمه	?alame|PROPN|0.15
 علمو	?elmu|PROPN|0.15
 علمک	?elmak|PROPN|0.15
 علمگ	?alamag|PROPN|0.15
@@ -29166,7 +29165,7 @@
 علیچی	?aliCi|PROPN|0.15
 علیک	?aliyak|PROPN|0.15	?aleyk|PROPN|0.15	?aleyak|PROPN|0.06
 علیکران	?alikarAn|PROPN|0.15
-علیگه	?aligah|PROPN|0.15	?alige|PROPN|0.15
+علیگه	?alige|PROPN|0.15
 علیی	?olyA|PROPN|0.15
 علییا	?aliyA|PROPN|0.15
 علی‌آباد	?ali?AbAd|PROPN|0.15
@@ -29182,7 +29181,7 @@
 عماره	?amAre|PROPN|0.15
 عماری	?omAri|PROPN|0.15
 عماریه	?amAriye|PROPN|0.15
-عمامه	?amAmah|PROPN|0.15
+عمامه	?amAme|PROPN|0.15
 عمامی	?amAmi|PROPN|0.15
 عمان	?omAn|PROPN|0.15
 عمانی	?amAni|PROPN|0.15
@@ -29206,7 +29205,7 @@
 عمل	?amal|PROPN|0.15
 عملدار	?amaldAr|PROPN|0.15
 عملمه	?amalme|PROPN|0.15
-عمله	?amalah|PROPN|0.15	?amale|PROPN|0.15
+عمله	?amale|PROPN|0.15
 عملیات	?amaliyAt|PROPN|0.15
 عملیاتی	?amaliyAti|PROPN|0.15
 عمن	?aman|PROPN|0.15
@@ -29421,7 +29420,7 @@
 غرقون	qarqun|PROPN|0.15
 غرموی	qarmavi|PROPN|0.15
 غرنج	qaranj|PROPN|0.15
-غره	qare|PROPN|0.15	qarah|PROPN|0.06
+غره	qare|PROPN|0.15
 غرو	qaru|PROPN|0.15
 غروتک	qarutak|PROPN|0.15
 غروتی	qoruti|PROPN|0.15
@@ -29977,7 +29976,7 @@
 فرنگ	farang|PROPN|0.06
 فرنگه	farange|PROPN|0.06
 فرنگی	farangi|PROPN|0.15
-فره	fere|PROPN|0.15	farah|PROPN|0.15	fare|PROPN|0.06
+فره	fere|PROPN|0.15	fare|PROPN|0.15
 فرهاد	farhAd|PROPN|0.15
 فرهادان	farhAdAn|PROPN|0.15
 فرهادلو	ferhAdlu|PROPN|0.15
@@ -30436,7 +30435,7 @@
 قابان	qAbAn|PROPN|0.15
 قابانقلی	qAbAnqoli|PROPN|0.15
 قابریمی	qAbrimi|PROPN|0.15
-قابقه	qAbaqah|PROPN|0.15
+قابقه	qAbaqe|PROPN|0.15
 قابلانتق	qAblAnteq|PROPN|0.15
 قابلی	qAbeli|PROPN|0.15
 قابوس	qAbus|PROPN|0.15
@@ -30454,7 +30453,7 @@
 قاتشیق	qAtaSiq|PROPN|0.15
 قاتل	qAtel|PROPN|0.15
 قاتلان	qAtalAn|PROPN|0.15
-قاتلمه	qAtlamah|PROPN|0.15
+قاتلمه	qAtlame|PROPN|0.15
 قاتلکه	qAtelke|PROPN|0.15
 قاتمال	qAtmAl|PROPN|0.15
 قاتمیه	qAtemiye|PROPN|0.15
@@ -30636,7 +30635,7 @@
 قارنجه	qAranje|PROPN|0.15	qArenje|PROPN|0.15
 قارنه	qArne|PROPN|0.15	qArane|PROPN|0.15
 قارنی	qArni|PROPN|0.15	qArani|PROPN|0.15
-قاره	qAre|PROPN|0.15	qArah|PROPN|0.15
+قاره	qAre|PROPN|0.15
 قارهان	qArhAn|PROPN|0.15
 قارو	qAru|PROPN|0.15
 قاروجه	qAruje|PROPN|0.15
@@ -30947,7 +30946,7 @@
 قاین	qAyen|PROPN|0.15
 قایناز	qAynAz|PROPN|0.15
 قاینی	qAyeni|PROPN|0.15
-قایه	qAye|PROPN|0.15	qAyah|PROPN|0.15
+قایه	qAye|PROPN|0.15
 قایو	qAyu|PROPN|0.15
 قبا	qabA|PROPN|0.15
 قبائی	qabA?i|PROPN|0.15
@@ -31114,7 +31113,7 @@
 قراج	qarAj|PROPN|0.15
 قراجلار	qarAjolAr|PROPN|0.15
 قراجلو	qarAjalu|PROPN|0.15
-قراجه	qarAje|PROPN|0.15	qarAjah|PROPN|0.15
+قراجه	qarAje|PROPN|0.15
 قراخ	qorAx|PROPN|0.15	qerAx|PROPN|0.15
 قراخان	qarAxAn|PROPN|0.15
 قراداغ	qarAdAq|PROPN|0.15
@@ -31206,7 +31205,7 @@
 قرجان	qarjAn|PROPN|0.15
 قرجلگان	qarjalgAn|PROPN|0.15
 قرجلی	qarjali|PROPN|0.15
-قرجه	qaraje|PROPN|0.15	qarajah|PROPN|0.06
+قرجه	qaraje|PROPN|0.15
 قرجوقه	qarjuqe|PROPN|0.15
 قرجیک	qarjik|PROPN|0.15
 قرح	qarah|PROPN|0.06
@@ -31266,7 +31265,7 @@
 قرقزا	qarqazA|PROPN|0.15
 قرقزلر	qorqozlar|PROPN|0.06
 قرقسین	qarqasin|PROPN|0.15
-قرقشه	qarqaSah|PROPN|0.06
+قرقشه	qarqaSe|PROPN|0.06
 قرقل	qarqol|PROPN|0.15	qorqol|PROPN|0.06
 قرقناتو	qarqanAtu|PROPN|0.15
 قرقنجه	qarqonje|PROPN|0.15
@@ -31335,7 +31334,7 @@
 قرنیخ	qernix|PROPN|0.15
 قرنیز	qarniz|PROPN|0.15
 قرنیه	qarniye|PROPN|0.15
-قره	qarah|PROPN|0.15	qare|PROPN|0.15	qere|PROPN|0.15
+قره	qare|PROPN|0.15	qere|PROPN|0.15
 قرهجه	qarahje|PROPN|0.06
 قرهداش	qarehdAS|PROPN|0.15
 قرهسو	qarehsu|PROPN|0.15
@@ -31368,7 +31367,7 @@
 قرپنک	qarpanak|PROPN|0.06
 قرچ	qarC|PROPN|0.06
 قرچقلی	qarCoqli|PROPN|0.15
-قرچقه	qarCaqah|PROPN|0.06
+قرچقه	qarCaqe|PROPN|0.06
 قرچقین	qareCaqin|PROPN|0.15
 قرچنقول	qarCanqul|PROPN|0.15
 قرچه	qarCe|PROPN|0.15
@@ -31380,7 +31379,7 @@
 قرکه	qarke|PROPN|0.06
 قرگانه	qargAne|PROPN|0.15
 قرگتوئیه	qargatu?iye|PROPN|0.15
-قرگه	qoregah|PROPN|0.15	qeragah|PROPN|0.06
+قرگه	qorege|PROPN|0.15	qerage|PROPN|0.06
 قرگین	qargin|PROPN|0.15
 قری	qari|PROPN|0.15	qeri|PROPN|0.15
 قریا	qaryA|PROPN|0.15
@@ -31405,7 +31404,7 @@
 قرین	qarin|PROPN|0.15	qorin|PROPN|0.15
 قرینه	qarine|PROPN|0.15
 قرینو	qarinu|PROPN|0.15
-قریه	qarye|PROPN|0.15	qariye|PROPN|0.15	qorye|PROPN|0.06	qaryah|PROPN|0.06
+قریه	qarye|PROPN|0.15	qariye|PROPN|0.15	qorye|PROPN|0.06
 قریوسی	qaryusi|PROPN|0.15
 قریون	qaryun|PROPN|0.15
 قریچه	qariCe|PROPN|0.15
@@ -31462,7 +31461,7 @@
 قزلباش	qezelbAS|PROPN|0.15
 قزلبایر	qezelbAyer|PROPN|0.15
 قزلجا	qezeljA|PROPN|0.15
-قزلجه	qezelje|PROPN|0.15	qezeleje|PROPN|0.15	qezeljah|PROPN|0.06
+قزلجه	qezelje|PROPN|0.15	qezeleje|PROPN|0.15
 قزلخ	qazlax|PROPN|0.06
 قزلر	qezler|PROPN|0.15	qazlar|PROPN|0.15	qezelar|PROPN|0.15	qezlar|PROPN|0.06	qozlar|PROPN|0.06
 قزلرباخان	qezlarbAxAn|PROPN|0.15
@@ -31534,7 +31533,7 @@
 قشقرلا	qaSqarlA|PROPN|0.15
 قشقروقی	qaSqoruqi|PROPN|0.15
 قشقنه	qeSqene|PROPN|0.15
-قشقه	qaSqe|PROPN|0.15	qaSqah|PROPN|0.15	qeSqe|PROPN|0.06
+قشقه	qaSqe|PROPN|0.15	qeSqe|PROPN|0.06
 قشقیریلی	qeSqirili|PROPN|0.15
 قشقیک	qaSqik|PROPN|0.15
 قشلاغ	qeSlAq|PROPN|0.15
@@ -31730,7 +31729,7 @@
 قلاکتک	qalAkotak|PROPN|0.15
 قلاکه	qalAke|PROPN|0.15
 قلاکون	qalAkun|PROPN|0.15
-قلاگه	qalAge|PROPN|0.15	qalAgah|PROPN|0.15
+قلاگه	qalAge|PROPN|0.15
 قلای	qalAy|PROPN|0.15
 قلایرچی	qolAyarCi|PROPN|0.15
 قلایلان	qolAylAn|PROPN|0.15	qalAylAn|PROPN|0.15
@@ -31922,7 +31921,7 @@
 قمشدیک	qomSadik|PROPN|0.15
 قمشلو	qameSlu|PROPN|0.15	qomeSlu|PROPN|0.15
 قمشلی	qomeSli|PROPN|0.15	qameSli|PROPN|0.15	qomSali|PROPN|0.15
-قمشه	qomSe|PROPN|0.06	qomeSah|PROPN|0.06
+قمشه	qomSe|PROPN|0.06	qomeSe|PROPN|0.06
 قمشک	qomSak|PROPN|0.15	qameSak|PROPN|0.06
 قمشگان	qameSgAn|PROPN|0.15
 قمشیدی	qamSidi|PROPN|0.15
@@ -32260,7 +32259,7 @@
 قوزبه	quzbe|PROPN|0.15
 قوزستان	quzestAn|PROPN|0.15
 قوزغون	quzqun|PROPN|0.15
-قوزلجه	quzalejah|PROPN|0.15
+قوزلجه	quzaleje|PROPN|0.15
 قوزلدر	quzaldar|PROPN|0.15
 قوزلق	quzlaq|PROPN|0.15
 قوزلو	quzlu|PROPN|0.15	qozlu|PROPN|0.15	qozalu|PROPN|0.15
@@ -32403,7 +32402,7 @@
 قونی	quni|PROPN|0.15
 قونیانلو	quni?Anlu|PROPN|0.15
 قونیلی	qunili|PROPN|0.15
-قوه	qovah|PROPN|0.15	qove|PROPN|0.15
+قوه	qove|PROPN|0.15
 قوها	quhA|PROPN|0.15
 قوهجین	quhajin|PROPN|0.15
 قوهه	quhe|PROPN|0.15
@@ -32512,7 +32511,7 @@
 قیان	qi?An|PROPN|0.15
 قیاپا	qeyApA|PROPN|0.15
 قیایقی	qi?Ayeqi|PROPN|0.15
-قیبله	qiblah|PROPN|0.15
+قیبله	qible|PROPN|0.15
 قیبیر	qeybir|PROPN|0.15
 قیت	qit|PROPN|0.15
 قیتاس	qeytAs|PROPN|0.15
@@ -32547,7 +32546,7 @@
 قیریلان	qirilAn|PROPN|0.15
 قیز	qiz|PROPN|0.15	qeyz|PROPN|0.15
 قیزالن	qizAlan|PROPN|0.15
-قیزجه	qizjah|PROPN|0.15	qizje|PROPN|0.15
+قیزجه	qizje|PROPN|0.15
 قیزخ	qizax|PROPN|0.15
 قیزقین	qizqin|PROPN|0.15
 قیزل	qizel|PROPN|0.15	qizal|PROPN|0.15	qeyzel|PROPN|0.06
@@ -32563,7 +32562,7 @@
 قیسقانج	qisqAnj|PROPN|0.15
 قیسمی	qeysami|PROPN|0.15
 قیسناب	qeysnAb|PROPN|0.15
-قیسه	qeysah|PROPN|0.15	qeyse|PROPN|0.06
+قیسه	qeyse|PROPN|0.15
 قیسوند	qeysavand|PROPN|0.06	qeysevand|PROPN|0.06	qeysvand|PROPN|0.06
 قیسی	qisi|PROPN|0.15	qeysi|PROPN|0.15
 قیسیر	qeysir|PROPN|0.15
@@ -32602,7 +32601,7 @@
 قیلر	qilar|PROPN|0.15
 قیلسون	qilsun|PROPN|0.15
 قیلقا	qilqA|PROPN|0.15
-قیله	qile|PROPN|0.15	qilah|PROPN|0.15
+قیله	qile|PROPN|0.15
 قیلو	qilu|PROPN|0.15
 قیلوله	qilule|PROPN|0.15
 قیلپنلو	qilpanlu|PROPN|0.15
@@ -32625,7 +32624,7 @@
 قینردالی	qeynardAli|PROPN|0.15
 قینرچه	qeynarCe|PROPN|0.15
 قینلر	qinlar|PROPN|0.15
-قیه	qiye|PROPN|0.15	qiyah|PROPN|0.15	qeyah|PROPN|0.15
+قیه	qiye|PROPN|0.15	qeye|PROPN|0.15
 قیوجیک	qoyujik|PROPN|0.15
 قیور	qivar|PROPN|0.15
 قیوم	qeyum|PROPN|0.15
@@ -33367,7 +33366,7 @@
 لرم	laram|PROPN|0.15	larm|PROPN|0.15
 لرمان	larmAn|PROPN|0.15
 لرنی	lerni|PROPN|0.15
-لره	lare|PROPN|0.15	larah|PROPN|0.15	lore|PROPN|0.06
+لره	lare|PROPN|0.15	lore|PROPN|0.06
 لرها	lorhA|PROPN|0.15
 لرو	leru|PROPN|0.15
 لروت	larut|PROPN|0.15
@@ -33411,7 +33410,7 @@
 لزه	laze|PROPN|0.06
 لزو	lazu|PROPN|0.15
 لزور	lazvar|PROPN|0.15	lazur|PROPN|0.15
-لزوره	lazurah|PROPN|0.15
+لزوره	lazure|PROPN|0.15
 لزکن	lazkan|PROPN|0.06
 لزگان	lazgAn|PROPN|0.15
 لزگچال	lazgCAl|PROPN|0.15
@@ -33570,7 +33569,7 @@
 للک	lalak|PROPN|0.06
 للکام	lelekAm|PROPN|0.15
 للکلو	lalaklu|PROPN|0.15
-للکه	lalake|PROPN|0.15	lalakah|PROPN|0.06	lalke|PROPN|0.06
+للکه	lalake|PROPN|0.15	lalke|PROPN|0.06
 للکی	lalaki|PROPN|0.15
 للی	lali|PROPN|0.15
 للیج	lalij|PROPN|0.15
@@ -33609,7 +33608,7 @@
 لمن	laman|PROPN|0.15
 لمند	lamand|PROPN|0.06
 لمندو	lamandu|PROPN|0.15
-لمه	lame|PROPN|0.15	lemah|PROPN|0.06	leme|PROPN|0.06
+لمه	lame|PROPN|0.15	leme|PROPN|0.06
 لمو	lamu|PROPN|0.15
 لموشاکو	lemuSAku|PROPN|0.15
 لمومر	lamumar|PROPN|0.15
@@ -33911,7 +33910,7 @@
 لوندی	lavandi|PROPN|0.15
 لونه	lune|PROPN|0.15
 لونک	lunak|PROPN|0.15
-لونکه	lunkah|PROPN|0.15
+لونکه	lunke|PROPN|0.15
 لونی	luni|PROPN|0.15
 لوه	luh|PROPN|0.15	love|PROPN|0.06
 لوهوم	luhum|PROPN|0.15
@@ -34034,7 +34033,7 @@
 لگن	lagan|PROPN|0.06
 لگنک	laganak|PROPN|0.06
 لگنی	lagni|PROPN|0.15
-لگه	lage|PROPN|0.15	lagah|PROPN|0.06
+لگه	lage|PROPN|0.15
 لگوری	leguri|PROPN|0.15	laguri|PROPN|0.15
 لگی	lagi|PROPN|0.15
 لگیته	lagite|PROPN|0.15
@@ -34121,7 +34120,7 @@
 لیسر	lisar|PROPN|0.15
 لیسرا	lisarA|PROPN|0.15
 لیسن	lisan|PROPN|0.15
-لیسه	lisah|PROPN|0.15	lise|PROPN|0.15
+لیسه	lise|PROPN|0.15
 لیسو	lisu|PROPN|0.15
 لیسون	lisun|PROPN|0.15
 لیسونی	lisuni|PROPN|0.15
@@ -34641,7 +34640,7 @@
 مالته	mAlate|PROPN|0.15
 مالجرد	mAljerd|PROPN|0.15
 مالح	mAleh|PROPN|0.15
-مالحه	mAlehe|PROPN|0.15	mAlehah|PROPN|0.15
+مالحه	mAlehe|PROPN|0.15
 مالخ	mAlex|PROPN|0.15
 مالخواست	mAlxAst|PROPN|0.15
 مالدار	mAldAr|PROPN|0.15
@@ -34678,7 +34677,7 @@
 مالکیه	mAlekiye|PROPN|0.15
 مالگا	mAlgA|PROPN|0.15
 مالگاه	mAlgAh|PROPN|0.15	mAlegAh|PROPN|0.15
-مالگه	mAlgah|PROPN|0.15	mAlge|PROPN|0.15	mAlage|PROPN|0.15	mAlege|PROPN|0.15
+مالگه	mAlge|PROPN|0.15	mAlage|PROPN|0.15	mAlege|PROPN|0.15
 مالی	mAli|PROPN|0.15
 مالیا	mAlyA|PROPN|0.15
 مالیاتی	mAli?Ati|PROPN|0.15
@@ -34739,7 +34738,7 @@
 ماموندان	mAmundAn|PROPN|0.15
 مامونیه	mAmuniye|PROPN|0.15
 ماموکران	mAmukarAn|PROPN|0.15
-مامکاوه	mAmakAvah|PROPN|0.15
+مامکاوه	mAmakAve|PROPN|0.15
 مامی	mAmi|PROPN|0.15
 مامیار	mAmyAr|PROPN|0.15
 مامیان	mAmi?An|PROPN|0.15
@@ -35472,7 +35471,7 @@
 مردنوراز	mardanurAz|PROPN|0.15
 مردنک	mardanak|PROPN|0.15
 مردنگ	mardang|PROPN|0.15
-مرده	morde|PROPN|0.15	mardah|PROPN|0.15	marde|PROPN|0.06
+مرده	morde|PROPN|0.15	marde|PROPN|0.15
 مردهک	mardehek|PROPN|0.06
 مردو	mardu|PROPN|0.15
 مردوئی	mardu?i|PROPN|0.15
@@ -35653,14 +35652,14 @@
 مرنجی	maranji|PROPN|0.15
 مرند	marand|PROPN|0.06
 مرندیز	marandiz|PROPN|0.15
-مرنه	marnah|PROPN|0.06
+مرنه	marne|PROPN|0.06
 مرنو	maranu|PROPN|0.15
 مرنک	marnak|PROPN|0.15
 مرنگ	mereng|PROPN|0.15	marang|PROPN|0.06	marong|PROPN|0.06	marnag|PROPN|0.06
 مرنگه	marange|PROPN|0.06
 مرنگور	marangur|PROPN|0.15
 مرنی	marani|PROPN|0.15
-مره	mare|PROPN|0.15	more|PROPN|0.15	mere|PROPN|0.15	marah|PROPN|0.15
+مره	mare|PROPN|0.15	more|PROPN|0.15	mere|PROPN|0.15
 مرهاشمی	marhASemi|PROPN|0.15
 مرهمباد	marhambAd|PROPN|0.15
 مرهون	marhun|PROPN|0.15
@@ -35673,7 +35672,7 @@
 مرواری	morvAri|PROPN|0.15
 مروارید	morvArid|PROPN|0.15	marvArid|PROPN|0.15
 مروان	marvAn|PROPN|0.15
-مروبه	marubah|PROPN|0.15
+مروبه	marube|PROPN|0.15
 مروج	maruj|PROPN|0.15
 مروجه	maruje|PROPN|0.15
 مرود	marud|PROPN|0.15
@@ -35749,7 +35748,7 @@
 مرگناو	margnAv|PROPN|0.15
 مرگنجه	marganje|PROPN|0.06
 مرگنه	margane|PROPN|0.06
-مرگه	marge|PROPN|0.15	margah|PROPN|0.15
+مرگه	marge|PROPN|0.15
 مرگهو	margahu|PROPN|0.15
 مرگور	margur|PROPN|0.15
 مرگوچیر	marguCir|PROPN|0.15
@@ -35854,13 +35853,13 @@
 مزراکو	mezrAku|PROPN|0.15
 مزرج	mezerj|PROPN|0.06
 مزرس	mazres|PROPN|0.06
-مزرعه	mazra?e|PROPN|0.15	mazra?eh|PROPN|0.15	mazre?e|PROPN|0.15	mazrahe|PROPN|0.06
+مزرعه	mazra?e|PROPN|0.15	mazre?e|PROPN|0.15	mazrahe|PROPN|0.06
 مزرعهچه	mazra?ehCe|PROPN|0.15
 مزرعچه	mazra?eCe|PROPN|0.06
 مزرعک	mazra?ek|PROPN|0.06
 مزرعی	mazra?i|PROPN|0.15
 مزرنو	mazranu|PROPN|0.15
-مزره	mazrah|PROPN|0.06
+مزره	mazre|PROPN|0.06
 مزرو	mazru|PROPN|0.15
 مزرود	mazrud|PROPN|0.15
 مزروعی	mazru?i|PROPN|0.15
@@ -35980,13 +35979,13 @@
 مسلمی	moslemi|PROPN|0.15
 مسلمین	moslemin|PROPN|0.15
 مسلمیه	moslemiye|PROPN|0.15
-مسلهینالیه	moslehinAliyah|PROPN|0.15
+مسلهینالیه	moslehinAliye|PROPN|0.15
 مسلو	maslu|PROPN|0.15
 مسلی	mosli|PROPN|0.15
 مسمل	masmal|PROPN|0.06
 مسن	mesen|PROPN|0.06	mosen|PROPN|0.06	masan|PROPN|0.06
 مسنلو	mosanlu|PROPN|0.15
-مسنه	masanah|PROPN|0.15	masne|PROPN|0.15
+مسنه	masane|PROPN|0.15	masne|PROPN|0.15
 مسنونک	mesenvanak|PROPN|0.06
 مسه	mase|PROPN|0.15	mese|PROPN|0.06
 مسو	masu|PROPN|0.15
@@ -36493,7 +36492,7 @@
 ملندان	malandAn|PROPN|0.15
 ملنگ	malang|PROPN|0.06
 ملنگی	malangi|PROPN|0.15
-مله	mele|PROPN|0.15	male|PROPN|0.15	melah|PROPN|0.15	molah|PROPN|0.15	mole|PROPN|0.15
+مله	mele|PROPN|0.15	male|PROPN|0.15	mole|PROPN|0.15
 ملهدون	molhedun|PROPN|0.15
 ملهذان	malhazAn|PROPN|0.15
 ملهس	malhas|PROPN|0.06
@@ -36652,12 +36651,12 @@
 مملح	mamlah|PROPN|0.15
 مملخه	mamalxe|PROPN|0.06
 مملن	mamalan|PROPN|0.15
-ممله	mamlah|PROPN|0.15	mamle|PROPN|0.15
+ممله	mamle|PROPN|0.15
 مملو	momlu|PROPN|0.15
 مملوله	mamlule|PROPN|0.15
 مملی	mamali|PROPN|0.15	mamli|PROPN|0.15
 ممندن	momandan|PROPN|0.06
-ممه	mame|PROPN|0.15	mamah|PROPN|0.15	meme|PROPN|0.06
+ممه	mame|PROPN|0.15	meme|PROPN|0.06
 ممو	mamu|PROPN|0.15
 مموس	mamus|PROPN|0.15
 ممولاشک	mamulASk|PROPN|0.15
@@ -36846,7 +36845,7 @@
 منقوه	manquh|PROPN|0.15
 منقی	monaqi|PROPN|0.15
 منند	monond|PROPN|0.06
-منه	manah|PROPN|0.15	mane|PROPN|0.06
+منه	mane|PROPN|0.15
 منهاج	menhAj|PROPN|0.15
 منو	manu|PROPN|0.15
 منوجان	manujAn|PROPN|0.15
@@ -37504,7 +37503,7 @@
 مونسال	munsAl|PROPN|0.15
 مونسه	munse|PROPN|0.15
 مونق	munaq|PROPN|0.15
-مونه	munah|PROPN|0.15	mune|PROPN|0.15
+مونه	mune|PROPN|0.15
 مونون	munun|PROPN|0.15
 مونچ	munC|PROPN|0.15
 مونک	munak|PROPN|0.15
@@ -37673,7 +37672,7 @@
 مکید	makid|PROPN|0.15
 مکیدی	makidi|PROPN|0.15
 مکین	makin|PROPN|0.15
-مکینه	makine|PROPN|0.15	makinah|PROPN|0.15
+مکینه	makine|PROPN|0.15
 مگ	mag|PROPN|0.15	mog|PROPN|0.15
 مگا	mogA|PROPN|0.15
 مگاح	magAh|PROPN|0.15
@@ -37971,7 +37970,7 @@
 میرگل	mirgol|PROPN|0.15
 میرگلاب	mirgolAb|PROPN|0.15
 میرگلی	mirgoli|PROPN|0.15
-میرگه	mirgah|PROPN|0.15	mirge|PROPN|0.15
+میرگه	mirge|PROPN|0.15
 میری	miri|PROPN|0.15
 میریان	miri?An|PROPN|0.15
 میریجگان	mirijgAn|PROPN|0.15
@@ -38116,7 +38115,7 @@
 میلکه	mileke|PROPN|0.15
 میلکی	milaki|PROPN|0.15	mileki|PROPN|0.15
 میلگان	milgAn|PROPN|0.15
-میلگه	milegah|PROPN|0.15	milge|PROPN|0.15
+میلگه	milege|PROPN|0.15	milge|PROPN|0.15
 میلی	mili|PROPN|0.15	meyli|PROPN|0.15
 میلیند	milinad|PROPN|0.15
 میم	mim|PROPN|0.15
@@ -38135,7 +38134,7 @@
 میمنه	mimane|PROPN|0.15	meymane|PROPN|0.06
 میمنگ	meymanag|PROPN|0.15
 میمنی	meymani|PROPN|0.15
-میمه	meymah|PROPN|0.15	meyme|PROPN|0.15	mime|PROPN|0.15
+میمه	meyme|PROPN|0.15	mime|PROPN|0.15
 میموجه	mimuje|PROPN|0.15
 میمون	meymun|PROPN|0.15
 میمونق	meymunaq|PROPN|0.15
@@ -38217,7 +38216,7 @@
 میون	meyvan|PROPN|0.15	mivan|PROPN|0.15	miyun|PROPN|0.15	meyun|PROPN|0.15
 میوند	mivand|PROPN|0.15
 میوندا	meyvandA|PROPN|0.15
-میونه	meyvanah|PROPN|0.06
+میونه	meyvane|PROPN|0.06
 میونکوه	meyvankuh|PROPN|0.15
 میونی	meyvani|PROPN|0.15	meyuni|PROPN|0.15
 میوه	mive|PROPN|0.15
@@ -38244,7 +38243,7 @@
 میچیتک	miCitak|PROPN|0.15
 میچیک	miCik|PROPN|0.15
 میژان	meyZAn|PROPN|0.15
-میژگه	miZgah|PROPN|0.15
+میژگه	miZge|PROPN|0.15
 میک	mik|PROPN|0.15	meyak|PROPN|0.06
 میکائیل	mikA?il|PROPN|0.15
 میکائیلی	mikA?ili|PROPN|0.15
@@ -38320,7 +38319,7 @@
 ناجی	nAji|PROPN|0.15
 ناجیار	nAji?Ar|PROPN|0.15
 ناجیده	nAjide|PROPN|0.15
-ناحیه	nAhiye|PROPN|0.15	nAhiyah|PROPN|0.15
+ناحیه	nAhiye|PROPN|0.15
 ناخ	nAx|PROPN|0.15
 ناخاه	nAxAh|PROPN|0.15
 ناخدا	nAxodA|PROPN|0.15
@@ -38454,7 +38453,7 @@
 نازول	nAzul|PROPN|0.15
 نازک	nAzok|PROPN|0.15	nAzak|PROPN|0.15
 نازگل	nAzgol|PROPN|0.15
-نازگه	nAzgah|PROPN|0.15
+نازگه	nAzge|PROPN|0.15
 نازگون	nAzgun|PROPN|0.15
 نازی	nAzi|PROPN|0.15
 نازیل	nAzil|PROPN|0.15
@@ -38642,7 +38641,7 @@
 ناوگویزان	nAvgovizAn|PROPN|0.15
 ناوی	nAvi|PROPN|0.15
 ناویا	nAvi?A|PROPN|0.15
-ناویه	nAviye|PROPN|0.15	nAviyah|PROPN|0.15
+ناویه	nAviye|PROPN|0.15
 ناپشته	nApoSte|PROPN|0.15
 ناپلار	nAplAr|PROPN|0.15	nApalAr|PROPN|0.15
 ناپله	nApele|PROPN|0.15
@@ -38749,7 +38748,7 @@
 نجمکان	najmekAn|PROPN|0.15
 نجمی	najmi|PROPN|0.15
 نجنه	najne|PROPN|0.15
-نجه	naje|PROPN|0.06	najah|PROPN|0.06
+نجه	naje|PROPN|0.06
 نجو	naju|PROPN|0.15
 نجوباران	nojubArAn|PROPN|0.15
 نجوبران	nojubarAn|PROPN|0.15
@@ -38942,7 +38941,7 @@
 نرند	narand|PROPN|0.15
 نرنه	narne|PROPN|0.06
 نرنک	narnak|PROPN|0.15
-نره	narah|PROPN|0.15	nare|PROPN|0.06
+نره	nare|PROPN|0.15
 نرهر	narhar|PROPN|0.15
 نرهگاه	narehgAh|PROPN|0.15
 نرو	naru|PROPN|0.15
@@ -39088,7 +39087,7 @@
 نسمی	nasmi|PROPN|0.15
 نسن	nasan|PROPN|0.15	nesen|PROPN|0.06
 نسنار	nasanAr|PROPN|0.15
-نسه	nase|PROPN|0.15	nese|PROPN|0.15	nesah|PROPN|0.06
+نسه	nese|PROPN|0.15	nase|PROPN|0.15
 نسهر	nosahr|PROPN|0.15
 نسو	nasu|PROPN|0.15
 نسوئیه	nasu?iye|PROPN|0.15
@@ -39164,7 +39163,7 @@
 نصر	nasr|PROPN|0.06
 نصرآباد	nasrAbAd|PROPN|0.15
 نصرئیه	nosriye|PROPN|0.15
-نصرالله	nasrollah|PROPN|0.06
+نصرالله	nasrolle|PROPN|0.06
 نصراللهی	nasrollahi|PROPN|0.15
 نصرت	nosrat|PROPN|0.15	nasrat|PROPN|0.15
 نصرتی	nosrati|PROPN|0.15
@@ -39497,7 +39496,7 @@
 نهم	nohom|PROPN|0.06
 نهمه	nahme|PROPN|0.06
 نهمون	nahmun|PROPN|0.15
-نهنجه	nehenjah|PROPN|0.15	nehenje|PROPN|0.06
+نهنجه	nehenje|PROPN|0.15
 نهند	nahand|PROPN|0.06
 نهندان	nahandAn|PROPN|0.15
 نهندر	nahandar|PROPN|0.06
@@ -39587,7 +39586,7 @@
 نورائی	nurA?i|PROPN|0.15
 نوراباد	nurAbAd|PROPN|0.15
 نوراحمد	nurAhmad|PROPN|0.15
-نورالله	nurollah|PROPN|0.15
+نورالله	nurolle|PROPN|0.15
 نورالهی	nurAlahi|PROPN|0.15
 نورالی	nurAli|PROPN|0.15
 نوران	nurAn|PROPN|0.15
@@ -39636,7 +39635,7 @@
 نوز	nuz|PROPN|0.15
 نوزار	nuzAr|PROPN|0.15
 نوزدار	nuzdAr|PROPN|0.15
-نوزده	nuzde|PROPN|0.15	nuzdah|PROPN|0.15
+نوزده	nuzde|PROPN|0.15
 نوزشکی	nuzeSki|PROPN|0.15
 نوزول	nuzul|PROPN|0.15
 نوسان	nusAn|PROPN|0.15
@@ -39935,7 +39934,7 @@
 نیلاژ	nilAZ|PROPN|0.15
 نیلق	nilaq|PROPN|0.15
 نیلن	nilan|PROPN|0.15
-نیله	nile|PROPN|0.15	nilah|PROPN|0.15	neyle|PROPN|0.06
+نیله	nile|PROPN|0.15	neyle|PROPN|0.06
 نیلو	nilu|PROPN|0.15
 نیلوفر	nilufar|PROPN|0.15
 نیلچیان	nilCi?An|PROPN|0.15
@@ -40297,7 +40296,7 @@
 هرت	harat|PROPN|0.15	hert|PROPN|0.06
 هرتا	hartA|PROPN|0.15
 هرتاب	hertAb|PROPN|0.15
-هرتکه	hortekah|PROPN|0.06	harteke|PROPN|0.06
+هرتکه	horteke|PROPN|0.06	harteke|PROPN|0.06
 هرج	harj|PROPN|0.06
 هرجاب	harjAb|PROPN|0.15
 هرجنه	harjene|PROPN|0.15
@@ -40341,19 +40340,19 @@
 هرسم	harsam|PROPN|0.15	harasam|PROPN|0.15
 هرسمون	harsamun|PROPN|0.15
 هرسکه	haraske|PROPN|0.15
-هرسگه	herasgah|PROPN|0.06
+هرسگه	herasge|PROPN|0.06
 هرسین	harsin|PROPN|0.15
 هرش	harS|PROPN|0.06
 هرشه	herSe|PROPN|0.15
 هرشون	harSun|PROPN|0.15
 هرشکوه	haraSkuh|PROPN|0.15
-هرشگه	haraSgah|PROPN|0.15
+هرشگه	haraSge|PROPN|0.15
 هرشی	haraSi|PROPN|0.15
 هرشیر	harSir|PROPN|0.15
 هرطه	herte|PROPN|0.15	harte|PROPN|0.15
 هرفته	harafte|PROPN|0.06	horafte|PROPN|0.06	harofte|PROPN|0.06
 هرق	heraq|PROPN|0.06
-هرقتگه	harqatgah|PROPN|0.15
+هرقتگه	harqatge|PROPN|0.15
 هرقروش	harqoruS|PROPN|0.15
 هرم	heram|PROPN|0.15	haram|PROPN|0.15	harm|PROPN|0.06
 هرمان	hermAn|PROPN|0.15
@@ -40427,7 +40426,7 @@
 هرکیان	harki?An|PROPN|0.15	haraki?An|PROPN|0.15
 هرگان	horgAn|PROPN|0.15
 هرگلان	hargalAn|PROPN|0.15
-هرگه	hargah|PROPN|0.15	harge|PROPN|0.06
+هرگه	harge|PROPN|0.15
 هرگو	hargu|PROPN|0.15
 هرگینه	hargine|PROPN|0.15
 هری	hari|PROPN|0.15	hori|PROPN|0.15
@@ -40685,7 +40684,7 @@
 هلنگ	holang|PROPN|0.15	halang|PROPN|0.06
 هلنگدر	helengdar|PROPN|0.15
 هلنگو	halangu|PROPN|0.15
-هله	hale|PROPN|0.15	halah|PROPN|0.15	hele|PROPN|0.06	helah|PROPN|0.06
+هله	hale|PROPN|0.15	hele|PROPN|0.06
 هلهله	helhele|PROPN|0.15	halhale|PROPN|0.06
 هلو	halu|PROPN|0.15	holu|PROPN|0.15
 هلوائی	halvA?i|PROPN|0.15
@@ -40832,7 +40831,7 @@
 همنده	hamande|PROPN|0.06
 همنوار	hamnavAr|PROPN|0.15
 همنگ	hamang|PROPN|0.06
-همه	hame|PROPN|0.15	home|PROPN|0.15	hamah|PROPN|0.15
+همه	hame|PROPN|0.15	home|PROPN|0.15
 همهن	hamhen|PROPN|0.15
 همو	homu|PROPN|0.15
 هموئی	hamu?i|PROPN|0.15
@@ -40994,7 +40993,7 @@
 هنگمانی	hangamAni|PROPN|0.15
 هنگنوئیه	hengenuye|PROPN|0.15
 هنگنویه	hengenuye|PROPN|0.15
-هنگه	hange|PROPN|0.15	hangah|PROPN|0.06
+هنگه	hange|PROPN|0.15
 هنگو	hangu|PROPN|0.15
 هنگوئیه	hengu?iye|PROPN|0.15	henguye|PROPN|0.15
 هنگوری	hanguri|PROPN|0.15
@@ -41044,7 +41043,7 @@
 هوارکن	havArkan|PROPN|0.15
 هوارکهن	havArkohan|PROPN|0.15
 هوارگ	havArg|PROPN|0.15
-هوارگه	havArgah|PROPN|0.15
+هوارگه	havArge|PROPN|0.15
 هواری	havAri|PROPN|0.15
 هواریه	havArye|PROPN|0.15
 هواز	havAz|PROPN|0.15
@@ -41108,7 +41107,7 @@
 هوربکول	horbekul|PROPN|0.15
 هورت	hurt|PROPN|0.15
 هورته	hurte|PROPN|0.15
-هورتکه	hortekah|PROPN|0.06
+هورتکه	horteke|PROPN|0.06
 هورد	hurd|PROPN|0.15
 هورداغی	hurdAqi|PROPN|0.15
 هوردون	hurdun|PROPN|0.15
@@ -41124,7 +41123,7 @@
 هورله	hurle|PROPN|0.15
 هورلی	hurli|PROPN|0.15
 هورمج	hurmoj|PROPN|0.15
-هورمه	huramah|PROPN|0.15
+هورمه	hurame|PROPN|0.15
 هورمودار	hurmudAr|PROPN|0.15
 هورمودر	hurmudar|PROPN|0.15
 هورمون	hurmun|PROPN|0.15
@@ -41337,7 +41336,7 @@
 هیجانان	hijAnAn|PROPN|0.15
 هیجداندشت	hijdAndaSt|PROPN|0.15
 هیجدر	hijdar|PROPN|0.15
-هیجده	hijdah|PROPN|0.15
+هیجده	hijde|PROPN|0.15
 هیجو	hiju|PROPN|0.15
 هیخ	hix|PROPN|0.15
 هیدان	hidAn|PROPN|0.15
@@ -41354,7 +41353,7 @@
 هیرتا	hirtA|PROPN|0.15
 هیرد	hird|PROPN|0.15
 هیرده	hirde|PROPN|0.15
-هیرسه	hirsah|PROPN|0.15
+هیرسه	hirse|PROPN|0.15
 هیرمند	hirmand|PROPN|0.15
 هیرمی	hirami|PROPN|0.15
 هیره	hire|PROPN|0.15
@@ -41392,7 +41391,7 @@
 هیلان	hilAn|PROPN|0.15
 هیلانه	hilAne|PROPN|0.15
 هیلانی	heylAni|PROPN|0.15
-هیلنه	hilnah|PROPN|0.15
+هیلنه	hilne|PROPN|0.15
 هیله	hile|PROPN|0.15
 هیلو	hilu|PROPN|0.15
 هیلونه	hilune|PROPN|0.15
@@ -41443,7 +41442,7 @@
 هیکوئیه	hiku?iye|PROPN|0.15
 هیکون	hikun|PROPN|0.15
 هیگل	heygol|PROPN|0.06
-هیگه	heygah|PROPN|0.15
+هیگه	heyge|PROPN|0.15
 و	va|PROPN|0.15
 وئیس	va?is|PROPN|0.15
 وا	vA|PROPN|0.15
@@ -41525,7 +41524,7 @@
 وارک	vArak|PROPN|0.15
 وارکن	vArkan|PROPN|0.15
 وارگ	vArg|PROPN|0.15
-وارگه	vAregah|PROPN|0.15	vArge|PROPN|0.15	vArege|PROPN|0.15
+وارگه	vArege|PROPN|0.15	vArge|PROPN|0.15
 واری	vAri|PROPN|0.15
 واریا	vAri?A|PROPN|0.15
 واریان	vAri?An|PROPN|0.15
@@ -41644,7 +41643,7 @@
 وانه	vAne|PROPN|0.15
 وانها	vAnhA|PROPN|0.15
 وانک	vAnak|PROPN|0.15
-وانکه	vAnkah|PROPN|0.15	vAneke|PROPN|0.15
+وانکه	vAnke|PROPN|0.15	vAneke|PROPN|0.15
 وانکوک	vAnkuk|PROPN|0.15
 وانگالی	vAngAli|PROPN|0.15
 وانگاه	vAnegAh|PROPN|0.15
@@ -41808,12 +41807,12 @@
 ورتوران	varturAn|PROPN|0.15
 ورتون	vartun|PROPN|0.15
 ورتی	varti|PROPN|0.15
-ورثه	varasah|PROPN|0.15
+ورثه	varase|PROPN|0.15
 ورج	varj|PROPN|0.06
 ورجان	verjAn|PROPN|0.15	varjAn|PROPN|0.15
 ورجای	varjAy|PROPN|0.15
 ورجق	varjaq|PROPN|0.15
-ورجه	varjah|PROPN|0.06	varje|PROPN|0.06
+ورجه	varje|PROPN|0.06
 ورجوشان	varjuSAn|PROPN|0.15
 ورجوی	varjavi|PROPN|0.15
 ورجیل	varjil|PROPN|0.15
@@ -41975,7 +41974,7 @@
 ورنیا	varni?A|PROPN|0.15
 ورنیاب	varni?Ab|PROPN|0.15
 ورنیه	varniye|PROPN|0.15
-وره	vare|PROPN|0.15	verah|PROPN|0.15
+وره	vare|PROPN|0.15	vere|PROPN|0.15
 ورهانی	varhAni|PROPN|0.15
 ورو	varu|PROPN|0.15
 وروا	varvA|PROPN|0.15
@@ -42120,7 +42119,7 @@
 وزمون	vazmun|PROPN|0.15
 وزمکان	vazmakAn|PROPN|0.15
 وزمکه	vazmake|PROPN|0.06
-وزمگه	vezmagah|PROPN|0.15	vazmage|PROPN|0.06
+وزمگه	vezmage|PROPN|0.15	vazmage|PROPN|0.06
 وزمی	vezmi|PROPN|0.15
 وزمیان	vazmi?An|PROPN|0.15
 وزمیره	vazmire|PROPN|0.15
@@ -42241,7 +42240,7 @@
 وشن	vaSan|PROPN|0.15
 وشنال	vaSnAl|PROPN|0.15
 وشنام	voSnAm|PROPN|0.15	vaSnAm|PROPN|0.15
-وشنوه	vaSnave|PROPN|0.15	veSnavah|PROPN|0.06
+وشنوه	vaSnave|PROPN|0.15	veSnave|PROPN|0.06
 وشنی	voSni|PROPN|0.15
 وشه	veSe|PROPN|0.15	voSe|PROPN|0.15	vaSe|PROPN|0.06
 وشورستان	vaSurestAn|PROPN|0.15
@@ -42494,7 +42493,7 @@
 ونموشک	vanmuSak|PROPN|0.15
 ونن	vanan|PROPN|0.06
 وننق	vananaq|PROPN|0.06
-ونه	vane|PROPN|0.06	vanah|PROPN|0.06	vene|PROPN|0.06
+ونه	vane|PROPN|0.06	vene|PROPN|0.06
 ونهان	vanahAn|PROPN|0.15
 ونهر	venhar|PROPN|0.06	vanahr|PROPN|0.06
 ونو	vanu|PROPN|0.15	venu|PROPN|0.15
@@ -42643,12 +42642,12 @@
 ویزادل	vizAdel|PROPN|0.15
 ویزبن	vizbon|PROPN|0.15
 ویزدوله	vizdule|PROPN|0.15
-ویزره	vizrah|PROPN|0.15
+ویزره	vizre|PROPN|0.15
 ویزلات	vizlAt|PROPN|0.15
 ویزلی	vizali|PROPN|0.15
 ویزمراد	vizmorAd|PROPN|0.15
 ویزمله	vizmele|PROPN|0.15
-ویزنه	viznah|PROPN|0.15	vizane|PROPN|0.15
+ویزنه	vizne|PROPN|0.15	vizane|PROPN|0.15
 ویزنهار	viznahAr|PROPN|0.15
 ویزه	vize|PROPN|0.15
 ویزوار	vizvAr|PROPN|0.15
@@ -42676,7 +42675,7 @@
 ویشت	viSt|PROPN|0.15
 ویشته	viSte|PROPN|0.15
 ویشلق	viSlaq|PROPN|0.15
-ویشله	viSlah|PROPN|0.15
+ویشله	viSle|PROPN|0.15
 ویشنگ	viSang|PROPN|0.15
 ویشه	viSe|PROPN|0.15
 ویشکا	viSkA|PROPN|0.15
@@ -43008,7 +43007,7 @@
 پاسکی	pAski|PROPN|0.15
 پاسکیاب	pAski?Ab|PROPN|0.15
 پاسگاه	pAsgAh|PROPN|0.15
-پاسگه	pAsge|PROPN|0.15	pAsgah|PROPN|0.15
+پاسگه	pAsge|PROPN|0.15
 پاسی	pAsi|PROPN|0.15
 پاسیانه	pAsi?Ane|PROPN|0.15
 پاسیب	pAsib|PROPN|0.15
@@ -43131,7 +43130,7 @@
 پانابره	pAnAbare|PROPN|0.15
 پانان	pAnAn|PROPN|0.15
 پانثار	pAnesAr|PROPN|0.15
-پانزده	pAnzdah|PROPN|0.15
+پانزده	pAnzde|PROPN|0.15
 پانزدهم	pAnzdahom|PROPN|0.15
 پانسار	pAnsAr|PROPN|0.15	pAnesAr|PROPN|0.15
 پانساره	pAnsAre|PROPN|0.15
@@ -43171,7 +43170,7 @@
 پاونار	pAvenAr|PROPN|0.15
 پاوند	pAvand|PROPN|0.15
 پاوندر	pAvandar|PROPN|0.15
-پاوه	pAve|PROPN|0.15	pAvah|PROPN|0.15
+پاوه	pAve|PROPN|0.15
 پاوک	pAvak|PROPN|0.15
 پاپا	pApA|PROPN|0.15
 پاپائی	pApA?i|PROPN|0.15
@@ -43370,7 +43369,7 @@
 پتنگ	potang|PROPN|0.15
 پتنگو	patangu|PROPN|0.15
 پتنی	patani|PROPN|0.15
-پته	pate|PROPN|0.15	patah|PROPN|0.15
+پته	pate|PROPN|0.15
 پتهان	pathAn|PROPN|0.15
 پتهلی	patahli|PROPN|0.15
 پتو	patu|PROPN|0.15	patov|PROPN|0.15
@@ -43577,7 +43576,7 @@
 پرسمه	parseme|PROPN|0.06
 پرسمی	parsami|PROPN|0.15
 پرسنه	porsene|PROPN|0.06
-پرسه	parsah|PROPN|0.15	porse|PROPN|0.15
+پرسه	parse|PROPN|0.15	porse|PROPN|0.15
 پرسو	parsu|PROPN|0.15
 پرسوز	porsuz|PROPN|0.15
 پرسوق	parsuq|PROPN|0.15
@@ -43784,7 +43783,7 @@
 پریزا	perizA|PROPN|0.15
 پریزاد	parizAd|PROPN|0.15
 پریزه	parize|PROPN|0.15
-پریزگه	parizgah|PROPN|0.15
+پریزگه	parizge|PROPN|0.15
 پریزی	parizi|PROPN|0.15
 پریسه	parise|PROPN|0.15
 پریسیه	parisiye|PROPN|0.15
@@ -44119,7 +44118,7 @@
 پلنگچی	palangCi|PROPN|0.15
 پلنگی	palangi|PROPN|0.15	polangi|PROPN|0.15
 پلنگین	palangin|PROPN|0.15
-پله	pale|PROPN|0.15	pelah|PROPN|0.15	pole|PROPN|0.06	pele|PROPN|0.06
+پله	pale|PROPN|0.15	pele|PROPN|0.15	pole|PROPN|0.06
 پلهای	polhAy|PROPN|0.15
 پلهلی	palhali|PROPN|0.15
 پلهم	palham|PROPN|0.15	pelham|PROPN|0.15
@@ -44502,7 +44501,7 @@
 پوند	pavand|PROPN|0.15
 پوندام	pundAm|PROPN|0.15
 پونده	punde|PROPN|0.15
-پونزده	punzdah|PROPN|0.15
+پونزده	punzde|PROPN|0.15
 پونزگ	punzag|PROPN|0.15
 پونس	punes|PROPN|0.15
 پونستان	punestAn|PROPN|0.15
@@ -44589,7 +44588,7 @@
 پگم	pagom|PROPN|0.06
 پگمزی	pagmazi|PROPN|0.15
 پگنزی	paganzi|PROPN|0.15
-پگه	pegah|PROPN|0.06
+پگه	pege|PROPN|0.06
 پگو	pegu|PROPN|0.15
 پگین	pagin|PROPN|0.15
 پی	pey|PROPN|0.15	pi|PROPN|0.15
@@ -44651,7 +44650,7 @@
 پیدرود	pidrud|PROPN|0.15
 پیدنستون	pidnestun|PROPN|0.15
 پیدنگو	pidongu|PROPN|0.15
-پیدنگوئیه	pidangu?iyah|PROPN|0.15
+پیدنگوئیه	pidangu?iye|PROPN|0.15
 پیدنی	pidani|PROPN|0.15	pidni|PROPN|0.15	peydani|PROPN|0.15
 پیده	pide|PROPN|0.15
 پیدون	peydun|PROPN|0.15	pidun|PROPN|0.15
@@ -45243,7 +45242,7 @@
 چالون	CAlun|PROPN|0.15
 چالونه	CAlune|PROPN|0.15
 چالوک	CAluk|PROPN|0.15
-چالوگه	CAlugah|PROPN|0.15
+چالوگه	CAluge|PROPN|0.15
 چالچوق	CAlCuq|PROPN|0.15
 چالچی	CAlCi|PROPN|0.15
 چالک	CAlak|PROPN|0.15	CAlek|PROPN|0.15
@@ -45260,7 +45259,7 @@
 چالگر	CAlgar|PROPN|0.15	CAlger|PROPN|0.15
 چالگرد	CAlgerd|PROPN|0.15
 چالگرو	CAlgeru|PROPN|0.15
-چالگه	CAlegah|PROPN|0.15	CAlgah|PROPN|0.15	CAlege|PROPN|0.15
+چالگه	CAlege|PROPN|0.15	CAlge|PROPN|0.15
 چالی	CAli|PROPN|0.15
 چالیا	CAli?A|PROPN|0.15
 چالیاب	CAli?Ab|PROPN|0.15
@@ -45667,7 +45666,7 @@
 چرنگ	Cerang|PROPN|0.15
 چرنگویه	Caranguye|PROPN|0.15
 چرنی	Carni|PROPN|0.15
-چره	Carah|PROPN|0.15	Care|PROPN|0.06	Cere|PROPN|0.06
+چره	Care|PROPN|0.15	Cere|PROPN|0.06
 چرو	Caru|PROPN|0.15	Ceru|PROPN|0.15	Coru|PROPN|0.15
 چروئین	Ceru?in|PROPN|0.15
 چروبیدکه	Carubidke|PROPN|0.15
@@ -45790,7 +45789,7 @@
 چشگک	CeSgak|PROPN|0.06
 چشی	CeSi|PROPN|0.15
 چشین	CaSin|PROPN|0.15
-چصفه	Casfah|PROPN|0.06
+چصفه	Casfe|PROPN|0.06
 چطلان	CatlAn|PROPN|0.15
 چطور	Catur|PROPN|0.15
 چعات	Co?At|PROPN|0.15
@@ -45929,7 +45928,7 @@
 چقماق	CaqmAq|PROPN|0.15
 چقندر	Coqondar|PROPN|0.06
 چقندرون	Coqandarun|PROPN|0.15
-چقه	Coqe|PROPN|0.15	Ceqe|PROPN|0.15	Ceqah|PROPN|0.06
+چقه	Ceqe|PROPN|0.15	Coqe|PROPN|0.15
 چقو	Caqu|PROPN|0.15	Coqu|PROPN|0.15
 چقور	Caqur|PROPN|0.15	Coqur|PROPN|0.15
 چقوش	CequS|PROPN|0.15
@@ -46170,7 +46169,7 @@
 چموم	Camum|PROPN|0.15
 چمون	Camun|PROPN|0.15
 چمپمو	Campamu|PROPN|0.15
-چمپه	Campah|PROPN|0.06
+چمپه	Campe|PROPN|0.06
 چمچال	CamCAl|PROPN|0.15
 چمچان	CamCAn|PROPN|0.15
 چمچه	CamCe|PROPN|0.06
@@ -46329,7 +46328,7 @@
 چنگک	Cangak|PROPN|0.15
 چنگی	Cangi|PROPN|0.15	Congi|PROPN|0.15
 چنگیز	Cangiz|PROPN|0.15
-چنگیزه	Cangizah|PROPN|0.15
+چنگیزه	Cangize|PROPN|0.15
 چنگیزی	Cangizi|PROPN|0.15
 چنگیه	Cangiye|PROPN|0.15
 چنی	Ceni|PROPN|0.15
@@ -46353,12 +46352,12 @@
 چهارخانی	CahArxAni|PROPN|0.15
 چهاردانگه	CahArdAnge|PROPN|0.15
 چهاردانگی	CahArdAngi|PROPN|0.15
-چهارده	CahArdah|PROPN|0.15	CahArde|PROPN|0.15
+چهارده	CahArde|PROPN|0.15
 چهاردهی	CahArdahi|PROPN|0.15
 چهاردول	CahArdul|PROPN|0.15
 چهاردک	CahArdak|PROPN|0.15
 چهارراه	CahArrAh|PROPN|0.15
-چهارره	CahArrah|PROPN|0.15
+چهارره	CahArre|PROPN|0.15
 چهارسو	CahArsu|PROPN|0.15
 چهارشاخ	CahArSAx|PROPN|0.15
 چهارشمبد	CahArSambod|PROPN|0.15
@@ -46699,7 +46698,7 @@
 چوی	Cuy|PROPN|0.15
 چویان	CuyAn|PROPN|0.15
 چویده	Cavide|PROPN|0.15
-چویزراشکله	CovizrASkalah|PROPN|0.15
+چویزراشکله	CovizrASkale|PROPN|0.15
 چویس	Covis|PROPN|0.15	Coveys|PROPN|0.06
 چویشت	CoviSt|PROPN|0.15
 چویل	Cevil|PROPN|0.15	Cavil|PROPN|0.15
@@ -46791,7 +46790,7 @@
 چکن	Cekan|PROPN|0.15	Cakan|PROPN|0.06
 چکنم	Caknam|PROPN|0.15
 چکنه	Cakane|PROPN|0.15	Cakne|PROPN|0.15
-چکه	Ceke|PROPN|0.15	Cakah|PROPN|0.15	Cake|PROPN|0.06
+چکه	Ceke|PROPN|0.15	Cake|PROPN|0.15
 چکو	Ceku|PROPN|0.15	Caku|PROPN|0.15
 چکوئی	Caku?i|PROPN|0.15
 چکوبی	Cakubi|PROPN|0.15
@@ -47021,7 +47020,7 @@
 چینیبه	Cinibe|PROPN|0.15
 چینیه	Ciniye|PROPN|0.15
 چینیک	Cinik|PROPN|0.15
-چیه	Ciye|PROPN|0.15	Ceye|PROPN|0.15	Ciyah|PROPN|0.15
+چیه	Ciye|PROPN|0.15	Ceye|PROPN|0.15
 چیون	Civan|PROPN|0.15
 چیوه	Cive|PROPN|0.15
 چیوک	Civak|PROPN|0.15
@@ -47083,14 +47082,14 @@
 ژرژانکه	ZorZAnake|PROPN|0.15
 ژرژناو	ZarZenAv|PROPN|0.15
 ژری	Zeri|PROPN|0.15
-ژریژه	ZeriZah|PROPN|0.15
+ژریژه	ZeriZe|PROPN|0.15
 ژن	Zan|PROPN|0.15
 ژند	Zand|PROPN|0.06
 ژنستون	Zenestun|PROPN|0.15
 ژنه	Zene|PROPN|0.15
 ژنوئی	Zenu?i|PROPN|0.15
 ژنین	Zenin|PROPN|0.15
-ژورده	Zurdah|PROPN|0.15
+ژورده	Zurde|PROPN|0.15
 ژوره	Zure|PROPN|0.15
 ژوری	Zuri|PROPN|0.15
 ژوزینگ	Zuzinag|PROPN|0.15
@@ -47504,7 +47503,7 @@
 کالمند	kAlmand|PROPN|0.15
 کالنصار	kAlnesAr|PROPN|0.15
 کالنگی	kAlengi|PROPN|0.15	kAlangi|PROPN|0.15
-کاله	kAle|PROPN|0.15	kAlah|PROPN|0.15
+کاله	kAle|PROPN|0.15
 کالو	kAlu|PROPN|0.15
 کالوره	kAlure|PROPN|0.15
 کالوس	kAlus|PROPN|0.15
@@ -47924,7 +47923,7 @@
 کتلاخ	katlAx|PROPN|0.15
 کتلر	kotlar|PROPN|0.06
 کتلما	kotalmA|PROPN|0.15
-کتله	katle|PROPN|0.15	katelah|PROPN|0.15	kotle|PROPN|0.15	kotale|PROPN|0.06	katale|PROPN|0.06
+کتله	katle|PROPN|0.15	katele|PROPN|0.15	kotle|PROPN|0.15	kotale|PROPN|0.06	katale|PROPN|0.06
 کتلو	katlu|PROPN|0.15
 کتلکش	kotalkeS|PROPN|0.15
 کتلی	kotali|PROPN|0.15	katli|PROPN|0.15
@@ -48360,7 +48359,7 @@
 کرفرد	karfard|PROPN|0.15
 کرفس	karafs|PROPN|0.06
 کرفستان	karafestAn|PROPN|0.15
-کرفله	karfelah|PROPN|0.06	karfale|PROPN|0.06
+کرفله	karfele|PROPN|0.06	karfale|PROPN|0.06
 کرفنج	karfanj|PROPN|0.06
 کرفو	kerfu|PROPN|0.15
 کرفول	karful|PROPN|0.15
@@ -48458,7 +48457,7 @@
 کرنیز	karniz|PROPN|0.15
 کرنیزار	karneyzAr|PROPN|0.15
 کرنیمه	karnime|PROPN|0.15
-کره	kare|PROPN|0.15	kore|PROPN|0.15	korah|PROPN|0.15	kere|PROPN|0.06
+کره	kare|PROPN|0.15	kore|PROPN|0.15	kere|PROPN|0.06
 کرها	karahA|PROPN|0.15
 کرهدون	karhadun|PROPN|0.15
 کرهرود	karahrud|PROPN|0.15
@@ -48742,7 +48741,7 @@
 کساره	kasAre|PROPN|0.15
 کسان	kasAn|PROPN|0.15	kesAn|PROPN|0.15
 کسانق	kasAnaq|PROPN|0.15
-کسانه	kesAnah|PROPN|0.15
+کسانه	kesAne|PROPN|0.15
 کسانور	kasAnur|PROPN|0.15
 کساهن	kasAhan|PROPN|0.15
 کساوند	kasAvand|PROPN|0.15
@@ -48912,7 +48911,7 @@
 کشمیگی	keSmigi|PROPN|0.15
 کشن	koSan|PROPN|0.06
 کشنه	keSne|PROPN|0.15
-کشه	keSe|PROPN|0.15	koSe|PROPN|0.15	keSah|PROPN|0.15	kaSe|PROPN|0.06
+کشه	keSe|PROPN|0.15	koSe|PROPN|0.15	kaSe|PROPN|0.06
 کشهدی	kaShadi|PROPN|0.15
 کشهران	kaSahrAn|PROPN|0.15
 کشهک	kaShak|PROPN|0.06	keShak|PROPN|0.06
@@ -49290,7 +49289,7 @@
 کلتو	kaltu|PROPN|0.15
 کلتوئیه	keltu?iye|PROPN|0.15
 کلتوم	kaltum|PROPN|0.15
-کلتکه	kaltake|PROPN|0.15	kaltekah|PROPN|0.06
+کلتکه	kaltake|PROPN|0.15	kalteke|PROPN|0.06
 کلتگه	kaltage|PROPN|0.06
 کلتی	kalati|PROPN|0.15	kalti|PROPN|0.15
 کلتینل	kaltinal|PROPN|0.15
@@ -49340,7 +49339,7 @@
 کلسفروش	kolosforuS|PROPN|0.15
 کلسلین	kalselin|PROPN|0.15
 کلسنگ	kolsang|PROPN|0.15
-کلسه	kalase|PROPN|0.15	kolasah|PROPN|0.06
+کلسه	kalase|PROPN|0.15	kolase|PROPN|0.06
 کلسوره	kolsure|PROPN|0.15
 کلسون	kalsun|PROPN|0.15	kelsun|PROPN|0.15
 کلسکن	kolsekan|PROPN|0.15
@@ -49448,7 +49447,7 @@
 کلنگیان	kolangi?An|PROPN|0.15
 کلنی	kalani|PROPN|0.15	kelni|PROPN|0.15
 کلنیرود	kalnirud|PROPN|0.15
-کله	kale|PROPN|0.15	kele|PROPN|0.15	kolah|PROPN|0.15	kole|PROPN|0.15	kelah|PROPN|0.06	kalah|PROPN|0.06
+کله	kale|PROPN|0.15	kele|PROPN|0.15	kole|PROPN|0.15
 کلها	kalhA|PROPN|0.15
 کلهر	kalhar|PROPN|0.15	kolhar|PROPN|0.15	kalhor|PROPN|0.06
 کلهرب	kalharb|PROPN|0.06
@@ -49622,7 +49621,7 @@
 کلگله	kalgele|PROPN|0.15
 کلگلی	kalagli|PROPN|0.15	kolgoli|PROPN|0.15
 کلگن	kolagan|PROPN|0.06	kalgan|PROPN|0.06
-کلگه	kalge|PROPN|0.15	kalage|PROPN|0.15	kalegah|PROPN|0.06	kalgah|PROPN|0.06
+کلگه	kalge|PROPN|0.15	kalage|PROPN|0.15	kalege|PROPN|0.06
 کلگو	kalgu|PROPN|0.15
 کلگی	kalgi|PROPN|0.15	kelgi|PROPN|0.15	kolegi|PROPN|0.15
 کلگیان	kalgi?An|PROPN|0.15
@@ -50251,7 +50250,7 @@
 کنگرزرد	kangarzard|PROPN|0.15
 کنگرستان	kangarestAn|PROPN|0.15
 کنگرشاه	kangarSAh|PROPN|0.15
-کنگرشه	kangarSah|PROPN|0.15
+کنگرشه	kangarSe|PROPN|0.15
 کنگرلو	kangarlu|PROPN|0.15
 کنگرلی	kangarli|PROPN|0.15
 کنگره	kongere|PROPN|0.15	kongore|PROPN|0.15	kangare|PROPN|0.06
@@ -50317,7 +50316,7 @@
 کهتک	kahtek|PROPN|0.06
 کهتکان	kahtekAn|PROPN|0.15
 کهج	kahaj|PROPN|0.15
-کهجه	kahjah|PROPN|0.06
+کهجه	kahje|PROPN|0.06
 کهجوق	kahjuq|PROPN|0.15
 کهد	kahd|PROPN|0.15
 کهدان	kahdAn|PROPN|0.15
@@ -50551,7 +50550,7 @@
 کوتلوم	kutlum|PROPN|0.15
 کوتمار	kutmAr|PROPN|0.15
 کوتن	kutan|PROPN|0.15
-کوته	kutah|PROPN|0.15	kute|PROPN|0.15
+کوته	kute|PROPN|0.15
 کوتو	kutu|PROPN|0.15
 کوتورگه	kuturge|PROPN|0.15
 کوتول	kutul|PROPN|0.15
@@ -50786,14 +50785,14 @@
 کوزداب	kuzdAb|PROPN|0.15
 کوزر	kuzar|PROPN|0.15
 کوزران	kuzarAn|PROPN|0.15
-کوزره	kuzrah|PROPN|0.15
+کوزره	kuzre|PROPN|0.15
 کوزرک	kuzarak|PROPN|0.15
 کوزرگ	kuzarag|PROPN|0.15	kuzrag|PROPN|0.15
 کوزسی	kuzesi|PROPN|0.15
-کوزله	kuzale|PROPN|0.15	kuzlah|PROPN|0.15
+کوزله	kuzale|PROPN|0.15	kuzle|PROPN|0.15
 کوزلی	kuzali|PROPN|0.15
 کوزن	kuzan|PROPN|0.15
-کوزه	kuze|PROPN|0.15	kuzah|PROPN|0.15
+کوزه	kuze|PROPN|0.15
 کوزورت	kuzurat|PROPN|0.15
 کوزک	kuzak|PROPN|0.15
 کوزکی	kuzaki|PROPN|0.15
@@ -50920,7 +50919,7 @@
 کولر	kulor|PROPN|0.15	kuler|PROPN|0.15
 کولره	kulore|PROPN|0.15
 کولزو	kulzu|PROPN|0.15
-کولسه	kulse|PROPN|0.15	kulase|PROPN|0.15	kolasah|PROPN|0.06
+کولسه	kulse|PROPN|0.15	kulase|PROPN|0.15	kolase|PROPN|0.06
 کولشه	kulSe|PROPN|0.15
 کولغ	kuleq|PROPN|0.15	kulaq|PROPN|0.15
 کولغان	kulaqAn|PROPN|0.15
@@ -51289,7 +51288,7 @@
 کوگز	kugaz|PROPN|0.15
 کوگل	kugel|PROPN|0.15
 کوگناک	kugnAk|PROPN|0.15
-کوگه	kugah|PROPN|0.15
+کوگه	kuge|PROPN|0.15
 کوگو	kugu|PROPN|0.15
 کوگورن	kuguran|PROPN|0.15
 کوگون	kugun|PROPN|0.15
@@ -51346,7 +51345,7 @@
 کپرک	kaparak|PROPN|0.15	kaprak|PROPN|0.15
 کپرکه	kaparke|PROPN|0.15
 کپرگاه	kapargAh|PROPN|0.15
-کپرگه	kaparge|PROPN|0.15	kapargah|PROPN|0.06
+کپرگه	kaparge|PROPN|0.15
 کپری	kapari|PROPN|0.15	kapri|PROPN|0.15
 کپز	kapaz|PROPN|0.06
 کپس	kapas|PROPN|0.15
@@ -51407,7 +51406,7 @@
 کچم	kaCam|PROPN|0.06
 کچمی	kaCmi|PROPN|0.15
 کچن	kaCan|PROPN|0.06
-کچه	keCah|PROPN|0.15	kaCe|PROPN|0.15	keCe|PROPN|0.15	koCe|PROPN|0.06
+کچه	keCe|PROPN|0.15	kaCe|PROPN|0.15	koCe|PROPN|0.06
 کچو	kaCu|PROPN|0.15	keCu|PROPN|0.15
 کچوئیه	kaCu?iye|PROPN|0.15
 کچورستاق	kaCurostAq|PROPN|0.15
@@ -51789,7 +51788,7 @@
 گادوی	gAdavi|PROPN|0.15
 گار	gAr|PROPN|0.15
 گارا	gArA|PROPN|0.15
-گاراقایه	gArAqAyah|PROPN|0.15
+گاراقایه	gArAqAye|PROPN|0.15
 گارامون	gArAmun|PROPN|0.15
 گاراندهو	gArAndehu|PROPN|0.15
 گارانه	gArAne|PROPN|0.15
@@ -51826,7 +51825,7 @@
 گارچستان	gArCestAn|PROPN|0.15
 گارچیدان	gArCidAn|PROPN|0.15
 گارک	gArk|PROPN|0.15	gArak|PROPN|0.15
-گارگه	gArgah|PROPN|0.15
+گارگه	gArge|PROPN|0.15
 گاری	gAri|PROPN|0.15
 گاریجگان	gArijgAn|PROPN|0.15
 گاریز	gAriz|PROPN|0.15
@@ -51855,7 +51854,7 @@
 گازرون	gAzerun|PROPN|0.15
 گازرونی	gAzeruni|PROPN|0.15
 گازرگاه	gAzargAh|PROPN|0.15	gAzorgAh|PROPN|0.15
-گازرگه	gAzergah|PROPN|0.15
+گازرگه	gAzerge|PROPN|0.15
 گازلی	gAzli|PROPN|0.15
 گازمنار	gAzmenAr|PROPN|0.15
 گازنیستان	gAznistAn|PROPN|0.15
@@ -52159,7 +52158,7 @@
 گتاولا	gotAvlA|PROPN|0.15
 گتلو	gatlu|PROPN|0.15
 گتلی	gatli|PROPN|0.15
-گتمه	getmah|PROPN|0.15
+گتمه	getme|PROPN|0.15
 گته	gote|PROPN|0.15	gate|PROPN|0.06	goth|PROPN|0.06
 گتو	gatu|PROPN|0.15
 گتوش	gatuS|PROPN|0.15
@@ -52222,7 +52221,7 @@
 گدارچه	godArCe|PROPN|0.15
 گدارچی	godArCi|PROPN|0.15
 گدارک	godArak|PROPN|0.15
-گدارگه	godArgah|PROPN|0.15
+گدارگه	godArge|PROPN|0.15
 گداری	godAri|PROPN|0.15
 گداریک	godArik|PROPN|0.15
 گداز	godAz|PROPN|0.15
@@ -52384,7 +52383,7 @@
 گربن	garbon|PROPN|0.06
 گربند	garband|PROPN|0.06
 گربندر	garbandar|PROPN|0.06
-گربه	gorbe|PROPN|0.15	gorbah|PROPN|0.15	garbe|PROPN|0.15	gerbe|PROPN|0.15
+گربه	gorbe|PROPN|0.15	garbe|PROPN|0.15	gerbe|PROPN|0.15
 گربودار	garbudAr|PROPN|0.15
 گربوستان	gerbustAn|PROPN|0.15
 گربوه	garbuh|PROPN|0.15
@@ -52488,7 +52487,7 @@
 گردن	gardan|PROPN|0.15	gerdan|PROPN|0.15	gordan|PROPN|0.15
 گردنبری	gardanbori|PROPN|0.15
 گردنه	gardane|PROPN|0.15	gerdane|PROPN|0.15
-گردنه‌ی	gardanehye|PROPN|0.15
+گردنه‌ی	gardaneye|PROPN|0.15
 گردنو	gardanu|PROPN|0.15
 گردنک	gardanak|PROPN|0.15
 گردنکه	gardaneke|PROPN|0.15
@@ -52496,7 +52495,7 @@
 گردنگاه	gardangAh|PROPN|0.15	gerdanegAh|PROPN|0.15
 گردنگه	gardange|PROPN|0.15	gardanage|PROPN|0.06
 گردنی	gardani|PROPN|0.15
-گرده	gerde|PROPN|0.15	gorde|PROPN|0.15	garde|PROPN|0.15	gordah|PROPN|0.15	gardah|PROPN|0.15	gerdah|PROPN|0.06
+گرده	gerde|PROPN|0.15	gorde|PROPN|0.15	garde|PROPN|0.15
 گردهان	gerdahAn|PROPN|0.15
 گردهرش	gerdehraS|PROPN|0.06
 گردهسر	gerdehsar|PROPN|0.15
@@ -52744,7 +52743,7 @@
 گرهو	gerhu|PROPN|0.15
 گرهون	garhun|PROPN|0.15	gerahvan|PROPN|0.06
 گرهوک	garhuk|PROPN|0.15
-گرهیمگه	garhimgah|PROPN|0.15
+گرهیمگه	garhimge|PROPN|0.15
 گرو	geru|PROPN|0.15	garu|PROPN|0.15	goru|PROPN|0.15
 گروآن	geru?An|PROPN|0.15
 گروئی	goru?i|PROPN|0.15	garu?i|PROPN|0.15
@@ -52875,7 +52874,7 @@
 گرگنا	gorganA|PROPN|0.15
 گرگنجی	gareganji|PROPN|0.15
 گرگندو	gargandu|PROPN|0.15
-گرگه	gorge|PROPN|0.15	gargah|PROPN|0.15
+گرگه	gorge|PROPN|0.15	garge|PROPN|0.15
 گرگها	gorgahA|PROPN|0.15
 گرگو	gorgu|PROPN|0.15	gargu|PROPN|0.15
 گرگوئیه	gorgu?iye|PROPN|0.15
@@ -53431,7 +53430,7 @@
 گلشتره	goleStare|PROPN|0.06
 گلشلو	golaSlu|PROPN|0.15
 گلشن	golSan|PROPN|0.15
-گلشه	golSah|PROPN|0.06
+گلشه	golSe|PROPN|0.06
 گلشهر	golSahr|PROPN|0.06
 گلشوار	goleSvAr|PROPN|0.15
 گلشور	golSur|PROPN|0.15
@@ -53490,7 +53489,7 @@
 گلنگور	galangur|PROPN|0.15
 گلنگی	galangi|PROPN|0.15
 گلنی	golani|PROPN|0.15
-گله	gale|PROPN|0.15	gole|PROPN|0.15	gele|PROPN|0.15	golah|PROPN|0.15	gelah|PROPN|0.15	galah|PROPN|0.15
+گله	gale|PROPN|0.15	gole|PROPN|0.15	gele|PROPN|0.15
 گلها	golhA|PROPN|0.15
 گلهبان	galehbAn|PROPN|0.15
 گلهرود	golahrud|PROPN|0.15
@@ -53576,7 +53575,7 @@
 گلوکه	galuke|PROPN|0.15
 گلوگان	galugAn|PROPN|0.15
 گلوگاه	galugAh|PROPN|0.15	gelugAh|PROPN|0.15
-گلوگه	golugah|PROPN|0.15	goluge|PROPN|0.15	galuge|PROPN|0.15
+گلوگه	goluge|PROPN|0.15	galuge|PROPN|0.15
 گلوی	galvi|PROPN|0.15	galavi|PROPN|0.15	galuy|PROPN|0.15
 گلویه	galuye|PROPN|0.15
 گلویک	galuyak|PROPN|0.15
@@ -53675,7 +53674,7 @@
 گماران	gomArAn|PROPN|0.15
 گمازار	gamAzAr|PROPN|0.15
 گماسا	gamAsA|PROPN|0.15
-گماله	gamAle|PROPN|0.15	gamAlah|PROPN|0.15
+گماله	gamAle|PROPN|0.15
 گمان	gamAn|PROPN|0.15	gomAn|PROPN|0.15
 گمانی	gamAni|PROPN|0.15
 گمبابک	gombAbak|PROPN|0.15
@@ -53931,7 +53930,7 @@
 گنشکوه	goneSkuh|PROPN|0.15
 گنلزار	gonlezAr|PROPN|0.15
 گنلی	ganali|PROPN|0.15
-گنه	gonah|PROPN|0.15	gane|PROPN|0.15	gone|PROPN|0.06
+گنه	gone|PROPN|0.15	gane|PROPN|0.15
 گنهدار	ganehdAr|PROPN|0.15
 گنهران	gonahrAn|PROPN|0.15
 گنو	ganu|PROPN|0.15	gonu|PROPN|0.15	genu|PROPN|0.15
@@ -54222,7 +54221,7 @@
 گوراندان	gurAndAn|PROPN|0.15
 گوراندون	gurAndun|PROPN|0.15
 گورانلو	gurAnlu|PROPN|0.15
-گورانگه	gurAngah|PROPN|0.15
+گورانگه	gurAnge|PROPN|0.15
 گورانی	gurAni|PROPN|0.15	gorAni|PROPN|0.15
 گوراو	gurAv|PROPN|0.15
 گوراوان	gurAvAn|PROPN|0.15
@@ -54435,7 +54434,7 @@
 گوزن	guzan|PROPN|0.15	gavazn|PROPN|0.06
 گوزنان	gavaznAn|PROPN|0.15	guznAn|PROPN|0.15
 گوزنی	guzoni|PROPN|0.15	guzani|PROPN|0.15
-گوزه	guze|PROPN|0.15	guzah|PROPN|0.15	gavaze|PROPN|0.15
+گوزه	guze|PROPN|0.15	gavaze|PROPN|0.15
 گوزول	guzul|PROPN|0.15
 گوزک	guzak|PROPN|0.15
 گوزکل	guzkal|PROPN|0.15
@@ -54649,7 +54648,7 @@
 گونیچ	guniC|PROPN|0.15
 گونیک	gunik|PROPN|0.15
 گونیی	gunyi|PROPN|0.15
-گوه	guh|PROPN|0.15	gove|PROPN|0.06	gavah|PROPN|0.06	gave|PROPN|0.06
+گوه	guh|PROPN|0.15	gove|PROPN|0.06	gave|PROPN|0.06
 گوهر	gowhar|PROPN|0.15	guhar|PROPN|0.15
 گوهران	guharAn|PROPN|0.15
 گوهرت	gowhert|PROPN|0.06
@@ -54944,7 +54943,7 @@
 گیرلاها	girlAhA|PROPN|0.15
 گیرلیک	girlik|PROPN|0.15
 گیرنگ	girang|PROPN|0.15
-گیره	gire|PROPN|0.15	girah|PROPN|0.15
+گیره	gire|PROPN|0.15
 گیرو	giru|PROPN|0.15
 گیروان	giravAn|PROPN|0.15
 گیرون	girun|PROPN|0.15
@@ -55263,7 +55262,7 @@
 یازبانو	yAzbAnu|PROPN|0.15
 یازبری	yAzbari|PROPN|0.15
 یازدان	yAzdAn|PROPN|0.15
-یازده	yAzdah|PROPN|0.15
+یازده	yAzde|PROPN|0.15
 یازل	yAzel|PROPN|0.15
 یازلی	yAzli|PROPN|0.15
 یازن	yAzan|PROPN|0.15
@@ -55429,7 +55428,7 @@
 یت	yat|PROPN|0.15	?it|PROPN|0.15
 یتاق	yatAq|PROPN|0.15
 یتغگ	yatqag|PROPN|0.06
-یته	yetah|PROPN|0.06
+یته	yete|PROPN|0.06
 یتی	yati|PROPN|0.15	yeti|PROPN|0.15
 یتیم	yatim|PROPN|0.15
 یتیمه	yatime|PROPN|0.15
@@ -55472,7 +55471,7 @@
 یدیر	?idir|PROPN|0.15
 یدیم	yadim|PROPN|0.15
 یذاب	yazAb|PROPN|0.15
-یذره	yazarah|PROPN|0.06
+یذره	yazare|PROPN|0.06
 یر	yer|PROPN|0.15	yar|PROPN|0.15
 یرا	?irA|PROPN|0.15	yarA|PROPN|0.15
 یراب	?irAb|PROPN|0.15
@@ -55543,7 +55542,7 @@
 یزدگرد	yazdegerd|PROPN|0.06	yazdgerd|PROPN|0.06
 یزدی	yazdi|PROPN|0.15	?izadi|PROPN|0.15
 یزدیها	yazdihA|PROPN|0.15
-یزره	yazarah|PROPN|0.06
+یزره	yazare|PROPN|0.06
 یزقه	yazqe|PROPN|0.06
 یزلار	yazlAr|PROPN|0.15
 یزن	yazan|PROPN|0.06
@@ -55629,7 +55628,7 @@
 یلله	yalale|PROPN|0.15
 یلمه	yolme|PROPN|0.15
 یلمی	yalmi|PROPN|0.15
-یله	yale|PROPN|0.15	yelah|PROPN|0.15	yele|PROPN|0.15
+یله	yale|PROPN|0.15	yele|PROPN|0.15
 یلو	?ilu|PROPN|0.15
 یلوار	?ilvAr|PROPN|0.15
 یلوجه	yeluje|PROPN|0.15
@@ -55696,9 +55695,9 @@
 ینکک	?inekak|PROPN|0.15
 ینگ	yang|PROPN|0.06	yeng|PROPN|0.06
 ینگا	yengA|PROPN|0.15
-ینگجه	yangeje|PROPN|0.15	yengje|PROPN|0.15	yengeje|PROPN|0.06	yengejah|PROPN|0.06	yangje|PROPN|0.06
+ینگجه	yangeje|PROPN|0.15	yengje|PROPN|0.15	yengeje|PROPN|0.06	yangje|PROPN|0.06
 ینگجک	yengejak|PROPN|0.06
-ینگه	yenge|PROPN|0.06	yange|PROPN|0.06	yengah|PROPN|0.06
+ینگه	yenge|PROPN|0.06	yange|PROPN|0.06
 ینگچه	yengeCe|PROPN|0.06
 ینگی	yengi|PROPN|0.15	yangi|PROPN|0.15
 ینگیجه	yengije|PROPN|0.15	yangije|PROPN|0.15
@@ -55897,7 +55896,7 @@
 یوژنان	yuZenAn|PROPN|0.15
 یوک	?ivak|PROPN|0.15	yuk|PROPN|0.15
 یوگن	yugon|PROPN|0.15
-یوگه	yugah|PROPN|0.15
+یوگه	yuge|PROPN|0.15
 یوگوش	yuguS|PROPN|0.15
 یوی	yuy|PROPN|0.15
 یویداغی	yavidAqi|PROPN|0.15

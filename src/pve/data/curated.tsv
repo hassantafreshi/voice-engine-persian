@@ -3,6 +3,7 @@
 # share: percent of the occurrences of this spelling in ordinary text (l = literary, c = colloquial).
 # Finite verb forms come from the verb generator and are listed only when they are irregular.
 # "=" before a word closes it: no dictionary and no morphology may add a reading.
+# "~" before a word gives a meaning only (phones POS meaning | ...): it adds no reading and no share.
 #
 # --- function words -------------------------------------------------------------------------------
 =به	be ADP 99.9 to | beh NOUN 0.05 quince | bah INTJ 0.05 wow
@@ -218,7 +219,7 @@
 =یک	yek NUM 98 one | yak NOUN 0.1 yak
 =یه	ye NUM 100c one
 =یکی	yeki PRON 100 one
-=یکم	yekom ADJ 70 first | yekam ADV 30c a_little
+=یکم	yekom ADJ 45 first | yekam ADV 55c a_little
 =یکمی	yekami ADV 100c a_little
 =دو	do NUM 99 two | dow NOUN 1 running
 =دوم	dovvom ADJ 99 second
@@ -277,7 +278,7 @@
 =هفتم	haftom ADJ 100 seventh
 =هشتم	haStom ADJ 100 eighth
 =نهم	nohom ADJ 99 ninth | naham VERB 1l put
-=دهم	dahom ADJ 60 tenth | daham VERB 40 give
+=دهم	dahom ADJ 80 tenth | daham VERB 18 give | deham VERB 2c give
 =سی‌ام	si?om ADJ 100 thirtieth
 # --- irregular and colloquial verb forms -----------------------------------------------------------
 =پاشو	pASo VERB 97c get_up! | pASo NOUN 3c his_foot
@@ -352,7 +353,7 @@
 تن	tan NOUN 80 body | ton NOUN 20 tonne
 تنی	tani ADJ 60 bodily | toni ADJ 40 of_tonnes
 چک	Cek NOUN 88 cheque,check | Cak NOUN 7 slap | Cok NOUN 0.1 joke
-خرد	xord ADJ 55 small | xerad NOUN 35 wisdom
+خرد	xord ADJ 42 small | xerad NOUN 50 wisdom
 خردمند	xeradmand ADJ 100 wise
 خردمندی	xeradmandi NOUN 100 wisdom
 نفس	nafs NOUN 48 self | nafas NOUN 52 breath
@@ -406,7 +407,7 @@
 بعد	ba?d ADV 98.5 after | bo?d NOUN 1.5 dimension
 بعدی	ba?di ADJ 96 next | bo?di ADJ 4 dimensional
 بعدها	ba?dhA ADV 100 later
-دور	dur ADJ 82 far | dowr NOUN 18 around,turn
+دور	dur ADJ 62 far | dowr NOUN 38 around,turn
 دوری	duri NOUN 88 distance | dowri NOUN 6 plate | dowri ADJ 6 periodic
 دوران	dowrAn NOUN 99 era | davarAn NOUN 1 rotation
 دوره	dowre NOUN 98 period | dure ADJ 2c it_is_far
@@ -735,7 +736,7 @@
 صلاح	salAh NOUN 90 expediency | salAh PROPN 10 Salah
 ضرب	zarb NOUN 100 multiplication
 طرف	taraf NOUN 99 side | tarf NOUN 1l gain
-طرفه	torfe NOUN 60l novelty | tarafe ADJ 40 -sided
+طرفه	torfe NOUN 6l novelty | tarafe ADJ 94 -sided
 طلا	talA NOUN 100 gold
 طلاق	talAq NOUN 100 divorce
 طول	tul NOUN 100 length
@@ -949,7 +950,7 @@
 هرم	heram NOUN 93 pyramid | horm NOUN 7 heat
 هند	hend PROPN 100 India
 هنر	honar NOUN 100 art
-هنگ	hang NOUN 72 regiment | heng NOUN 5 hang
+هنگ	hang NOUN 72 regiment
 یخ	yax NOUN 100 ice
 آب	?Ab NOUN 100 water
 آخر	?Axar ADJ 99 last | ?Axer ADJ 1 last
@@ -1053,7 +1054,7 @@
 پنجه	panje NOUN 100 claw
 پند	pand NOUN 100 advice
 پنیر	panir NOUN 100 cheese
-پول	pul NOUN 97 money | pol PROPN 3 Paul
+پول	pul NOUN 99 money
 پوست	pust NOUN 100 skin
 پیامبر	payAmbar NOUN 100 prophet
 پیمان	peymAn NOUN 100 pact
@@ -1285,9 +1286,9 @@
 دانشگاه	dAneSgAh NOUN 100 university
 آنلاین	?AnlAyn ADJ 100 online
 آفلاین	?AflAyn ADJ 100 offline
-اینترنت	?internet NOUN 97 internet | ?interenet NOUN 3 internet
+اینترنت	?internet NOUN 99 internet
 کامپیوتر	kAmpiyuter NOUN 100 computer
-سینما	sinamA NOUN 85 cinema | sinemA NOUN 15 cinema
+سینما	sinamA NOUN 50 cinema | sinemA NOUN 50 cinema
 موسیقی	musiqi NOUN 100 music
 تکنولوژی	teknoloZi NOUN 100 technology
 فناوری	fannAvari NOUN 100 technology
@@ -1483,7 +1484,7 @@
 خراسان	xorAsAn PROPN 100 Khorasan
 فارس	fArs PROPN 97 Fars
 ایران	?irAn PROPN 100 Iran
-عراق	?arAq PROPN 85 Iraq | ?erAq PROPN 15 Iraq
+عراق	?arAq PROPN 10 Iraq | ?erAq PROPN 90 Iraq
 افغانستان	?afqAnestAn PROPN 100 Afghanistan
 پاکستان	pAkestAn PROPN 100 Pakistan
 هندوستان	hendustAn PROPN 100 India
@@ -1680,7 +1681,7 @@
 یه‌کم	yekam ADV 100c a_bit
 # --- the final consonant is double: heard before a vowel (haqq-e man)
 شک	Sakk NOUN 100 doubt
-ضد	zedd ADJ 60 opposite | zedde ADP 40 against
+ضد	zedd ADP 99 against,opposite
 صف	saff NOUN 100 queue
 خاص	xAss ADJ 100 special
 عام	?Amm ADJ 97 general
@@ -1718,7 +1719,7 @@
 مسئولین	mas?ulin NOUN 100 officials
 مسوولان	mas?ulAn NOUN 100 officials
 موقعیت	mowqe?iyyat NOUN 100 situation
-انقدر	?enqadr ADV 60c so_much | ?anqadr ADV 40c so_much
+انقدر	?enqadr ADV 95c so_much | ?anqadr ADV 5c so_much
 آنقدر	?Anqadr ADV 97 so_much
 آموزشگاه	?AmuzeSgAh NOUN 100 institute
 اینه	?ine PRON 97c this_is
@@ -1744,3 +1745,265 @@
 درخت	deraxt NOUN 97 tree
 پیامد	payAmad NOUN 100 consequence
 انجام	?anjAm NOUN 100 doing
+# --- past stems that are nouns as well (the rest is the verb) -------------------------------------------------
+دید	did NOUN 25 sight,_view
+گذشت	gozaSt NOUN 18 forgiveness,_leniency
+پرداخت	pardAxt NOUN 60 payment
+ساخت	sAxt NOUN 45 making,_construction
+پخت	poxt NOUN 35 cooking
+سوخت	suxt NOUN 75 fuel
+خرید	xarid NOUN 90 purchase,_shopping
+بازگشت	bAzgaSt NOUN 80 return
+برداشت	bardASt NOUN 45 harvest,_impression
+دریافت	daryAft NOUN 80 receiving
+برخورد	barxord NOUN 85 encounter,_behaviour
+پیوند	peyvand NOUN 96 bond,_link
+گرفت	gereft NOUN 0.5 eclipse
+باخت	bAxt NOUN 40 defeat
+بافت	bAft NOUN 80 tissue,_texture
+تاخت	tAxt NOUN 40 gallop
+دوخت	duxt NOUN 55 sewing
+داد	dAd NOUN 3 justice,_cry
+رفت	raft NOUN 3 going
+ریخت	rixt NOUN 10 looks,_shape
+نهاد	nahAd NOUN 80 institution
+رسید	resid NOUN 10 receipt
+فروش	foruS NOUN 98.5 sale
+درگذشت	dargozaSt NOUN 60 death
+ستد	setad NOUN 60 taking
+برگشت	bargaSt NOUN 35 return
+شناخت	SenAxt NOUN 70 knowledge
+خواست	xAst NOUN 15 wish,_demand
+کاشت	kASt NOUN 45 planting
+بازداشت	bAzdASt NOUN 75 arrest
+نواخت	navAxt NOUN 15 beat,_uniformity
+شکافت	SekAft NOUN 50 splitting,_fission
+همو	hamo PRON 85c each_other,_them_too | hamu PRON 15l that_very_one
+# --- cut with it (bor), not carried (bar) ------------------------------------------------------------------
+آهن‌بر	?Ahanbor NOUN 100 iron_cutter
+چوب‌بر	Cubbor NOUN 100 wood_cutter
+میان‌بر	miyAnbor NOUN 100 short_cut
+میانبر	miyAnbor NOUN 100 short_cut
+شیشه‌بر	SiSebor NOUN 100 glass_cutter
+سنگ‌بر	sangbor NOUN 100 stone_cutter
+کاشی‌بر	kASibor NOUN 100 tile_cutter
+درخت‌بر	deraxtbor NOUN 100 tree_cutter
+چوب‌بری	Cubbori NOUN 100 sawmill
+جیب‌بری	jibbori NOUN 100 pickpocketing
+جیب‌بر	jibbor NOUN 100 pickpocket
+برین	barin ADJ 40 supreme,_of_heaven | berin VERB 60c go!_(plural)
+# --- brands ----------------------------------------------------------------------------------------------
+ورساچه	versACe PROPN 100 Versace
+# --- meanings only, for words that no source explains ------------------------------------------------------
+~تحت	taht ADP under, below
+~سیاه	siyAh ADJ black
+~نقاط	noqAt NOUN points, spots, places | neqAt NOUN points, spots, places
+~اسکار	?oskAr PROPN the Oscar award
+~نوامبر	novambar PROPN November | novAmbr PROPN November
+~قرن	qeran NOUN union, conjunction of stars (old)
+~فقه	feqh NOUN Islamic law | feqhe NOUN Islamic law
+~اعضا	?a?zA NOUN members, limbs
+~اف	?af NOUN the letter F | ?of INTJ ugh
+~آشکار	?ASkAr ADJ clear, visible, open
+~کروم	korom NOUN chromium, the browser Chrome | kurum NOUN vineyards
+~محبت	mohabbat NOUN kindness, love | mohebbat NOUN kindness, love
+~فارغ‌التحصیل	fAreqottahsil NOUN graduate
+~بین‌الملل	beynolmelal ADJ between nations, international
+~بدست	badast ADV into the hand, by hand | bedast ADV into the hand, by hand
+~تزئین	taz?in NOUN decoration | taz?iyn NOUN decoration
+~مغول	moqol NOUN Mongol | moqul NOUN Mongol
+~فردا	fardan ADV individually
+~ست	set NOUN a set, matching pieces | sat NOUN she, lady (Arabic)
+~جلال‌الدین	jalAloddin PROPN a man's name
+~باغچه	bAqCe NOUN small garden, flower bed
+~خوشمزه	xoSmaze ADJ tasty, delicious
+~گرا	gerA NOUN heading, bearing, aim | garA ADJ leaning towards, -ist (word part)
+~پرستش	parasteS NOUN worship | parastaS NOUN worship
+~اتم	?atom NOUN atom | ?atamm ADJ most complete (Arabic)
+~هجر	hejr NOUN separation, absence from the beloved
+~هجری	hejri ADJ of the Islamic calendar, after the Hijra
+~کهنه	kohne ADJ old, worn; a rag | kahane NOUN priests of old temples
+~عشایر	?aSAyer NOUN nomads, tribes
+~ولز	velz PROPN Wales | valz NOUN waltz
+~ابوالقاسم	?abolqAsem PROPN a man's name | ?abulqAsem PROPN a man's name
+~متون	motun NOUN texts
+~لوک	luk PROPN Luke, a man's name | lok NOUN a male camel
+~فی	fi ADP in (Arabic); price of one piece | fey NOUN price
+~آلومینیوم	?Aluminiyom NOUN aluminium | ?Aluminiyum NOUN aluminium
+~ویکی‌پدیا	vikipediyA PROPN Wikipedia
+~وب‌گاه	vebgAh NOUN website | vabgAh NOUN website
+~سل	sel NOUN tuberculosis | sol NOUN the note G
+~آیت‌الله	?AyatollAh NOUN ayatollah, high cleric | ?AyatallAh NOUN ayatollah, high cleric
+~مین	min NOUN land mine | mayn PROPN the river Main
+~بابت	bAbat NOUN account, reason: because of | bAbet NOUN account, reason: because of
+~کشتی‌گیر	koStigir NOUN wrestler
+~رئال	re?Al ADJ realistic; Real (football club) | re?Al PROPN Real (football club)
+~اعراب	?a?rAb NOUN the Arabs | ?e?rAb NOUN vowel signs, case endings
+~میشل	miSel PROPN Michel, a name
+~تیلور	teylor PROPN Taylor, a name | tiylor PROPN Taylor, a name
+~کینگ	king PROPN King, a name
+~زنجیره	zanjire NOUN chain, series
+~پن	pen NOUN pen | pan NOUN pan
+~پنی	peni NOUN penny
+~کنوانسیون	konvAnsiyon NOUN convention, treaty
+~علما	?olamA NOUN scholars, clerics
+~مردمان	mardomAn NOUN peoples, people
+~خورشت	xoreS NOUN stew | xoreSt NOUN stew eaten with rice
+~توماس	tomAs PROPN Thomas, a name | tumAs PROPN Thomas, a name
+~نقطه	noqte NOUN point, dot, spot
+~هو	how NOUN booing, jeering | hu PRON He, God (Sufi) | hav NOUN rumour, uproar
+~اسپری	?esperey NOUN spray | ?esperi NOUN spray
+~سعودی	sa?udi ADJ Saudi | so?udi ADJ Saudi
+~سعود	sa?ud PROPN Saud, a man's name | so?ud PROPN Saud, a man's name
+~ارمنی	?armani ADJ Armenian
+~روانشناس	ravAnSenAs NOUN psychologist
+~سقط	seqt NOUN miscarriage, abortion | soqt NOUN miscarriage, abortion | saqt NOUN miscarriage, abortion | saqat ADJ dead (of an animal); worthless goods
+~بی‌عدالتی	bi?edAlati NOUN injustice | biyedAlati NOUN injustice
+~بوسیله	bevasile ADP by means of | bevosile ADP by means of
+~شعبه	So?be NOUN branch office | So?abe NOUN branch office
+~کلارک	kelArk PROPN Clark, a name | kelArek PROPN Clark, a name
+~اراده	?erAde NOUN will, determination | ?arrAde NOUN gun carriage, wheel
+~الکساندر	?aleksAndr PROPN Alexander | ?AleksAnder PROPN Alexander | ?aleksAnder PROPN Alexander | ?eleksAnder PROPN Alexander
+~کادر	kAdr NOUN staff; frame
+~کریستوفر	keristofer PROPN Christopher | kiristofer PROPN Christopher
+~بی‌رحم	birahm ADJ cruel, merciless
+~ارامنه	?arAmene NOUN Armenians
+~سریع‌السیر	sari?osseyr ADJ express, fast (train) | sari?ossir ADJ express, fast (train)
+~بی‌حس	bihess ADJ numb, without feeling
+~سیکل	sikl NOUN cycle; lower secondary school certificate
+~آنتی	?Anti NOUN anti-
+~شبیه‌ساز	SabihsAz NOUN simulator
+~زراعی	zerA?i ADJ agricultural
+~سلمان	salmAn PROPN Salman, a man's name | sollamAn NOUN two ladders
+~هنرستان	honarestAn NOUN technical school, art school
+~کلیک	kelik NOUN mouse click
+~باشکوه	bASokuh ADJ magnificent, splendid
+~سجاد	sajjAd PROPN a man's name; one who bows much in prayer
+~نسب	nasab NOUN lineage, descent
+~دیفرانسیل	diferAnsiyel NOUN differential | difrAnsiyel NOUN differential
+~اورشلیم	?urSalim PROPN Jerusalem | ?uraSalim PROPN Jerusalem
+~هیدروژن	hidroZen NOUN hydrogen | hidruZen NOUN hydrogen
+~ممیز	momayyez NOUN decimal point; auditor
+~خلع	xal? NOUN removal, deposing
+~تراز	tarAz NOUN level, balance
+~متاسفم	mote?assefam ADJ I am sorry
+~روایت	revAyat NOUN story, narration
+~خازن	xAzen NOUN capacitor; treasurer | xAzan PROPN a place
+~رباط	robAt NOUN caravanserai | rebAt NOUN ligament | robAt NOUN robot
+~ایو	?iv PROPN Eve, Yves
+~حسابرس	hesAbras NOUN auditor
+~علاقمند	?alAqemand ADJ interested, fond
+~جهل	jahl NOUN ignorance
+~ناپلئون	nApele?on PROPN Napoleon | nApol?on PROPN Napoleon | nApole?on PROPN Napoleon
+~نویز	noyz NOUN noise | no?iz NOUN noise | naviz NOUN noise
+~کوپر	kuper PROPN Cooper, a name | koper PROPN Cooper, a name
+~کتک	kotak NOUN a beating
+~هورمون	hormon NOUN hormone | hurmun NOUN hormone
+~نوا	navA NOUN tune, melody | novA PROPN a name (Nova)
+~زیارتگاه	ziyAratgAh NOUN shrine, place of pilgrimage | ziyAratgah NOUN shrine
+~متال	metAl NOUN metal music | matAl PROPN a name
+~مدیترانه	mediterAne PROPN the Mediterranean | meditarAne PROPN the Mediterranean
+~یوزپلنگ	yuzpalang NOUN cheetah | yozpalang NOUN cheetah
+~گراند	gerAnd ADJ grand (in names) | gerAnad ADJ grand (in names)
+~خوزه	xoze PROPN José, a name
+~شهدا	SohadA NOUN martyrs
+~بنز	benz PROPN Mercedes-Benz
+~سمفونی	samfoni NOUN symphony | samfuni NOUN symphony | semfoni NOUN symphony
+~فیلد	fild NOUN field (of data, of study) | fiyeld NOUN field
+~جیم	jim NOUN the letter jim; slipping away
+~تد	ted PROPN Ted; the TED talks | tad PROPN Ted, a name
+~اتفاق	?ettefAq NOUN event; agreement
+~خلا	xala? NOUN vacuum, emptiness | xalA NOUN vacuum, emptiness
+~نانویی	nAnvAyi NOUN bakery
+~مردگان	mordegAn NOUN the dead
+~دانیال	dAniyAl PROPN Daniel
+~آلبرت	?Albert PROPN Albert
+~آرا	?ArA NOUN votes, opinions
+~غل	qoll NOUN shackle, chain | qel NOUN rolling | qol NOUN boiling, bubbling
+~ریل	reyl NOUN rail
+~جت	jet NOUN jet plane | jat NOUN the Jat people
+~داود	dAvud PROPN David | dAvod PROPN David
+~دفترچه	daftarCe NOUN booklet, notebook
+~بنادر	banAder NOUN ports, harbours
+~سرامیک	serAmik NOUN ceramic, tile | sorAmik NOUN ceramic
+~صفات	sefAt NOUN qualities, attributes
+~اجداد	?ajdAd NOUN ancestors
+~بجز	bejoz ADP except
+~رستگار	rastegAr ADJ saved, redeemed
+~مرغوب	marqub ADJ of good quality
+~فقرا	foqarA NOUN the poor
+~اژدر	?aZdar NOUN torpedo; dragon
+~جودی	judi PROPN Judy; Mount Judi
+~درباره	darbAre ADP about, concerning
+~لند	land PROPN Land (in names) | lond NOUN muttering
+~حاتم	hAtam PROPN a man's name, model of generosity | hAtem PROPN a man's name, model of generosity
+~روحانیون	ruhAniyun NOUN clergy | ruhAniyyun NOUN clergy | rowhAniyun NOUN clergy
+~خواجه	xAje NOUN master, lord; eunuch
+~انور	?anvar PROPN a man's name; brighter (Arabic)
+~هاست	hAst NOUN web host
+~لنین	lenin PROPN Lenin
+~قربان	qorbAn NOUN sacrifice; "sir"
+~مه‌آلود	meh?Alud ADJ foggy | mehAlud ADJ foggy
+~نرماندی	normAndi PROPN Normandy
+~استن	?esten PROPN Stan, a name | ?estan PROPN Stan, a name
+~استر	?ester NOUN ester; Esther | ?astar NOUN lining | ?estar NOUN mule
+~اندرسون	?Anderson PROPN Anderson | ?Andereson PROPN Anderson
+~روس	rus NOUN Russian
+~گرین	gerin PROPN Green, a name | gereyn NOUN grain (unit)
+~لین	leyn NOUN lane, line | layyen ADJ soft (Arabic) | lin PROPN Lynn, a name
+~اندرو	?Andru PROPN Andrew | ?Andrev PROPN Andrew
+~بنک	bank NOUN bank | benk NOUN bank
+~بازپرس	bAzpors NOUN examining magistrate
+~پروراندن	parvarAndan VERB to raise, to foster
+~خواباندن	xAbAndan VERB to put to bed, to lay down
+~سوزاندن	suzAndan VERB to burn something
+~گریاندن	geryAndan VERB to make somebody cry
+~رهاندن	rahAndan VERB to set free
+~چپاندن	CapAndan VERB to stuff, to cram
+~تپاندن	tapAndan VERB to stuff, to cram
+~لمباندن	lombAndan VERB to gobble, to devour
+~چلاندن	CelAndan VERB to squeeze, to wring
+~تاباندن	tAbAndan VERB to make shine; to twist
+~سراندن	sorAndan VERB to slide something
+~لندیدن	londidan VERB to mutter, to grumble
+~واکردن	vAkardan VERB to open, to untie
+~گذاردن	gozArdan VERB to put, to place
+~فرودادن	forudAdan VERB to swallow
+~موییدن	muyidan VERB to lament (literary)
+~برجستن	barjastan VERB to jump up
+~رستن	rostan VERB to grow | rastan VERB to be freed
+~بازدمیدن	bAzdamidan VERB to breathe out
+~خاریدن	xAridan VERB to itch, to scratch
+~کاویدن	kAvidan VERB to dig, to search
+~بازخوردن	bAzxordan VERB to hit back, to rebound
+~بازگرداندن	bAzgardAndan VERB to return, to give back
+~بازنگریستن	bAznegaristan VERB to look again, to revise
+~بازگریستن	bAzgeristan VERB to weep again
+~بازدادن	bAzdAdan VERB to give back
+~خامنه	xAmene PROPN a town in Azerbaijan
+~نبی	nabi NOUN prophet | nobi NOUN the Koran (old)
+~ریوکیو	riyukiyu PROPN the Ryukyu islands
+~مارتین	mArtin PROPN Martin, a name
+~خدمه	xadame NOUN crew, servants
+~وب	veb NOUN the web
+~ویل	vil PROPN Will, a name | veyl PROPN Will, a name | vayl NOUN woe
+~وست	vest PROPN West (in names) | vast NOUN middle
+~مکس	maks PROPN Max, a name | meks PROPN Max, a name
+~دیک	dik PROPN Dick, a name; a rooster (Arabic)
+~دنیس	denis PROPN Dennis, a name | deniz PROPN Dennis, a name
+~هریس	heris PROPN Heris, a town | haris PROPN Harris, a name
+~ریک	rik PROPN Rick, a name
+~جفری	jefri PROPN Geoffrey | jafri PROPN Geoffrey
+~لرد	lord NOUN lord
+~نصرالله	nasrollAh PROPN Nasrallah, a man's name
+~بشار	baSSAr PROPN Bashar, a man's name | baSAr PROPN Bashar, a man's name
+~گلدن	golden PROPN Golden (in names) | goldan PROPN Golden (in names)
+~تیک	tik NOUN tick mark; nervous twitch
+~کنگو	kongo PROPN Congo
+~اسکات	?eskAt PROPN Scott
+~مورگان	morgAn PROPN Morgan | murgAn PROPN Morgan
+~رابرت	rAbert PROPN Robert | robert PROPN Robert
+~دن	dan PROPN Dan, a name | don PROPN the river Don
+~وایت	vAyt PROPN White, a name
+~یزدی	yazdi ADJ of Yazd
+~نفرت	nefrat NOUN hatred
