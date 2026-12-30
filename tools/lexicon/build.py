@@ -1,0 +1,293 @@
+"""Compile the dictionary shards into src/pve/data/.
+
+    python tools/lexicon/build.py --dicts DIR --homorich homorich.pkl --names zarlio-lexicon.jsonl
+                                  [--shards cc0,wiktionary,...] [--with sokhan,aryanpour] [--out DIR]
+
+Rerunnable: give newer source files and the same command. One shard per licence; no shard looks at another.
+Only the per-source records (DIR/src/*.jsonl) are read, never the merged lexicon.jsonl/homographs.jsonl:
+those carry phones, labels and tiers that were decided with the GPL KaamelDict.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import pickle
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[1] / "src")]
+from convert import corpus_reading, dictionary_reading, latin_reading, marked_ow
+
+from pve.lexicon.pool import loose as pool_key
+from pve.lexicon.spelling import ZWNJ, fold, well_formed
+from pve.lexicon.store import SHARDS
+from pve.lexicon.verbs import Verbs
+from pve.phonemes import is_valid
+
+PERSIAN = re.compile(f"^[آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیءئ{ZWNJ}]+$")
+Table = dict[str, dict[str, list]]            # word -> loose key -> [phones Counter, pos Counter, weight, register, sense]
+
+
+def loose(ph: str) -> str:
+    """The shards file a word once for o/ow too, unless a source has two entries."""
+    return pool_key(ph).replace("ow", "o")
+
+
+def add(t: Table, word: str, ph: str, pos: str, weight: float, register: str = "", sense: str = "", apart: str = "") -> None:
+    key = loose(ph.replace("+ye", "")) + ("+" if ph.endswith("+ye") else "") + apart
+    slot = t.setdefault(word, {}).setdefault(key, [collections.Counter(), collections.Counter(), 0.0, register, ""])
+    slot[0][ph] += weight
+    if pos:
+        slot[1][pos] += weight
+    slot[2] += weight
+    if slot[3] != register and (register == "" or slot[3] == ""):
+        slot[3] = ""
+    if sense and len(sense) > 1 and not slot[4]:
+        slot[4] = sense
+
+
+def write(t: Table, path: Path, digits: int = 2) -> tuple[int, int, int]:
+    lines = []
+    for word, slots in t.items():
+        items = []
+        for ph, pos, w, reg, sense in sorted(slots.values(), key=lambda s: -s[2]):
+            f = [ph.most_common(1)[0][0], pos.most_common(1)[0][0] if pos else "", f"{round(w, digits):g}",
+                 {"literary": "l", "colloquial": "c"}.get(reg, ""), sense]
+            while f[-1] == "":
+                f.pop()
+            items.append("|".join(f))
+        lines.append((word.encode() + b"\t", "\t".join(items).encode()))
+    lines.sort()
+    path.write_bytes(b"".join(k + v + b"\n" for k, v in lines))
+    return len(lines), sum(len(s) for s in t.values()), path.stat().st_size
+
+
+def gloss(text: str | None) -> str:
+    if not text:
+        return ""
+    g = re.sub(r"\(.*?\)", "", text).split(";")[0].split(",")[0].strip(" .:|")
+    g = re.sub(r"[\t\n|]+", " ", g)
+    return g if len(g) <= 32 else g[:32].rsplit(" ", 1)[0]
+
+
+# ------------------------------------------------------------------------------------------- sources
+def corpus(path: Path) -> tuple[Table, collections.Counter]:
+    """Natural frequency of every reading. A sentence written FOR a homograph does not count for that word
+    and its inflected forms: those sentences are balanced on purpose, which is how به once became "beh"."""
+    rows = pickle.load(path.open("rb"))
+    raw: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    natural: collections.Counter = collections.Counter()     # words of the sentences not written for a homograph
+    for r in rows:
+        if not r["al"]:
+            continue
+        target = fold(r["hg"]).replace(ZWNJ, "") if r["hg"] else None
+        if not target:
+            natural.update(fold(w) for w in r["t"])
+        marks = r["mw"] or [None] * len(r["t"])
+        for w, p, m in zip(r["t"], r["pw"], marks):
+            f = fold(w)
+            if f and not (target and f.replace(ZWNJ, "").startswith(target)):
+                raw[f][(p, bool(m and m.endswith("1")))] += 1
+    out: Table = {}
+    for word, c in raw.items():
+        if not PERSIAN.match(word):
+            continue
+        good: collections.Counter = collections.Counter()
+        for (p, ez), n in c.items():
+            ph = corpus_reading(word, p, ez)
+            if ph:
+                good[ph] += n
+        total = sum(good.values())
+        for ph, n in good.items():
+            if (n == 1 and total >= 4) or n / total < 0.02:
+                continue
+            add(out, word, ph, "", n if n > 1 else 0.5)
+    return out, natural
+
+
+W_WEIGHT = {("wiktionary_en", "iranian-modern"): (6.0, ""), ("wiktionary_en", "iranian-colloquial"): (1.0, "colloquial"),
+            ("wiktionary_en", "unspecified"): (2.5, ""), ("wiktionary_en", "classical-converted"): (0.2, "literary"),
+            ("wiktionary_fa", "iranian-modern"): (1.0, ""), ("wiktionary_fa", "dictionary-vocalised"): (0.4, ""),
+            ("wikipedia_en", "iranian-modern"): (1.0, "")}
+_POS = {"suffix": "PART", "phrase": "", "proverb": "", "prefix": "PART", "contraction": "", "postp": "PART",
+        "particle": "PART", "root": "", "article": "DET"}
+
+
+def records(path: Path):
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            yield json.loads(line)
+
+
+def wiktionary(src: Path) -> Table:
+    out: Table = {}
+    seen = set()
+    # Readings that only differ in a doubled consonant or in o/ow are two words when no entry has both (seri/serri).
+    entries: dict[tuple[str, str], dict[str, set[str]]] = collections.defaultdict(lambda: collections.defaultdict(set))
+    for d in records(src / "wiktionary_en.jsonl"):
+        ph = dictionary_reading(fold(d["word"]), d["ph"], d["ph_ow"])
+        if ph and d["dialect"] in ("iranian-modern", "unspecified"):
+            entries[fold(d["word"]), loose(ph)][ph.replace("?", "")].add(d["group"])
+    apart = {k for k, v in entries.items() if len(v) > 1 and not set.intersection(*v.values())}
+    for name in ("wiktionary_en", "wiktionary_fa", "wikipedia_en"):
+        for d in records(src / f"{name}.jsonl"):
+            word = fold(d["word"])
+            ph = dictionary_reading(word, d["ph"], d["ph_ow"])
+            w = W_WEIGHT.get((name, d["dialect"]))
+            if not ph or not w or not PERSIAN.match(word):
+                continue
+            pos = _POS.get(d["pos"] or "", d["pos"] or "")
+            own = ph.replace("?", "") if (word, loose(ph)) in apart else ""
+            if own and own not in entries[word, loose(ph)]:
+                continue
+            key = (name, word, loose(ph), own, pos)
+            weight = w[0] if key not in seen else 0.0       # a second etymology with the same sound is no second witness
+            seen.add(key)
+            add(out, word, ph, pos if pos.isupper() else "", weight, w[1], gloss(d["gloss"]) if name == "wiktionary_en" else "", own)
+    return out
+
+
+def classical(src: Path, name: str, weight: float) -> Table:
+    out: Table = {}
+    seen = set()
+    for d in records(src / f"{name}.jsonl"):
+        word = fold(d["word"])
+        ph = dictionary_reading(word, marked_ow(word, d["ph"], d["rom"]), None)
+        if not ph or not PERSIAN.match(word) or not well_formed(ph) or (word, loose(ph)) in seen:
+            continue
+        seen.add((word, loose(ph)))
+        pos = d["pos"] or ""             # the merge reads «مص» (infinitive) as «ص» (adjective): ADJ says nothing there
+        add(out, word, ph, {"VERB": "NOUN", "ADJ": ""}.get(pos, pos), weight)
+    return out
+
+
+def geonames(src: Path) -> Table:
+    out: Table = {}
+    for d in records(src / "geonames.jsonl"):
+        word = fold(d["word"])
+        ph = dictionary_reading(word, d["ph"], d["ph_ow"])
+        if ph and PERSIAN.match(word) and well_formed(ph):
+            add(out, word, ph, "PROPN", 0.0)
+            slot = out[word][loose(ph)]
+            slot[2] = max(slot[2], 0.15 if d["confidence"] > 0.5 else 0.06)
+    return out
+
+
+def names(path: Path) -> Table:
+    """The romanisations were written by a language model and never checked: half the trust of a dictionary."""
+    out: Table = {}
+    for d in records(path):
+        latin = d.get("latin")
+        if not latin or d.get("status") == "rejected" or " " in d["text"].strip():
+            continue
+        word = fold(d["text"])
+        if not PERSIAN.match(word):
+            continue
+        ph = latin_reading(word, latin)
+        if ph and is_valid(ph):
+            by_ear = (d.get("evidence") or "").startswith("owner-ear")
+            add(out, word, ph, "PROPN" if not by_ear else "", 1.0 if by_ear else 0.5)
+    return out
+
+
+def verb_table(counts: collections.Counter, data: Path) -> collections.Counter:
+    """Lemma frequencies for verbs.tsv: every form with می that only one verb can produce votes for it.
+    Forms without می are too often nouns or particles (در is not "tear!"); می-forms are about a third of all,
+    and the sentences counted are about a third of the corpus."""
+    text = (HERE / "src" / "verbs_src.tsv").read_text("utf-8")
+    (data / "verbs.tsv").write_text(text, "utf-8")
+    (data / "preverbs.tsv").write_text((HERE / "src" / "preverbs_src.tsv").read_text("utf-8"), "utf-8")
+    verbs = Verbs(data)
+    simple = {row[0] + "ن" for row in verbs.table}
+    freq: collections.Counter = collections.Counter()
+    for word, n in counts.items():
+        if not word.startswith(("می", "نمی")):
+            continue
+        lemmas = {a.lemma for a in verbs.analyse(word) if a.lemma in simple and a.register != "literary"
+                  and a.feats.get("VerbForm") == "Fin" and a.feats.get("Aspect") != "Perf"}
+        if len(lemmas) == 1:
+            freq[lemmas.pop()] += 9 * n
+    out = []
+    for line in text.splitlines():
+        if line and line[0] != "#":
+            f = (line.split("\t") + [""] * 5)[:5]
+            if "n=" not in f[4]:
+                n = max(1.0, freq[f[0] + "ن"])
+                f[4] = (f[4] + f" n={n:.0f}").strip()
+            line = "\t".join(f)
+        out.append(line)
+    (data / "verbs.tsv").write_text("\n".join(out) + "\n", "utf-8")
+    return freq
+
+
+def write_sources(data: Path) -> None:
+    """data/sources.json: origin, licence and attribution of every file the package ships."""
+    own_words = "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker"
+    own = {
+        "curated.tsv": (f"{own_words}; checked against corpus counts", "project licence"),
+        "verbs.tsv": (f"{own_words}; n= counts taken from HomoRich (CC0)", "project licence"),
+        "preverbs.tsv": (own_words, "project licence"),
+        "guess.tsv": ("spelling statistics learned from cc0.tsv alone", "CC0-1.0"),
+    }
+    files = {n: {"origin": o, "licence": lic} for n, (o, lic) in own.items() if (data / n).exists()}
+    for s in SHARDS.values():
+        path = data / f"{s.name}.tsv"
+        if path.exists():
+            files[path.name] = {"origin": s.origin, "licence": s.licence, "on_by_default": s.default,
+                                "words": sum(1 for _ in path.open("rb"))} | ({"credit": s.credit} if s.credit else {})
+    (data / "sources.json").write_text(json.dumps(files, ensure_ascii=False, indent=1) + "\n", "utf-8")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dicts", type=Path, required=True)
+    ap.add_argument("--homorich", type=Path)
+    ap.add_argument("--names", type=Path)
+    ap.add_argument("--shards", default="cc0,wiktionary,moein,dehkhoda,geonames,names")
+    ap.add_argument("--with", dest="extra", default="")
+    ap.add_argument("--out", type=Path, default=HERE.parents[1] / "src" / "pve" / "data")
+    a = ap.parse_args()
+    src, want = a.dicts / "src", {x for x in (a.shards + "," + a.extra).split(",") if x}
+    a.out.mkdir(parents=True, exist_ok=True)
+    report = {}
+    if "cc0" in want:
+        table, counts = corpus(a.homorich)
+        for d in records(src / "wikidata.jsonl"):
+            ph = dictionary_reading(fold(d["word"]), d["ph"], d["ph_ow"])
+            if ph:
+                add(table, fold(d["word"]), ph, "PROPN", 1.0)
+        report["cc0"] = write(table, a.out / "cc0.tsv")
+        top = verb_table(counts, a.out)
+        print("verbs", dict(top.most_common(12)), "never seen:", sum(1 for v in top.values() if v == 0))
+    if "wiktionary" in want:
+        report["wiktionary"] = write(wiktionary(src), a.out / "wiktionary.tsv")
+    if "moein" in want:
+        report["moein"] = write(classical(src, "moein", 0.3), a.out / "moein.tsv")
+    if "dehkhoda" in want:
+        report["dehkhoda"] = write(classical(src, "dehkhoda", 0.1), a.out / "dehkhoda.tsv")
+    if "geonames" in want:
+        report["geonames"] = write(geonames(src), a.out / "geonames.tsv")
+    if "names" in want and a.names:
+        report["names"] = write(names(a.names), a.out / "names.tsv")
+    for extra in ("sokhan", "aryanpour"):
+        if extra in want:
+            path = a.dicts / f"{extra}.jsonl"
+            if not path.exists():
+                print(f"{extra}: no data at {path}, shard not built")
+                continue
+            table = {}
+            for d in records(path):
+                ph = dictionary_reading(fold(d["word"]), d["ph"], d.get("ph_ow"))
+                if ph:
+                    add(table, fold(d["word"]), ph, d.get("pos") or "", 5.0, "", gloss(d.get("gloss")))
+            report[extra] = write(table, a.out / f"{extra}.tsv")
+    write_sources(a.out)
+    for name, (words, readings, size) in report.items():
+        print(f"{name:11} {words:7} words {readings:7} readings {size / 1e6:6.2f} MB")
+
+
+if __name__ == "__main__":
+    main()

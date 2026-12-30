@@ -1,0 +1,56 @@
+{
+ "curated.tsv": {
+  "origin": "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker; checked against corpus counts",
+  "licence": "project licence"
+ },
+ "verbs.tsv": {
+  "origin": "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker; n= counts taken from HomoRich (CC0)",
+  "licence": "project licence"
+ },
+ "preverbs.tsv": {
+  "origin": "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker",
+  "licence": "project licence"
+ },
+ "guess.tsv": {
+  "origin": "spelling statistics learned from cc0.tsv alone",
+  "licence": "CC0-1.0"
+ },
+ "wiktionary.tsv": {
+  "origin": "English and Persian Wiktionary, IPA in English Wikipedia",
+  "licence": "CC BY-SA 4.0",
+  "on_by_default": true,
+  "words": 17923,
+  "credit": "Pronunciations from Wiktionary (en.wiktionary.org, fa.wiktionary.org) and Wikipedia (en.wikipedia.org), by their contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changed: converted to the engine's phoneme alphabet and to today's Tehran standard, merged, filtered. This file is offered under the same licence."
+ },
+ "cc0.tsv": {
+  "origin": "HomoRich-G2P-Persian (aligned and cleaned), Wikidata names",
+  "licence": "CC0-1.0",
+  "on_by_default": true,
+  "words": 57106
+ },
+ "moein.tsv": {
+  "origin": "Farhang-e Moein, vowel marks only",
+  "licence": "public domain by the owner's decision; the digital copy is labelled CC0 by its uploader",
+  "on_by_default": true,
+  "words": 21986
+ },
+ "dehkhoda.tsv": {
+  "origin": "Loghatname-ye Dehkhoda, vowel marks only",
+  "licence": "public domain by the owner's decision; the digital copy's licence label is unverified",
+  "on_by_default": true,
+  "words": 113950
+ },
+ "geonames.tsv": {
+  "origin": "GeoNames, places in Iran",
+  "licence": "CC BY 4.0",
+  "on_by_default": true,
+  "words": 55965,
+  "credit": "Place names from GeoNames (https://www.geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: readings derived from the romanised names."
+ },
+ "names.tsv": {
+  "origin": "Zarlio name list, machine-made romanisations",
+  "licence": "project data",
+  "on_by_default": true,
+  "words": 3518
+ }
+}

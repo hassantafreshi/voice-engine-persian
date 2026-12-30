@@ -1,0 +1,211 @@
+"""Words made of known pieces: «کتاب‌خوان», «بی‌ادب», «گفت‌وگو», «احتمالا», «خیابون».
+
+Each function returns analyses in the units of the morphology (expected occurrences), always far below
+those of a listed word, so that a compound is a fallback and never competes with a dictionary entry.
+"""
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Iterable
+
+from ..ir import Reading
+from .spelling import SUN, ZWNJ
+from .verbs import COLLOQUIAL, Analysis
+
+Find = Callable[[str], list[Analysis]]
+
+# letters, phones, POS of the whole, may the stem be joined without a ZWNJ
+SUFFIXES = (
+    ("گاه", "gAh", "NOUN"), ("ستان", "estAn", "NOUN"), ("دان", "dAn", "NOUN"), ("زار", "zAr", "NOUN"), ("کده", "kade", "NOUN"),
+    ("مند", "mand", "ADJ"), ("ناک", "nAk", "ADJ"), ("گر", "gar", "NOUN"), ("کار", "kAr", "NOUN"), ("چی", "Ci", "NOUN"),
+    ("بان", "bAn", "NOUN"), ("وار", "vAr", "ADJ"), ("انه", "Ane", "ADJ"), ("ین", "in", "ADJ"), ("ینه", "ine", "ADJ"),
+    ("ور", "var", "ADJ"), ("سار", "sAr", "NOUN"), ("فام", "fAm", "ADJ"), ("گون", "gun", "ADJ"), ("گونه", "gune", "ADJ"),
+    ("شناس", "SenAs", "NOUN"), ("شناسی", "SenAsi", "NOUN"), ("نامه", "nAme", "NOUN"), ("خانه", "xAne", "NOUN"),
+    ("ایسم", "ism", "NOUN"), ("یسم", "ism", "NOUN"), ("یست", "ist", "NOUN"), ("چه", "Ce", "NOUN"), ("ک", "ak", "NOUN"),
+    ("یت", "iyyat", "NOUN"), ("پور", "pur", "PROPN"), ("زاده", "zAde", "PROPN"), ("نژاد", "neZAd", "PROPN"),
+    ("نیا", "niyA", "PROPN"), ("فر", "far", "PROPN"), ("آباد", "?AbAd", "PROPN"), ("اباد", "AbAd", "PROPN"),
+    ("سازی", "sAzi", "NOUN"), ("پذیر", "pazir", "ADJ"), ("پذیری", "paziri", "NOUN"), ("آمیز", "?Amiz", "ADJ"), ("انگیز", "?angiz", "ADJ"),
+)
+PREFIXES = (
+    ("بی", "bi", "ADJ"), ("نا", "nA", "ADJ"), ("هم", "ham", "NOUN"), ("پر", "por", "ADJ"), ("کم", "kam", "ADJ"), ("غیر", "qeyre", "ADJ"),
+    ("غیرِ", "qeyre", "ADJ"), ("ضد", "zedde", "ADJ"), ("پیش", "piS", "NOUN"), ("باز", "bAz", "NOUN"), ("فرا", "farA", "ADJ"), ("ابر", "?abar", "NOUN"),
+    ("ریز", "riz", "NOUN"), ("خوش", "xoS", "ADJ"), ("بد", "bad", "ADJ"), ("تک", "tak", "ADJ"), ("چند", "Cand", "ADJ"), ("نیم", "nim", "NOUN"),
+    ("پسا", "pasA", "NOUN"), ("پاد", "pAd", "NOUN"), ("میان", "miyAn", "NOUN"), ("برون", "borun", "NOUN"), ("درون", "darun", "NOUN"), ("سوء", "su?e", "NOUN"),
+    ("فوق", "fowqe", "ADJ"), ("مافوق", "mAfowqe", "ADJ"), ("شبه", "Sebhe", "NOUN"), ("قابل", "qAbele", "ADJ"), ("عدم", "?adame", "NOUN"),
+    ("نو", "now", "ADJ"), ("تازه", "tAze", "ADJ"), ("یک", "yek", "ADJ"), ("دو", "do", "ADJ"), ("سه", "se", "ADJ"), ("پاک", "pAk", "ADJ"),
+    ("ال", "?al", "PROPN"),
+)
+_BY_SUFFIX = sorted(SUFFIXES, key=lambda x: -len(x[0]))
+
+
+def _shared(options: list[Analysis], n: int) -> list[tuple[Analysis, float]]:
+    """The first `n` options with their share among them, so that the doubtful reading of a part stays doubtful."""
+    top = options[:n]
+    total = sum(a.weight for a in top) or 1.0
+    return [(a, a.weight / total) for a in top]
+
+
+def _glue(a: str, b: str, tight: bool = False) -> str:
+    """Join two readings. A glottal stop between a consonant and a vowel stays in a loose compound
+    (xoS?axlAq) and goes in a tight one (?exterA?Amiz keeps it only after a vowel)."""
+    if tight and b[:1] == "?" and a[-1:] not in tuple("aeoAiu"):
+        return a + b[1:]
+    if b[:1] in tuple("aeoAiu") and a[-1:] in tuple("aeoAiu"):
+        return a + "?" + b
+    return a + b
+
+
+def derived(word: str, find: Find) -> list[Analysis]:
+    """stem + derivational suffix, or prefix + stem, with or without a ZWNJ between them."""
+    out: list[Analysis] = []
+    for let, ph, pos in _BY_SUFFIX:
+        if not word.endswith(let) or len(word) - len(let) < 2:
+            continue
+        head = word[: -len(let)]
+        zw = head.endswith(ZWNJ)
+        head = head.rstrip(ZWNJ)
+        if not zw and (len(head) < 3 or let in ("ک", "ین")) and let not in ("گاه", "ستان", "نامه", "خانه", "مند", "ناک"):
+            continue
+        for st, share in _shared(find(head), 3):
+            if st.pos in ("VERB", "PRON", "NUM") and not zw:
+                continue
+            p = ph[1:] if let == "ستان" and st.phones[-1:] in tuple("aeoAiu") else ph
+            if let == "یت" and st.phones[-1:] == "i":
+                p = "yat"
+            out.append(Analysis(_glue(st.phones, p, True), pos, word, {"Derived": let}, share * 0.02 * st.weight ** 0.5 * (1 if zw else 0.3),
+                                st.register, "morph:derived"))
+    for let, ph, pos in PREFIXES:
+        if not word.startswith(let) or len(word) - len(let) < 3:
+            continue
+        rest = word[len(let):]
+        zw = rest.startswith(ZWNJ)
+        rest = rest.lstrip(ZWNJ)
+        if not zw and (len(rest) < 4 or let in ("دو", "سه", "یک", "نو", "ال", "ابر", "باز")):
+            continue
+        for st, share in _shared(find(rest), 3):
+            if st.pos == "VERB" and st.feats.get("VerbForm") == "Fin":
+                continue
+            out.append(Analysis(_glue(ph, st.phones), pos, word, {**st.feats, "Derived": let + "-"},
+                                share * 0.02 * st.weight ** 0.5 * (1 if zw else 0.3), st.register, "morph:derived"))
+    return out
+
+
+def by_zwnj(word: str, find: Find, tail: Find) -> list[Analysis]:
+    """«کتاب‌خوان», «گفت‌وگو», «تصمیم‌گیری»: the writer marked the border."""
+    out: list[Analysis] = []
+    for k, c in enumerate(word):
+        if c != ZWNJ:
+            continue
+        a, b = word[:k], word[k + 1 :]
+        if b.startswith("و") and len(b) > 2:                       # the linking o of a pair
+            for x, p in _shared(find(a), 2):
+                for y, q in _shared(tail(b[1:].lstrip(ZWNJ)), 2):
+                    pair = _pair(word, x, y, "o", 0.02 * p * q)
+                    pair.pos = "NOUN" if y.pos == "ADJ" else pair.pos
+                    out.append(pair)
+        for x, p in _shared(find(a), 4):
+            for y, q in _shared(tail(b), 4):
+                out.append(_pair(word, x, y, "", 0.02 * p * q))
+    return out
+
+
+def arabic_pair(word: str, find: Find) -> list[Analysis]:
+    """«دارالفنون» dArolfonun, «حق‌الزحمه» haqqozzahme, «فوق‌العاده»: two nouns joined by the Arabic article.
+    Before a sun letter its l becomes that letter. Persian says -ol-, after an adverbial first word -al- too."""
+    out: list[Analysis] = []
+    k = word.find("ال", 2)
+    while k > 0:
+        a, b = word[:k].rstrip(ZWNJ), word[k + 2 :].lstrip(ZWNJ)
+        if len(a) >= 2 and len(b) >= 3:
+            for x, p in _shared(find(a), 2):
+                for y, q in _shared(find(b), 2):
+                    if x.pos == "VERB" or y.pos == "VERB" or x.phones[-1] in "aeoAu":
+                        continue
+                    joint = SUN.get(b[0], "l")
+                    rest = y.phones if b[0] in SUN or y.phones[0] != "?" or b[0] == "ع" else y.phones[1:]
+                    for vowel, share in (("o", 0.8), ("a", 0.2)):
+                        out.append(Analysis(x.phones + vowel + joint + rest, "NOUN", word, {}, 0.02 * share * p * q
+                                            * (x.weight * y.weight) ** 0.25, "", "morph:compound"))
+        k = word.find("ال", k + 1)
+    return out
+
+
+def periphrastic(word: str, read: Callable[[str], Iterable[Reading]]) -> list[Analysis]:
+    """«خواهند‌رفت», «آمده‌بود», «گفته‌شده‌است»: a verb of several words that the writer tied with a ZWNJ."""
+    a, _, b = word.rpartition(ZWNJ)
+    if not a or len(b) < 2:
+        return []
+    out = []
+    for x in read(a):
+        future = x.feats.get("Tense") == "Fut"
+        if not future and x.feats.get("VerbForm") != "Part":
+            continue
+        for y in read(b):
+            if y.pos not in ("VERB", "AUX") or future and (y.feats.get("Tense"), y.feats.get("Person")) != ("Past", "3"):
+                continue
+            feats = dict(x.feats) if future else {**y.feats, "Aspect": "Perf"}
+            out.append(Analysis(_glue(x.phones, y.phones), "VERB", y.lemma if future else x.lemma, feats,
+                                math.exp(x.scores["lex"] + y.scores["lex"]), x.register or y.register, "morph:verb"))
+    return out
+
+
+def by_split(word: str, find: Find, tail: Find) -> list[Analysis]:
+    """«دانشنامه»: two known words written as one. The last resort before guessing."""
+    out: list[Analysis] = []
+    for k in range(2, len(word) - 1):
+        if word[k - 1] == ZWNJ or word[k] == ZWNJ:
+            continue
+        for x, p in _shared(find(word[:k]), 2):
+            for y, q in _shared(tail(word[k:]), 2):
+                if x.weight < 1 or y.weight < 0.3 or min(k, len(word) - k) < 3 and x.weight * y.weight < 400:
+                    continue
+                a = _pair(word, x, y, "", 0.0005 * p * q * min(k, len(word) - k))
+                a.source = "morph:split"
+                out.append(a)
+    out.sort(key=lambda a: -a.weight)
+    return out[:4]
+
+
+def _pair(word: str, x: Analysis, y: Analysis, link: str, k: float) -> Analysis:
+    w = k * (x.weight * y.weight) ** 0.25
+    tight = y.feats.get("Suffixoid") == "1"
+    pos = y.pos if y.pos not in ("", "VERB") else "NOUN"
+    feats = {k: v for k, v in y.feats.items() if k not in ("Suffixoid", "VerbForm", "Tense")}
+    reg = COLLOQUIAL if COLLOQUIAL in (x.register, y.register) else x.register or y.register
+    return Analysis(_glue(x.phones + link, y.phones, tight), pos, word, feats, w, reg, "morph:compound")
+
+
+def tanvin(word: str, find: Find) -> list[Analysis]:
+    """«احتمالا», «نهایتا»: the adverb written without its mark."""
+    if len(word) < 4 or word[-1] != "ا":
+        return []
+    out = [Analysis(a.phones + "an", "ADV", word, {}, a.weight * 0.02, "", "morph:spelling")
+           for a in find(word[:-1]) if a.phones[-1] not in "aeoAu" and a.pos != "PROPN" and "Derived" not in a.feats]
+    if word.endswith("تا"):
+        out += [Analysis(a.phones[:-1] + "atan", "ADV", word, {}, a.weight * 0.005, "", "morph:spelling")
+                for a in find(word[:-2] + "ه") if a.phones[-1] == "e" and a.pos != "PROPN"]
+    return out
+
+
+def tehrani(word: str, find: Find) -> list[Analysis]:
+    """«خیابون», «حموم»: the spoken u for a written A before n and m."""
+    out: list[Analysis] = []
+    for a, b, tail in (("ون", "ان", "An"), ("وم", "ام", "Am")):
+        i = word.rfind(a)
+        if i <= 0:
+            continue
+        for st in find(word[:i] + b + word[i + 2 :])[:3]:
+            j = st.phones.rfind(tail)
+            if j > 0:
+                out.append(Analysis(st.phones[:j] + "u" + st.phones[j + 1 :], st.pos, st.lemma, dict(st.feats), st.weight * 0.1,
+                                    COLLOQUIAL, "morph:spelling"))
+    return out
+
+
+def madda(word: str, find: Find) -> list[Analysis]:
+    """«اب», «امد»: people leave the madda out, so the آ word is always among the readings of an ا word."""
+    if word[0] != "ا" or len(word) < 2:
+        return []
+    return [Analysis(a.phones, a.pos, a.lemma, dict(a.feats), a.weight * 0.04, a.register, "morph:spelling")
+            for a in find("آ" + word[1:]) if a.phones[:2] == "?A"]
+

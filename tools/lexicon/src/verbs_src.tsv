@@ -1,0 +1,392 @@
+# Persian simple verbs, written by hand for this project (no source copied).
+# past-stem letters, past-stem phones, present-stem letters, present-stem phones, flags
+# "a/b": a is today's Tehran standard, b a literary or older variant. A word-initial glottal stop is not written.
+# flags: i = intransitive (no object clitic, no passive)   l = literary   n=NUMBER = lemma frequency fixed by hand
+#        (needed where two verbs share their spelling and a corpus label cannot be trusted)
+آمد	Amad	آ	A	i
+آورد	Avard	آور	Avar	
+آموخت	Amuxt	آموز	Amuz	
+آمیخت	Amixt	آمیز	Amiz	
+آویخت	Avixt	آویز	Aviz	
+آراست	ArAst	آرا	ArA	
+آزمود	Azmud	آزما	AzmA	
+آسود	Asud	آسا	AsA	i
+آشفت	ASoft	آشوب	ASub	
+آفرید	Afarid	آفرین	Afarin	
+آکند	Akand	آکن	Akan	l
+آلود	Alud	آلا	AlA	
+آغازید	AqAzid	آغاز	AqAz	
+آزرد	Azord	آزار	AzAr	
+آشامید	ASAmid	آشام	ASAm	
+آرمید	Aramid	آرام	ArAm	i l
+آمرزید	Amorzid	آمرز	Amorz	
+آگاهاند	AgAhAnd	آگاهان	AgAhAn	
+آمیزاند	AmizAnd	آمیزان	AmizAn	l
+آموزاند	AmuzAnd	آموزان	AmuzAn	
+آشاماند	ASAmAnd	آشامان	ASAmAn	l
+ارزید	arzid	ارز	arz	i
+افتاد	oftAd	افت	oft	i
+افراخت	afrAxt	افراز	afrAz	l
+افراشت	afrASt	افراز	afrAz	
+افروخت	afruxt	افروز	afruz	
+افزود	afzud	افزا	afzA	
+افسرد	afsord	افسر	afsor	l
+افشاند	afSAnd	افشان	afSAn	
+افکند	afkand	افکن	afkan	
+انباشت	anbASt	انبار	anbAr	
+انداخت	andAxt	انداز	andAz	
+اندوخت	anduxt	اندوز	anduz	
+اندیشید	andiSid	اندیش	andiS	
+انگاشت	engASt/angASt	انگار	engAr/angAr	
+انگیخت	angixt	انگیز	angiz	
+انجامید	anjAmid	انجام	anjAm	i
+ایستاد	istAd	ایست	ist	i
+ایستاند	istAnd	ایستان	istAn	
+باخت	bAxt	باز	bAz	n=160
+بارید	bArid	بار	bAr	i
+باراند	bArAnd	باران	bArAn	
+بافت	bAft	باف	bAf	
+بالید	bAlid	بال	bAl	i
+باوراند	bAvarAnd	باوران	bAvarAn	
+بخشید	baxSid	بخش	baxS	
+بخشود	baxSud	بخشا	baxSA	l
+برازید	barAzid	براز	barAz	i l
+برد	bord	بر	bar	n=4000
+برید	borid/borrid	بر	bor/borr	n=350
+بست	bast	بند	band	
+بلعید	bal?id	بلع	bal?	
+بوسید	busid	بوس	bus	
+بویید	buyid	بو	bu	
+بیخت	bixt	بیز	biz	l
+پاشید	pASid	پاش	pAS	
+پاشاند	pASAnd	پاشان	pASAn	
+پالود	pAlud	پالا	pAlA	l
+پایید	pAyid	پا	pA	
+پخت	poxt	پز	paz	
+پذیرفت	paziroft	پذیر	pazir	
+پذیراند	pazirAnd	پذیران	pazirAn	
+پراکند	parAkand	پراکن	parAkan	
+پرداخت	pardAxt	پرداز	pardAz	
+پرستید	parastid	پرست	parast	
+پرسید	porsid	پرس	pors	
+پرورد	parvard	پرور	parvar	
+پروراند	parvarAnd	پروران	parvarAn	
+پرید	parid	پر	par	i
+پراند	parAnd	پران	parAn	
+پژمرد	paZmord	پژمر	paZmor	i l
+پژمراند	paZmorAnd	پژمران	paZmorAn	l
+پژوهید	paZuhid	پژوه	paZuh	
+پسندید	pasandid	پسند	pasand	
+پکید	pokid	پک	pok	i
+پکاند	pokAnd	پکان	pokAn	
+پلاسید	palAsid	پلاس	palAs	i
+پلکید	pelekid/palakid	پلک	pelek/palak	i
+پنداشت	pendASt	پندار	pendAr	
+پوسید	pusid	پوس	pus	i
+پوساند	pusAnd	پوسان	pusAn	
+پوشید	puSid	پوش	puS	
+پوشاند	puSAnd	پوشان	puSAn	
+پویید	puyid	پو	pu	i l
+پیچید	piCid	پیچ	piC	
+پیچاند	piCAnd	پیچان	piCAn	
+پیراست	pirAst	پیرا	pirA	
+پیمود	peymud	پیما	peymA	
+پیوست	peyvast	پیوند	peyvand	i
+تابید	tAbid	تاب	tAb	i
+تاباند	tAbAnd	تابان	tAbAn	
+تاخت	tAxt	تاز	tAz	i
+تازاند	tAzAnd	تازان	tAzAn	
+تازید	tAzid	تاز	tAz	i l
+تافت	tAft	تاب	tAb	l
+تاراند	tArAnd	تاران	tArAn	
+تپید	tapid	تپ	tap	i
+تپاند	tapAnd	تپان	tapAn	
+طپید	tapid	طپ	tap	i
+تراشید	tarASid	تراش	tarAS	
+تراوید	tarAvid	تراو	tarAv	i
+ترسید	tarsid	ترس	tars	i
+ترساند	tarsAnd	ترسان	tarsAn	
+ترشید	torSid/toroSid	ترش	torS	i
+ترشاند	torSAnd	ترشان	torSAn	
+ترکید	terekid/tarkid/tarakid	ترک	terek/tarak	i
+ترکاند	terekAnd/tarkAnd/tarakAnd	ترکان	terekAn/tarakAn	
+تکید	takid	تک	tak	i l
+تکاند	tekAnd/takAnd	تکان	tekAn/takAn	
+تمرگید	tamargid	تمرگ	tamarg	i
+تنید	tanid	تن	tan	
+توانست	tavAnest	توان	tavAn	
+توپید	tupid	توپ	tup	i
+تیزید	tizid	تیز	tiz	i l
+جست	jast	جه	jah	i n=25
+جست	jost	جو	ju	n=40
+جهید	jahid	جه	jah	i
+جهاند	jahAnd	جهان	jahAn	n=1
+جنبید	jonbid	جنب	jonb	i
+جنباند	jonbAnd	جنبان	jonbAn	
+جنگید	jangid	جنگ	jang	i
+جوشید	juSid	جوش	juS	i
+جوشاند	juSAnd	جوشان	juSAn	
+جوید	javid	جو	jav	
+جویید	juyid	جو	ju	l
+چاپید	CApid	چاپ	CAp	
+چایید	CAyid	چا	CA	i
+چپید	Capid	چپ	Cap	i
+چپاند	CapAnd	چپان	CapAn	
+چرخید	Carxid	چرخ	Carx	i
+چرخاند	CarxAnd	چرخان	CarxAn	
+چرید	Carid	چر	Car	i
+چراند	CarAnd	چران	CarAn	
+چربید	Carbid	چرب	Carb	i
+چروکید	Corukid	چروک	Coruk	i
+چزاند	CezAnd	چزان	CezAn	
+چسبید	Casbid/Cesbid	چسب	Casb/Cesb	i
+چسباند	CasbAnd/CesbAnd	چسبان	CasbAn/CesbAn	
+چشید	CeSid/CaSid	چش	CeS/CaS	
+چشاند	CeSAnd/CaSAnd	چشان	CeSAn/CaSAn	
+چکید	Cekid/Cakid	چک	Cek/Cak	i
+چکاند	CekAnd/CakAnd	چکان	CekAn/CakAn	
+چلاند	CelAnd	چلان	CelAn	
+چمید	Camid	چم	Cam	i l
+چید	Cid	چین	Cin	
+خارید	xArid	خار	xAr	i
+خاراند	xArAnd	خاران	xArAn	
+خاست	xAst	خیز	xiz	i
+خایید	xAyid	خا	xA	l
+خراشید	xarASid	خراش	xarAS	
+خراشاند	xarASAnd	خراشان	xarASAn	
+خرامید	xarAmid/xorAmid	خرام	xarAm/xorAm	i l
+خروشید	xoruSid	خروش	xoruS	i
+خرید	xarid	خر	xar	
+خزید	xazid	خز	xaz	i
+خزاند	xazAnd	خزان	xazAn	n=1
+خسبید	xosbid	خسب	xosb	i l
+خست	xast	خل	xal	l n=1
+خشکید	xoSkid	خشک	xoSk	i
+خشکاند	xoSkAnd	خشکان	xoSkAn	
+خفت	xoft	خسب	xosb	i
+خلید	xalid	خل	xal	i l n=1
+خمید	xamid	خم	xam	i
+خماند	xamAnd	خمان	xamAn	
+خندید	xandid	خند	xand	i
+خنداند	xandAnd	خندان	xandAn	
+خوابید	xAbid	خواب	xAb	i
+خواباند	xAbAnd	خوابان	xAbAn	
+خواست	xAst	خواه	xAh	
+خواند	xAnd	خوان	xAn	
+خورد	xord	خور	xor	
+خوراند	xorAnd	خوران	xorAn	
+خیزاند	xizAnd	خیزان	xizAn	
+خیسید	xisid	خیس	xis	i
+خیساند	xisAnd	خیسان	xisAn	
+داد	dAd	ده	dah	
+دانست	dAnest	دان	dAn	
+درخشید	deraxSid	درخش	deraxS	i
+درخشاند	deraxSAnd	درخشان	deraxSAn	n=1
+دروید	deravid	درو	derav	
+درود	derud	درو	derav	l n=1
+درید	darid	در	dar	
+دراند	darAnd	دران	darAn	
+دزدید	dozdid	دزد	dozd	
+دمید	damid	دم	dam	
+دماند	damAnd	دمان	damAn	l
+دوخت	duxt	دوز	duz	
+دوزاند	duzAnd	دوزان	duzAn	
+دوشید	duSid	دوش	duS	
+دوید	david	دو	dav	i
+دواند	davAnd	دوان	davAn	
+دید	did	بین	bin	
+راند	rAnd	ران	rAn	
+ربود	robud	ربا	robA	
+رخشید	raxSid	رخش	raxS	i l
+رست	rast	ره	rah	i n=8
+رست	rost	رو	ru	i n=6
+رسید	resid	رس	res	i
+رساند	resAnd/rasAnd	رسان	resAn/rasAn	
+رسانید	resAnid	رسان	resAn	
+رشت	reSt	ریس	ris	
+ریسید	risid	ریس	ris	
+رفت	raft	رو	rav	i
+رفت	roft	روب	rub	n=8
+روبید	rubid	روب	rub	
+رقصید	raqsid	رقص	raqs	i
+رقصاند	raqsAnd	رقصان	raqsAn	
+رمید	ramid	رم	ram	i
+رماند	ramAnd	رمان	ramAn	n=1
+رندید	randid	رند	rand	
+رنجید	ranjid	رنج	ranj	i
+رنجاند	ranjAnd	رنجان	ranjAn	
+رویید	ruyid	رو	ru	i
+رویاند	ruyAnd	رویان	ruyAn	
+رهید	rahid	ره	rah	i
+رهاند	rahAnd	رهان	rahAn	
+رید	rid	رین	rin	
+ریخت	rixt	ریز	riz	
+زاد	zAd	زا	zA	
+زایید	zAyid	زا	zA	
+زایاند	zAyAnd	زایان	zAyAn	
+زارید	zArid	زار	zAr	i l
+زد	zad	زن	zan	
+زدود	zodud/zedud	زدا	zodA/zedA	
+زیبید	zibid	زیب	zib	i l
+زیست	zist	زی	ziy	i
+ژولید	Zulid	ژول	Zul	i
+سابید	sAbid	ساب	sAb	
+ساخت	sAxt	ساز	sAz	
+سایید	sAyid	سا	sA	
+سپرد	sepord	سپار	sepAr	
+سپرد	sepord	سپر	sepor	n=5
+ستاند	setAnd	ستان	setAn	
+ستد	setad	ستان	setAn	l
+سترد	setord	ستر	setor	l
+ستود	sotud/setud	ستا	setA	
+ستیزید	setizid	ستیز	setiz	i
+سرایید	sorAyid	سرا	sorA	
+سرود	sorud	سرا	sorA	
+سرشت	sereSt	سریش	seriS	l
+سرید	sorid	سر	sor	i
+سراند	sorAnd	سران	sorAn	n=1
+سزید	sezid	سز	sez	i l
+سفت	soft	سنب	sonb	l n=1
+سگالید	segAlid	سگال	segAl	l
+سنجید	sanjid	سنج	sanj	
+سوخت	suxt	سوز	suz	i
+سوزاند	suzAnd	سوزان	suzAn	
+سوزید	suzid	سوز	suz	i l
+شاشید	SASid	شاش	SAS	i
+شتافت	SetAft	شتاب	SetAb	i
+شد	Sod	شو	Sav	i
+شست	Sost	شو	Su	n=250
+شکافت	SekAft	شکاف	SekAf	
+شکست	Sekast	شکن	Sekan	
+شکاند	SekAnd	شکان	SekAn	
+شکفت	Sekoft/Sokoft	شکف	Sekof	i
+شکوفید	Sokufid	شکوف	Sokuf	i
+شکیبید	Sakibid	شکیب	Sakib	i l
+شکوهید	Sokuhid	شکوه	Sokuh	i l
+شلید	Salid	شل	Sal	i
+شمرد	Semord/Somord	شمار	SomAr/SemAr	
+شمرد	Semord/Somord	شمر	Semor/Somor	n=8
+شناخت	SenAxt	شناس	SenAs	
+شناساند	SenAsAnd	شناسان	SenAsAn	
+شنید	Senid	شنو	Senav	
+شنواند	SenavAnd	شنوان	SenavAn	
+شورید	Surid	شور	Sur	i
+شوراند	SurAnd	شوران	SurAn	
+طلبید	talabid	طلب	talab	
+غرید	qorrid	غر	qorr	i
+غلتید	qaltid	غلت	qalt	i
+غلتاند	qaltAnd	غلتان	qaltAn	
+غلطید	qaltid	غلط	qalt	i
+غلطاند	qaltAnd	غلطان	qaltAn	
+غنود	qonud	غنو	qonav	i l
+فرستاد	ferestAd	فرست	ferest	
+فرسود	farsud	فرسا	farsA	
+فرمود	farmud	فرما	farmA	
+فروخت	foruxt	فروش	foruS	
+فریفت	farift	فریب	farib	
+فشرد	feSord	فشار	feSAr	
+فشرد	feSord	فشر	feSor	n=2
+فشاند	feSAnd	فشان	feSAn	l
+فهمید	fahmid	فهم	fahm	
+فهماند	fahmAnd	فهمان	fahmAn	
+قاپید	qApid	قاپ	qAp	
+قبولاند	qabulAnd	قبولان	qabulAn	
+کاست	kAst	کاه	kAh	
+کاشت	kASt	کار	kAr	
+کاوید	kAvid	کاو	kAv	
+کپید	kapid	کپ	kap	i
+کرد	kard	کن	kon	n=36000
+کشت	koSt	کش	koS	n=300
+کشت	keSt	کار	kAr	n=40
+کشید	keSid	کش	keS	n=1100
+کشاند	keSAnd	کشان	keSAn	
+کند	kand	کن	kan	n=160
+کوبید	kubid	کوب	kub	
+کوباند	kubAnd	کوبان	kubAn	
+کوفت	kuft	کوب	kub	
+کوچید	kuCid	کوچ	kuC	i
+کوچاند	kuCAnd	کوچان	kuCAn	
+کوشید	kuSid	کوش	kuS	i
+گداخت	godAxt	گداز	godAz	
+گذاشت	gozASt	گذار	gozAr	
+گزارد	gozArd	گزار	gozAr	
+گذارد	gozArd	گذار	gozAr	l
+گذشت	gozaSt	گذر	gozar	i
+گذراند	gozarAnd	گذران	gozarAn	
+گرایید	gerAyid	گرا	gerA	i
+گرفت	gereft	گیر	gir	
+گیراند	girAnd	گیران	girAn	
+گروید	geravid	گرو	gerav	i
+گرواند	geravAnd	گروان	geravAn	
+گریخت	gorixt	گریز	goriz	i
+گریزاند	gorizAnd	گریزان	gorizAn	
+گریست	gerist	گری	gery	i
+گریاند	geryAnd	گریان	geryAn	
+گزید	gazid	گز	gaz	n=20
+گزید	gozid	گزین	gozin	n=40
+گسارد	gosArd	گسار	gosAr	l
+گسترد	gostard	گستر	gostar	
+گستراند	gostarAnd	گستران	gostarAn	
+گسست	gosast	گسل	gosal	
+گسیخت	gosixt	گسل	gosal	
+گشت	gaSt	گرد	gard	i
+گردید	gardid	گرد	gard	i
+گرداند	gardAnd	گردان	gardAn	
+گشود	goSud	گشا	goSA	
+گفت	goft	گو	gu	
+گماشت	gomASt	گمار	gomAr	
+گنجید	gonjid	گنج	gonj	i
+گنجاند	gonjAnd	گنجان	gonjAn	
+گندید	gandid	گند	gand	i
+گنداند	gandAnd	گندان	gandAn	
+گوارید	govArid	گوار	govAr	i l
+گوزید	guzid	گوز	guz	i
+لاسید	lAsid	لاس	lAs	i
+لرزید	larzid	لرز	larz	i
+لرزاند	larzAnd	لرزان	larzAn	
+لغزید	laqzid	لغز	laqz	i
+لغزاند	laqzAnd	لغزان	laqzAn	
+لمید	lamid	لم	lam	i
+لمباند	lombAnd	لمبان	lombAn	
+لندید	londid	لند	lond	i
+لنگید	langid	لنگ	lang	i
+لولید	lulid	لول	lul	i
+لیسید	lisid	لیس	lis	
+لهید	lahid	له	lah	i
+ماسید	mAsid	ماس	mAs	i
+مالید	mAlid	مال	mAl	
+مالاند	mAlAnd	مالان	mAlAn	
+ماند	mAnd	مان	mAn	i
+مانست	mAnest	مان	mAn	i l
+مرد	mord	میر	mir	i
+میراند	mirAnd	میران	mirAn	
+مکید	mekid/makid	مک	mek/mak	
+مویید	muyid	مو	mu	i l
+نازید	nAzid	ناز	nAz	i
+نالید	nAlid	نال	nAl	i
+نامید	nAmid	نام	nAm	
+نشست	neSast	نشین	neSin	i
+نشاند	neSAnd	نشان	neSAn	
+نکوهید	nekuhid	نکوه	nekuh	
+نگاشت	negASt	نگار	negAr	
+نگریست	negarist	نگر	negar	i
+نمود	namud/nemud	نما	namA/nemA	
+نمایاند	namAyAnd	نمایان	namAyAn	
+نواخت	navAxt	نواز	navAz	
+نوردید	navardid	نورد	navard	
+نوشت	neveSt	نویس	nevis	
+نوشید	nuSid	نوش	nuS	
+نوشاند	nuSAnd	نوشان	nuSAn	
+نهاد	nahAd	نه	nah	
+نیوشید	niyuSid	نیوش	niyuS	l
+ورزید	varzid	ورز	varz	
+وزید	vazid	وز	vaz	i
+وزاند	vazAnd	وزان	vazAn	
+هراسید	harAsid	هراس	harAs	i
+هراساند	harAsAnd	هراسان	harAsAn	
+هشت	heSt	هل	hel	l n=1
+یارست	yArest	یار	yAr	l
+یازید	yAzid	یاز	yAz	i l
+یافت	yAft	یاب	yAb	
+داشت	dASt	دار	dAr	i n=30000
+بود	bud	باش	bAS	i n=36000

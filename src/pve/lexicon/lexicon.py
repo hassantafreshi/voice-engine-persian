@@ -1,0 +1,425 @@
+"""The symbol table: every reading a written word can have, with a prior and its sources.
+
+Layers, the higher decides over the lower:
+
+    request > doc > user > project > calibrated      `overrides.Overrides`   (hard)
+    curated                                          readings and shares written by hand
+    shards                                           one per licence, see `store.SHARDS`
+    morphology                                       `verbs`, `nouns`, `compounds`
+    guess                                            only when nothing else answers
+
+Nothing is discarded on the way: the layers below a decision stay in the list with a low prior or with
+`pruned_by`. The prior, `Reading.scores["lex"]`, is the natural logarithm of the share of the reading among
+all occurrences of the spelling in ordinary text. Weights are expected occurrences in a corpus of three
+million words; a source that only lists a word counts as a few occurrences.
+"""
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from functools import lru_cache
+from pathlib import Path
+
+from ..ir import Ezafe, Kind, Reading, Utterance, Word
+from . import compounds, nouns
+from .guess import Guesser, RuleGuesser
+from .marks import compatible, geminate, split_marks
+from .overrides import Override, Overrides
+from .pool import NAMES, Cand, Pool, is_finite, loose
+from .spelling import ZWNJ, fold, respell
+from .store import Entry, open_shards
+from .verbs import COLLOQUIAL, LITERARY, Analysis, Verbs
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+FLOOR = 1e-6                       # smallest share a reading may have
+KEEP = 14                          # readings returned for one word, at most
+LONGEST, PARTS = 40, 5             # a longer "word" is no word: it is read piece by piece
+_AGREE = {"wiktionary": 5.0, "sokhan": 5.0, "aryanpour": 5.0, "moein": 1.6, "dehkhoda": 1.3, "morph": 2.0, "names": 1.2}
+_MODERN = {"curated", "cc0", "wiktionary", "sokhan", "aryanpour"}
+_LIVING = _MODERN | {"morph"}
+
+
+@dataclass(slots=True, frozen=True)
+class _Known:
+    readings: tuple[Reading, ...]
+    flags: tuple[str, ...]
+
+
+class Lexicon:
+    """`lookup(word)` returns all readings; `annotate(utterance)` fills them in for a whole text.
+
+    data        directory of the compiled files
+    shards      names of the shards to open; None: all that exist and are on by default. The engine works
+                with an empty list: the hand-written words, the morphology and the guesser remain.
+    overrides   user and project corrections
+    guesser     anything with `guess(word, n)`; None: `RuleGuesser`
+    """
+
+    def __init__(self, data: Path | str = DATA, shards: Iterable[str] | None = None,
+                 overrides: Overrides | None = None, guesser: Guesser | None = None):
+        self.data = Path(data)
+        self.shards = open_shards(self.data, None if shards is None else set(shards))
+        self.verbs = Verbs(self.data)
+        self.curated: dict[str, str] = {}
+        self.closed: set[str] = set()
+        for line in (self.data / "curated.tsv").read_text("utf-8").splitlines():
+            if line and line[0] != "#":
+                word, _, rest = line.partition("\t")
+                if word[0] == "=":
+                    word = word[1:]
+                    self.closed.add(word)
+                self.curated[word] = rest
+        self.overrides = overrides or Overrides()
+        self._guesser = guesser
+        self._suffixoids = self._present_stems()
+        self._pasts: dict[str, list[Analysis]] = defaultdict(list)                  # «دوخت‌ودوز», «رفت‌وآمد»
+        for let, ph, *_ in self.verbs.table:
+            self._pasts[let].append(Analysis(ph.split("/")[0], "NOUN", let + "ن", {}, 3.0))
+        self._base = lru_cache(maxsize=30_000)(self._base_uncached)
+        self._known = lru_cache(maxsize=50_000)(self._known_uncached)
+
+    # ----------------------------------------------------------------------------------- public
+    def lookup(self, word: Word) -> list[Reading]:
+        """All readings of `word.norm`, best first, as new objects. Typed diacritics prune, they do not reorder."""
+        readings, _ = self._read(word, self.overrides)
+        return readings
+
+    def readings(self, spelling: str) -> list[Reading]:
+        """`lookup` for a bare string, diacritics allowed."""
+        letters, marks = split_marks(spelling)
+        return self.lookup(Word(spelling, letters, 0, len(spelling), marks=spelling if any(marks) else ""))
+
+    def annotate(self, utterance: Utterance, overrides: Overrides | None = None) -> Utterance:
+        """Fill `readings`, the hard ezafe marks and the flags of every Persian word, in place.
+
+        Words that already have readings (numbers, dates) keep them. `overrides` are those of the request.
+        """
+        active = self.overrides + overrides if overrides else self.overrides
+        for sentence in utterance.sentences:
+            words = sentence.words
+            for w in words:
+                if w.kind is not Kind.WORD or w.readings:
+                    continue
+                w.readings, flags = self._read(w, active)
+                for f in flags:
+                    if f not in w.flags:
+                        w.flags.append(f)
+                if w.ezafe_hard is None:
+                    live = w.live
+                    if live and all(r.feats.get("Ezafe") == "ye" for r in live):
+                        w.ezafe_hard = Ezafe.YE
+            if active:
+                self._correct(words, active)
+        return utterance
+
+    # ----------------------------------------------------------------------------------- one word
+    def _read(self, word: Word, overrides: Overrides) -> tuple[list[Reading], tuple[str, ...]]:
+        key = fold(word.norm)
+        if not key:
+            return [], ()
+        touched = any(key != s and key.startswith(s) for s in overrides.stems) if overrides.stems else False
+        known = self._known_uncached(key, overrides) if touched else self._known(key)
+        out = [replace(r, feats=dict(r.feats), scores=dict(r.scores)) for r in known.readings]
+        flags = known.flags
+        if word.marks:
+            out, flags = self._obey_marks(word.marks, out, flags)
+        return out, flags
+
+    def _obey_marks(self, marked: str, out: list[Reading], flags: tuple[str, ...]) -> tuple[list[Reading], tuple[str, ...]]:
+        ok = compatible(marked, [r.phones for r in out])
+        if not any(ok):
+            # no known reading agrees with what was typed: the marks win, the rest is guessed around them
+            letters, _ = split_marks(marked)
+            found = [(p, s) for p, s in self.guesser.guess(letters, 24)]
+            fits = compatible(marked, [p for p, _ in found])
+            made = [(p, s) for (p, s), f in zip(found, fits) if f][:3]
+            for r in out:
+                r.pruned_by = "marks" if made else ""
+            total = sum(math.exp(s) for _, s in made)
+            out += [Reading(geminate(marked, p), sources=("marks", "guess"), scores={"lex": s - math.log(total)}) for p, s in made]
+            flags = tuple(dict.fromkeys((*flags, "W-GUESS")))
+        else:
+            for r, good in zip(out, ok):
+                if not good:
+                    r.pruned_by = "marks"
+                else:
+                    r.phones = geminate(marked, r.phones)
+        live = [r for r in out if not r.pruned_by]
+        if live and len(live) < len(out):
+            flags = (*flags, "I-USER")
+        if len({loose(r.phones) for r in live}) == 1:
+            for r in live:
+                r.hard = True
+        return out, flags
+
+    def _correct(self, words: list[Word], active: Overrides) -> None:
+        i = 0
+        while i < len(words):
+            w = words[i]
+            o = active.find(words, i) if w.kind is Kind.WORD else None
+            if o is None:
+                i += 1
+                continue
+            for k, phones in enumerate(o.readings):
+                self._force(words[i + k], phones, o, last=k == len(o.readings) - 1)
+            i += len(o.words)
+
+    def _force(self, w: Word, phones: str, o: Override, last: bool) -> None:
+        layer = o.scope.split(":")[0]
+        if any(r.pruned_by == "marks" and loose(r.phones) == loose(phones) for r in w.readings):
+            return                                                  # what was typed in the text is more specific
+        same = [r for r in w.readings if loose(r.phones) == loose(phones)]
+        if not same:
+            same = [Reading(phones, o.pos, w.norm, sources=(), scores={"lex": 0.0})]
+            w.readings.insert(0, same[0])
+        for r in w.readings:
+            if r in same:
+                r.phones, r.hard, r.pruned_by = phones, True, ""
+                r.sources = (layer, *(s for s in r.sources if s != layer))
+                r.pos = o.pos or r.pos
+            else:
+                r.pruned_by, r.hard = r.pruned_by or "override", False
+        w.flags = [f for f in w.flags if f not in ("W-GUESS", "W-CONFLICT")]
+        if "I-USER" not in w.flags:
+            w.flags.append("I-USER")
+        if last and o.ezafe is not None:
+            w.ezafe_hard = o.ezafe
+
+    @property
+    def guesser(self) -> Guesser:
+        if self._guesser is None:
+            self._guesser = RuleGuesser(self.data / "guess.tsv")
+        return self._guesser
+
+    # ----------------------------------------------------------------------------------- stems
+    def _present_stems(self) -> dict[str, list[Analysis]]:
+        """Present stems as second members: کتاب‌خوان، آتش‌نشان، درآمدزا."""
+        out: dict[str, list[Analysis]] = defaultdict(list)
+        for let, _, plet, pph, flags in self.verbs.table:
+            p = pph.split("/")[0]
+            if len(plet) < 2 or "l" in flags.split():
+                continue
+            phones = "?" + p if p[0] in "aeoAiu" else p
+            forms = [(plet, phones)]
+            if p[-1] in "Au":
+                forms.append((plet + "ی", phones + "y"))
+            for a, b in forms:
+                out[a].append(Analysis(b, "ADJ", let + "ن", {"Suffixoid": "1"}, 3.0))
+                out[a + "ی"].append(Analysis(b + ("?i" if b[-1] in "Au" else "i"), "NOUN", let + "ن", {"Suffixoid": "1", "Ye": "i"}, 3.0))
+        return dict(out)
+
+    def _base_uncached(self, letters: str) -> tuple[Analysis, ...]:
+        """The listed readings of a spelling that can carry noun endings, as analyses."""
+        pool = self._listed(letters)
+        out = list(self.verbs.nominal(letters))
+        total = sum(c.weight for c in pool)
+        by_hand = sum(c.share for c in pool)
+        if by_hand:
+            total = max(total, 30.0)
+        forms = [a for a in self.verbs.analyse(letters) if is_finite(a.feats)] if pool else []
+        finite = {loose(a.phones) for a in forms}
+        common = any(a.weight >= 1 for a in forms)
+        weak = {"cc0", *NAMES}
+        # «مادرش» is in the corpus but it is no stem: its own analysis carries every further ending
+        forms_of = []
+        if any(c.groups <= weak for c in pool):
+            forms_of = [a.feats for a in nouns.analyse(letters, self._base) if a.weight > 0.002 * total]
+        inflected = any(f.keys() & {"Clitic", "Number", "Degree"} for f in forms_of)
+        maybe = any("Ye" in f for f in forms_of)                     # «ماهی» is a fish or "a month"
+        for c in pool:
+            pos = c.best_pos or "NOUN"
+            if inflected and c.groups <= weak and not c.share:
+                continue
+            if not c.pos.keys() - {"VERB"} and (loose(c.best_phones) in finite or common and c.groups <= weak):
+                continue                                 # «بخواب» is no noun, so «بخوابید» is no noun with a copula
+            if pos in ("AUX", "CCONJ", "SCONJ", "PART", "INTJ") or is_finite(c.feats) or c.feats.keys() & {"Clitic", "Ezafe"}:
+                continue
+            w = c.share / 100 * total if by_hand else c.weight
+            if w < 0.01 * total:
+                continue
+            if maybe and c.groups <= weak and not c.share:
+                w *= 0.3
+            feats = {k: v for k, v in c.feats.items() if pos == "VERB" or k not in ("VerbForm", "Tense")}
+            out.append(Analysis(c.best_phones, pos, letters, feats, w * (0.5 if pos == "ADP" else 1.0), c.register))
+        out.sort(key=lambda a: -a.weight)
+        seen: dict[str, None] = {}
+        best = []
+        for a in out:
+            if (k := pool.key(a.phones)) not in seen:
+                seen[k] = None
+                best.append(a)
+        return tuple(best[:6])
+
+    def _stems(self, overrides: Overrides | None):
+        def find(letters: str) -> tuple[Analysis, ...]:
+            if overrides and letters in overrides.stems:
+                o = overrides.stems[letters]
+                return (Analysis(o.readings[0], o.pos or "PROPN", letters, {}, 1e4, source=o.scope.split(":")[0]),)
+            return self._base(letters)
+        return find
+
+    # ----------------------------------------------------------------------------------- evidence
+    def _listed(self, key: str) -> Pool:
+        """What the hand-written file and the shards say about a spelling."""
+        pool = Pool()
+        hand = self.curated.get(key)
+        if hand:
+            items = [item.split() for item in hand.split("|")]
+            pool.contrast(f[0] for f in items)
+            for f in items:
+                share = f[2]
+                feats = dict(x.split("=") for x in f[4].split(",")) if len(f) > 4 else {}
+                c = pool.add(f[0], f[1], 0.0, "curated", "lex:curated", {"l": LITERARY, "c": COLLOQUIAL}.get(share[-1], ""), feats)
+                c.share += float(share.rstrip("lc"))
+                c.sense = f[3].replace("_", " ") if len(f) > 3 else ""
+                c.lemma = key
+            if key in self.closed:
+                return pool
+        for shard in self.shards:
+            entries: list[Entry] = shard.get(key)
+            if not entries and not key.startswith(("می" + ZWNJ, "نمی" + ZWNJ)):      # «می‌دانی» is not «میدانی»
+                for other in respell(key):
+                    entries = shard.get(other)
+                    if entries:
+                        for e in entries:
+                            e.weight *= 0.5
+                        break
+            name = shard.info.name
+            pool.contrast(e.phones for e in entries)
+            for e in entries:
+                c = pool.add(e.phones, e.pos, e.weight, name, f"lex:{name}", e.register, {"Ezafe": "ye"} if e.ezafe else None)
+                c.sense = c.sense or e.sense
+                c.lemma = c.lemma or key
+        return pool
+
+    def _known_uncached(self, key: str, overrides: Overrides | None = None) -> _Known:
+        pool = self._listed(key)
+        if key in self.closed:
+            return self._finish(key, pool, ())
+        if len(key) > LONGEST or key.count(ZWNJ) >= PARTS:
+            return self._piecewise(key)
+        find = self._stems(overrides)
+        suffixoids = self._suffixoids
+
+        def second(letters: str) -> list[Analysis]:
+            return [*suffixoids.get(letters, ()), *find(letters)]
+
+        def tail(letters: str) -> list[Analysis]:
+            """Second members of compounds: a listed word, one of its inflected forms, or a present stem."""
+            inflected = sorted(nouns.analyse(letters, second), key=lambda a: -a.weight)[:3]
+            return sorted([*second(letters), *inflected], key=lambda a: -a.weight)
+
+        def head(letters: str) -> list[Analysis]:
+            out = [*self._pasts.get(letters, ()), *find(letters)] or sorted(nouns.analyse(letters, find), key=lambda a: -a.weight)[:2]
+            return out or (compounds.by_zwnj(letters, find, tail) if ZWNJ in letters else [])
+
+        pool.take(self.verbs.analyse(key))
+        if ZWNJ in key:
+            pool.take(compounds.periphrastic(key, lambda s: self._known(s).readings))
+        pool.take(nouns.analyse(key, find), joined=ZWNJ not in key)
+        pool.take(compounds.tanvin(key, find))
+        pool.take(compounds.madda(key, find))
+        pool.take(compounds.madda(key, self.verbs.analyse))
+        pool.settle_finite()
+        flags: tuple[str, ...] = ()
+        living = max((c.weight for c in pool if c.groups & _LIVING), default=0.0)
+        if not any(c.share for c in pool):
+            if living < 3:
+                pool.take(compounds.tehrani(key, find))
+            if living < 0.002 or ZWNJ + "ال" in key:
+                pool.take(compounds.arabic_pair(key, find))
+            if living < 0.002:
+                pool.take(compounds.derived(key, head))
+                if ZWNJ in key:
+                    pool.take(compounds.by_zwnj(key, head, tail))
+                if max((c.weight for c in pool), default=0.0) < 0.02:      # «غیرقانونی‌ها»: an ending on a derived word
+                    pool.take(nouns.analyse(key, lambda s: [*compounds.derived(s, head),
+                                                           *(compounds.by_zwnj(s, head, tail) if ZWNJ in s else ())]))
+            if not pool:
+                pool.take(compounds.by_split(key, find, tail))
+                flags = ("W-GUESS",)
+        if not pool:
+            flags = ("W-GUESS",)
+            for phones, s in self.guesser.guess(key, 5):
+                pool.add(phones, "", math.exp(s), "guess", "guess").lemma = key
+        elif flags or all(c.groups <= NAMES for c in pool):      # cut in two at a guess, or romanised by a machine: worth little more
+            top = max(c.weight for c in pool)
+            for phones, s in self.guesser.guess(key, 3):
+                pool.add(phones, "", 0.4 * top * math.exp(s), "guess", "guess")
+        return self._finish(key, pool, flags)
+
+    def _piecewise(self, key: str) -> _Known:
+        """A string that somebody tied together with ZWNJs, or a run of letters without a space."""
+        parts = [p[i : i + LONGEST] for p in key.split(ZWNJ) for i in range(0, len(p), LONGEST)]
+        phones = "".join(self._known(p).readings[0].phones for p in parts)
+        return _Known((Reading(phones, "", key, sources=("guess",), scores={"lex": 0.0}),), ("W-GUESS",))
+
+    def _finish(self, key: str, pool: Pool, flags: tuple[str, ...]) -> _Known:
+        """Turn evidence into shares: agreement counts more than volume, old dictionaries never outrank today's use."""
+        formed = max((c.morph for c in pool), default=0.0)
+        for c in pool:
+            if c.groups <= {"cc0", *NAMES} and formed > 0.002 * c.weight:
+                c.weight *= 0.05                 # a label of the corpus that the grammar cannot produce: mahasulAt, *mikanam
+        for c in pool:
+            if formed >= 2 and c.groups <= {"cc0", "morph", *NAMES} and c.morph < 1e-3 * formed:
+                c.weight = min(c.weight, 3e-3 * formed)      # a frequent stem with its ending: «مادرت» is not *mAderat
+        rivals = [c for c in pool if c.morph > 0.02 * formed]
+        listed = [c.weight - c.morph for c in rivals]
+        if len(rivals) > 1 and max(listed) < max(20.0, 0.9 * sum(listed)):
+            for c in pool:                       # mixed labels of a homograph are noise: stem and ending decide
+                if not c.share and c.groups <= {"morph", "cc0", *NAMES}:
+                    c.weight = c.morph + 0.1 * (c.weight - c.morph)
+        _settle_clitics(pool)
+        for c in pool:
+            if len(c.groups) > 1:
+                c.weight *= math.prod(_AGREE.get(g, 1.0) for g in c.groups)
+        today = [c for c in pool if c.groups & _LIVING and set(c.registers) != {LITERARY}]
+        if top := max((c.weight for c in today), default=0.0):
+            for c in pool:
+                if not c.groups & (_LIVING | {"guess"}) or set(c.registers) == {LITERARY}:
+                    c.weight = min(c.weight, 0.02 * top)
+                    if not c.groups & NAMES:
+                        c.registers = {LITERARY: 1.0}
+        if by_hand := sum(c.share for c in pool):
+            # the hand-written shares leave the rest to the generated forms; anything else is kept as a rarity
+            left = max(0.3, 100.0 - by_hand)
+            formed = sum(c.weight for c in pool if not c.share and c.morph) or 1.0
+            for c in pool:
+                c.weight = c.share or (left * c.weight / formed if c.morph else 0.02)
+        total = sum(c.weight for c in pool) or 1.0
+        ranked = sorted(pool, key=lambda c: -c.weight)
+        out = [self._reading(key, c, max(c.weight / total, FLOOR)) for c in ranked[:KEEP]]
+        if self._conflict(ranked):
+            flags = (*flags, "W-CONFLICT")
+        return _Known(tuple(out), flags)
+
+    @staticmethod
+    def _reading(key: str, c: Cand, share: float) -> Reading:
+        pos, feats = c.best_pos, dict(c.feats)
+        if not is_finite(feats):
+            also = [p for p, w in c.pos.items() if p != pos and w > 0.05 * c.pos[pos]]
+            if c.groups & NAMES and "PROPN" not in (pos, *also):
+                also.append("PROPN")
+            if also:
+                feats["AltPOS"] = "|".join(also)
+        return Reading(c.best_phones, pos, c.lemma or key, c.sense, feats, tuple(c.sources), {"lex": math.log(share)}, c.register)
+
+    @staticmethod
+    def _conflict(ranked: list[Cand]) -> bool:
+        """Known only from sources of low trust, and they do not agree on the reading."""
+        if len(ranked) < 2 or any(c.share or c.groups & (_LIVING | {"guess"}) for c in ranked):
+            return False
+        return ranked[1].weight > 0.34 * ranked[0].weight
+
+
+def _settle_clitics(pool: Pool) -> None:
+    """ketAbaS and ketAbeS are one form in two styles, and the labels of the corpus mix them. The standard one leads."""
+    formal = {c.best_phones: c for c in pool if not c.share}
+    for spoken in [c for c in formal.values() if c.feats.get("Clitic") in ("2Sing", "3Sing") and c.best_phones[-2:] in ("eS", "et")]:
+        c = formal.get(spoken.best_phones[:-2] + "a" + spoken.best_phones[-1])
+        if c is not None and c.feats.get("Clitic") == spoken.feats["Clitic"]:
+            both = c.weight + spoken.weight
+            c.weight, spoken.weight = 0.8 * both, 0.2 * both
+            spoken.registers = {COLLOQUIAL: 1.0}

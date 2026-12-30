@@ -7,3 +7,9 @@ dist/
 /models/
 /out/
 *.wav
+
+# Lexicon shards that stay out of this public repository until the owner decides (the engine works without them):
+# digital copies with unverified licences, and a name list from a private project. tools/lexicon/build.py makes them.
+src/pve/data/moein.tsv
+src/pve/data/dehkhoda.tsv
+src/pve/data/names.tsv
