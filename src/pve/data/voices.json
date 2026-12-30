@@ -1,0 +1,226 @@
+{
+ "version": 1,
+ "models": {
+  "tiny-ava-v2": {
+   "files": [
+    {
+     "path": "tiny-ava/onnx/tiny-ava-v2.onnx",
+     "url": "https://huggingface.co/mehdi-hf/tiny-ava/resolve/3640815e1b1b428421b48f4a4b760e678f27dd39/onnx/tiny-ava-v2.onnx",
+     "size": 36034045,
+     "sha256": "ee49d4f51882cd7acbcd28ce7ace570e47897018d03db410b6b883bcc818bed2"
+    },
+    {
+     "path": "tiny-ava/onnx/tiny-ava-v2.json",
+     "url": "https://huggingface.co/mehdi-hf/tiny-ava/resolve/3640815e1b1b428421b48f4a4b760e678f27dd39/onnx/tiny-ava-v2.json",
+     "size": 1146,
+     "sha256": "a7dbdd2752ca4052431d2bd4bfb710f0decc8095b435c78893f8a0f64e70ea8c"
+    }
+   ],
+   "licence": "CC-BY-4.0",
+   "source": "https://huggingface.co/mehdi-hf/tiny-ava"
+  },
+  "piper-reza_ibrahim": {
+   "files": [
+    {
+     "path": "piper/fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx",
+     "size": 63221984,
+     "sha256": "2651a4faf8cd2ccc3c66d2bfee165a3513e7ad65aabea99773bb756aab7b51ec"
+    },
+    {
+     "path": "piper/fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx.json",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx.json",
+     "size": 6481,
+     "sha256": "cf082030ba08b2fa75feab74fdcd924f3a3d17e48dbfd4a47b56db645245a6ad"
+    }
+   ],
+   "licence": "CC0-1.0",
+   "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/fa/fa_IR/reza_ibrahim/medium"
+  },
+  "s3gen-turbo-q4": {
+   "files": [
+    {
+     "path": "cbturbo/onnx/speech_encoder_q4.onnx",
+     "url": "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/d21799bd0354adb85e348b8a0442a8405110a2cf/onnx/speech_encoder_q4.onnx",
+     "size": 1200346,
+     "sha256": "37956c20b67bed85a0da4bc83509d67b5969a1b257d1c546516a5236a17ad71e"
+    },
+    {
+     "path": "cbturbo/onnx/speech_encoder_q4.onnx_data",
+     "url": "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/d21799bd0354adb85e348b8a0442a8405110a2cf/onnx/speech_encoder_q4.onnx_data",
+     "size": 229560112,
+     "sha256": "58956db217c6443e49c91bdd54d7cf76b4a243f225c748b7bf746459fc27bc7d"
+    },
+    {
+     "path": "cbturbo/onnx/conditional_decoder_q4.onnx",
+     "url": "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/d21799bd0354adb85e348b8a0442a8405110a2cf/onnx/conditional_decoder_q4.onnx",
+     "size": 2179022,
+     "sha256": "dccb7a6cea3472dc7f7d070eeb70ade18e6327fb4ec61a3d62cf211bfed90ea2"
+    },
+    {
+     "path": "cbturbo/onnx/conditional_decoder_q4.onnx_data",
+     "url": "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/d21799bd0354adb85e348b8a0442a8405110a2cf/onnx/conditional_decoder_q4.onnx_data",
+     "size": 246397384,
+     "sha256": "b5c5317e0b79a1a19dd3d5e2b2091ea06b15716716ab801a54eaeb906c6971ec"
+    }
+   ],
+   "licence": "MIT",
+   "source": "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX"
+  },
+  "pokka-mini-q8": {
+   "files": [
+    {
+     "path": "pokka/pokka-mini-q8/config.json",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/config.json",
+     "size": 1687,
+     "sha256": "315296e750449ce832c087687698a7d61ffd7b29407d9e45d9b91c1812931cdf"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/frontend-pin.json",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/frontend-pin.json",
+     "size": 22034,
+     "sha256": "a3079a793bba5eaf3c02d3e2b0283503d0d7a0dc83861bd37286e7e7d1cd40b1"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/tokenizer-v5.json",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/tokenizer-v5.json",
+     "size": 961201,
+     "sha256": "631b948cc618319785a833f1d210b2d4c4278e7a2690cc0d559578e771036b46"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/model.safetensors",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/model.safetensors",
+     "size": 151480484,
+     "sha256": "67bc4bab4f51d418e4252bb4cdacfe4f68e52df6de38977519cc12731d7d869c"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/voices/voices.json",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/voices/voices.json",
+     "size": 19620,
+     "sha256": "59790571d77d2a0755769f8ffa9c86dd56fbc0e2f5da89b153944ced31081058"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/voices/ATTRIBUTION.md",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/voices/ATTRIBUTION.md",
+     "size": 7961,
+     "sha256": "17b1ce618419fe2aa438b66138e4d65997b3bfd3c0bc01f5ea571c72f81e836a"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/voices/presets/fa.safetensors",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/voices/presets/fa.safetensors",
+     "size": 8568,
+     "sha256": "a833a0831d6aead58444c5a7dd1129a2ea5dec3543ac988719a14bff5df32ee4"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/assets/LICENSES.md",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/assets/LICENSES.md",
+     "size": 1729,
+     "sha256": "d5898d84283c4c819a9fd378bc82f52bda6e7d1181421c2a082b26755b1969c5"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/assets/READINGS-LICENSES.txt",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/assets/READINGS-LICENSES.txt",
+     "size": 2691,
+     "sha256": "8b7ba498bd23943bc21c371ff73086cb40c43b8261a3012d3488975e7a368b53"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/assets/en_gb.json.gz",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/assets/en_gb.json.gz",
+     "size": 1425942,
+     "sha256": "d428710d59953a0025471750112ba8c60f2e9c355d6127cc3341d49097242a55"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/assets/en_pos.bin.gz",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/assets/en_pos.bin.gz",
+     "size": 1217674,
+     "sha256": "bc01b62dbef62ebc5620f0b43671598dd4b2543bba663fc7e4ff4c46a21f5327"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/assets/en_us.json.gz",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/assets/en_us.json.gz",
+     "size": 1347651,
+     "sha256": "321b89f9cb51f374bee52c06d29a12af8bace6319266568d37c61185163f99b0"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/assets/fr_ipa.json.gz",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/assets/fr_ipa.json.gz",
+     "size": 1087353,
+     "sha256": "48d90776a0cbcf27e947a4a48f24c73117ae3a2aba37d53ea1568740a9e3dae9"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/assets/ru_stress.json.gz",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/assets/ru_stress.json.gz",
+     "size": 2319790,
+     "sha256": "c90d5eb5144d828b1ba92b423ead39d18c765eef3060e3345f5afb5688539901"
+    },
+    {
+     "path": "pokka/pokka-mini-q8/assets/zh_phrases.json.gz",
+     "url": "https://huggingface.co/bgub/pokka/resolve/1d01f1defb43f71f35869675f0dd00be3a366ed1/pokka-mini-q8/assets/zh_phrases.json.gz",
+     "size": 1803247,
+     "sha256": "b96fcd897a3e9c58260b51afbac017f6c9994fb1e1851205fc45f6a199a97837"
+    }
+   ],
+   "licence": "Apache-2.0",
+   "source": "https://huggingface.co/bgub/pokka",
+   "package": "pokka-tts>=1.0.5"
+  }
+ },
+ "voices": [
+  {
+   "id": "mana",
+   "name": "مانا",
+   "gender": "female",
+   "backend": "tiny-ava",
+   "model": "tiny-ava-v2",
+   "speaker": "mana",
+   "gain_db": 8.8,
+   "licence": "CC-BY-4.0 (model), CC0-1.0 (recordings)",
+   "licence_status": "clean",
+   "attribution": "Powered by tiny-ava (Mehdi Allahyari / OncillaAI), https://huggingface.co/mehdi-hf/tiny-ava ; voice from Mana-TTS (Mahta Fetrat, CC0)",
+   "note": "a real speaker recorded in a studio",
+   "f0": 235
+  },
+  {
+   "id": "parisa",
+   "name": "پریسا",
+   "gender": "female",
+   "backend": "tiny-ava",
+   "model": "tiny-ava-v2",
+   "speaker": "parisa",
+   "gain_db": 7.8,
+   "licence": "CC-BY-4.0",
+   "licence_status": "needs-confirmation",
+   "attribution": "Powered by tiny-ava (Mehdi Allahyari / OncillaAI), https://huggingface.co/mehdi-hf/tiny-ava",
+   "note": "the most natural of the three. It was trained on the output of another model of the same author that is published for non-commercial use: get the author's written confirmation before commercial use",
+   "f0": 229
+  },
+  {
+   "id": "reza_ibrahim",
+   "name": "رضا",
+   "gender": "male",
+   "backend": "piper",
+   "model": "piper-reza_ibrahim",
+   "speaker": null,
+   "gain_db": 0.6,
+   "licence": "CC0-1.0",
+   "licence_status": "clean",
+   "attribution": "Piper voice reza_ibrahim by Ali Mahmoudi; recordings by Reza Hedayatfar and Ibrahim Walk (CC0)",
+   "note": "the only male voice with a clean licence",
+   "f0": 108
+  },
+  {
+   "id": "pokka",
+   "name": "پوکا",
+   "gender": "female",
+   "backend": "pokka",
+   "model": "pokka-mini-q8",
+   "speaker": "fa",
+   "gain_db": 12.0,
+   "licence": "Apache-2.0",
+   "licence_status": "clean",
+   "attribution": "Pokka by Ben Gubler, https://huggingface.co/bgub/pokka",
+   "note": "reads marked spelling, not phones: its pronunciation is less certain, use the accurate mode",
+   "f0": 222
+  }
+ ]
+}

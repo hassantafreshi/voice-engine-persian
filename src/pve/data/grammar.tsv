@@ -1,0 +1,37 @@
+# Word lists for pve.passes.grammar and pve.passes.prosody, written by hand for this project.
+# name <TAB> words, separated by spaces (a ZWNJ joins the parts of one word)
+#
+# never carries an ezafe, whatever follows
+no_ezafe	را رو که و یا اما ولی لیکن لکن بلکه اگر اگه گر چون زیرا چرا چگونه چطور آیا مگر تا از به در با بر جز هم نیز این آن اون همین همان همون هر چه چی کدام کدوم هیچ یک یه چند چندین باید شاید است نیست آنکه اینکه چنانچه چنان چنین هنوز فقط حتی حتما البته بسیار خیلی کمی دیگه هرگز همیشه سپس پس آنگاه وقتی هرگاه هنگامی‌که درحالی‌که
+# nothing before these words carries an ezafe (when they are read as the particle, conjunction, preposition)
+no_ezafe_before	را رو و که یا اما ولی لیکن لکن بلکه اگر اگه چون زیرا از به با بر در تا هم نیز است نیست اند هرچند چنانچه ازش بهش باهاش درحالی‌که
+# titles that a name follows without ezafe; the name is a proper name
+title	دکتر مهندس پروفسور استاد امام شیخ ملا حاج حاجی سید شاه میرزا آیت‌الله حجت‌الاسلام سرهنگ سرتیپ سردار سرگرد سروان کاپیتان ژنرال مارشال قاضی خواجه شیخ‌الاسلام پاپ لرد سر دن بابا بی‌بی ننه عمو دایی خاله عمه
+# titles and kinds of place that link to the name by an ezafe
+title_ezafe	آقای خانم جناب سرکار حضرت مرحوم شهید
+place_kind	شهر استان کشور خیابان کوچه میدان بلوار محله روستای روستا بخش شهرستان رود رودخانه کوه دریای دریا دریاچه جزیره بندر دانشگاه فرودگاه بیمارستان ایستگاه منطقه ناحیه جمهوری امارت قاره صحرای کویر پل پارک بزرگراه اتوبان سد
+# words counted after a numeral
+counted	نفر تا سال ماه روز هفته ساعت دقیقه ثانیه بار دفعه مرتبه عدد دانه جلد قطعه دستگاه تن کیلو گرم متر کیلومتر لیتر درصد هزار میلیون میلیارد تومان ریال دلار نمره صفحه طبقه نوبت برابر شب فرزند برادر خواهر دختر پسر کتاب نسخه مورد تیم کشور شهر گل امتیاز
+# words a numeral follows
+numeral_after	ساعت سال شماره طبقه صفحه کلاس سن ردیف قرن فصل کانال پلاک
+# subject pronouns and the verb ending they call for
+pronoun_1s	من
+pronoun_2s	تو
+pronoun_3s	او وی
+pronoun_1p	ما
+pronoun_2p	شما
+pronoun_3p	آنها آن‌ها ایشان آنان اینها این‌ها اونا
+# verbs that make a compound with the word before them (lemmas)
+light_verb	کردن شدن گرفتن دادن زدن خوردن داشتن آوردن بردن کشیدن گذاشتن یافتن نمودن گشتن بستن رفتن آمدن انداختن ساختن بودن خواندن گفتن دیدن ماندن گردیدن بخشیدن پذیرفتن
+# question words
+question	آیا چه چی کی چرا چگونه چطور چطوری کجا کدام کدوم کدامیک چند چقدر چیست کیست مگر چیه کیه کو
+# a new clause starts here; a breath before it is natural
+clause	که اما ولی لیکن بلکه زیرا چون اگر اگه وقتی هنگامی‌که درحالی‌که هرچند گرچه اگرچه چنانچه تا سپس بنابراین پس یعنی
+# words of the two lists above that are common nouns as well, with the same sound («در» door)
+also_noun	در
+# parts of the day after an hour («ساعت پنج عصر»)
+daypart	صبح ظهر عصر شب بامداد بعدازظهر سحر
+# spellings that only occur in colloquial text
+colloquial	رو اون اونا اونجا اینجوری اینطوری یه دیگه اگه آره نه‌بابا خونه نون بچه‌ها چیه کیه چطوره چطوری هستش می‌خوام می‌خوای می‌خواد میخوام می‌گم می‌گه می‌رم می‌ره می‌شه نمی‌شه بهش بهم بهت ازش باهاش واسه همون چی کدوم تموم آروم آخه وایسا بذار بزار
+# words in which a doubled consonant makes another word (seri series, serri secret); their inflected forms follow them
+doubled	بنا حلال دلال سده سری سمی فرار ماده مسی چله کره کمی دره قوا بره سنن
