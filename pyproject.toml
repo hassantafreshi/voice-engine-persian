@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "persian-voice-engine"
+version = "0.1.0"
+description = "A pronunciation compiler and speech engine for Persian"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "onnxruntime>=1.18"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+pokka = ["pokka-tts>=1.0.5"]
+
+[project.scripts]
+pve = "pve.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"pve" = ["data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
