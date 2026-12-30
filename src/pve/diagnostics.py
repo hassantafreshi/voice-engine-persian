@@ -8,5 +8,6 @@ CODES = {
     "W-NAME": "taken as a proper name without a known reading",
     "W-LATIN": "Latin text read letter by letter or by an approximate rule",
     "W-CONFLICT": "the lexicons disagree on this word",
+    "I-SKIPPED": "not spoken: a script or a long identifier without a reading",
     "I-USER": "decided by a user dictionary or by diacritics in the text",
 }
