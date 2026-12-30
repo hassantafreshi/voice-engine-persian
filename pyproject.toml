@@ -12,6 +12,7 @@ dependencies = ["numpy>=1.26", "onnxruntime>=1.18"]
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 pokka = ["pokka-tts>=1.0.5"]
+structure = ["sentencepiece>=0.2"]
 
 [project.scripts]
 pve = "pve.cli:main"
