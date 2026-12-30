@@ -150,6 +150,20 @@ def ezafe_context(view: View, i: int) -> list[str]:
 
 
 # ----------------------------------------------------------------------------------------------- classes
+UNTAGGED = "pos=X"
+
+
+def level(z: np.ndarray, tagged: np.ndarray, lex: np.ndarray) -> np.ndarray:
+    """A reading without a part of speech (a guess, a romanised corpus) gets what the tagged ones get on average.
+
+    Its grammar is not known, so its context says nothing for it or against it."""
+    if tagged.all():
+        return z
+    if not tagged.any():
+        return np.zeros_like(z)
+    return np.where(tagged, z, _logsumexp(z[tagged] + lex[tagged]) - _logsumexp(lex[tagged]))
+
+
 def attributes(r) -> list[str]:
     """The grammar of a reading as classes of the `shape` model, from coarse to fine."""
     tag, f = tag_of(r), r.feats
@@ -221,6 +235,7 @@ class Linear:
             ids = np.array([class_hash(c) for cs in names for c in cs], np.uint64)
             by = np.repeat(np.arange(len(who)), [len(c) for c in names])
             z = np.bincount(by, self.shape.score(grammar, ids), len(who))
+            z = level(z, np.array([n[0] != UNTAGGED for n in names]), np.array([readings[k].scores.get("lex", 0.0) for k in who]))
             z -= _logsumexp(z)
             for k, v in zip(who, z):
                 readings[k].scores["shape"] = float(v)
@@ -264,5 +279,17 @@ def _logsumexp(z: np.ndarray) -> float:
     return m + math.log(float(np.exp(z - m).sum()))
 
 
-__all__ = ["Linear", "Table", "View", "ZWNJ", "attributes", "cells", "class_hash", "ezafe_context", "grammar_context", "hashes",
-           "word_classes", "word_context"]
+__all__ = [
+    "ZWNJ",
+    "Linear",
+    "Table",
+    "View",
+    "attributes",
+    "cells",
+    "class_hash",
+    "ezafe_context",
+    "grammar_context",
+    "hashes",
+    "word_classes",
+    "word_context",
+]

@@ -2,12 +2,15 @@
 
     labels_dev.jsonl   one line per word on which the instrument has an opinion, in the format that tools/passes/prep.py
                        --examples reads: {"text", "word": index among the spoken words, "reading", "ezafe": 0/1/null,
-                       "source": "speech", "weight"} and, to look things up, "spelling", "class", "asked", "id".
+                       "source": "speech", "weight"} and, to look things up, "spelling", "class", "asked", "id",
+                       "recording_source", "licence".
                        A line teaches one thing: a reading (ezafe null) or an ezafe (reading "")
     priors_dev.jsonl   {"spelling", "said": {reading: summed weight}, "n"} for every spelling with a choice
 
 The weight is the probability that the instrument is right at that margin, minus the probability that it is not, as
-fitted on the hand-read sentences; where a person has read the word and disagrees with it, there is no label. A label is never an override: a speaker can misread, an instrument can mishear.
+fitted on the hand-read sentences; where the hand key disagrees with it, there is no label. A label is never an override: a
+speaker can misread, an instrument can mishear.
+Recordings that may only be measured (`Segment.may_teach`) give no label, no prior, and no say in the weights.
 """
 from __future__ import annotations
 
@@ -64,6 +67,7 @@ def _sigmoid(x: float) -> float:
 
 
 def write(rows: list[Row], gold: dict, out: Path) -> None:
+    rows = [r for r in rows if r.segment.may_teach and r.segment.split == "dev"]
     trust = Trust(rows, gold)
     said: dict = defaultdict(lambda: defaultdict(float))
     examples, vetoed = [], 0
@@ -75,7 +79,8 @@ def write(rows: list[Row], gold: dict, out: Path) -> None:
                 continue
             g = gold.get((r.segment.id, i), {})
             g = g if g.get("word") == w.word else {}
-            base = {"text": r.segment.text, "word": i, "source": "speech", "spelling": w.word, "class": w.cls, "asked": w.asked + ("-e" if w.asked_ezafe else ""), "id": r.segment.id}
+            base = {"text": r.segment.text, "word": i, "source": "speech", "spelling": w.word, "class": w.cls, "asked": w.asked + ("-e" if w.asked_ezafe else ""), "id": r.segment.id,
+                    "recording_source": r.segment.source, "licence": r.segment.licence}
             if w.choices > 1 and w.open_margin < SURE:
                 weight = 2 * trust.reading(w.margin) - 1
                 if g.get("reading") and w.kin.get(truth.sound_of(w, g["reading"])) != w.kin[w.best]:
@@ -93,4 +98,7 @@ def write(rows: list[Row], gold: dict, out: Path) -> None:
     priors = [{"spelling": s, "said": {k: round(v, 2) for k, v in sorted(d.items(), key=lambda x: -x[1])}, "n": round(sum(d.values()), 2)} for s, d in said.items()]
     out.with_name("priors_dev.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in sorted(priors, key=lambda x: -x["n"])), "utf-8")
     print(len(examples), "examples:", sum(x["ezafe"] is None for x in examples), "readings,", sum(x["ezafe"] is not None for x in examples), "ezafe;", len(priors), "spellings with a choice;", vetoed, "dropped because the hand key says otherwise")
+    for source in sorted({x["recording_source"] for x in examples}):
+        x = [x for x in examples if x["recording_source"] == source]
+        print(f"  {source}: {sum(e['ezafe'] is None for e in x)} readings, {sum(e['ezafe'] is not None for e in x)} ezafe, {x[0]['licence']}")
     print("P(right) of a reading at margin 0 1 2 4 8:", [round(trust.reading(m), 3) for m in (0, 1, 2, 4, 8)], " P(ezafe) at -6 -4 -2 0 2 4:", [round(trust.ezafe(m), 3) for m in (-6, -4, -2, 0, 2, 4)])

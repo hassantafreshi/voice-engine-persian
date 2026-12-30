@@ -51,7 +51,7 @@ def test_hard_reading_wins_against_any_score():
 def test_hard_ezafe_wins_and_takes_the_form_of_the_reading():
     a, b = word("خانه", r("xAne"), z=-30.0), word("پدر", r("pedar"))
     a.ezafe_hard = Ezafe.E
-    s, _ = solve(a, b)
+    solve(a, b)
     assert a.ezafe is not Ezafe.NONE
     c = word("کتاب", r("ketAb"), z=30.0)
     c.ezafe_hard = Ezafe.NONE
@@ -85,7 +85,7 @@ def test_reading_and_ezafe_are_decided_together():
 
 
 def test_marginals_sum_to_one_and_nbest_is_ordered():
-    s, lattice = solve(word("کشتی", r("kaSti", lex=math.log(0.7)), r("koSti", lex=math.log(0.3)), z=0.5), word("آزاد", r("?AzAd", "ADJ")))
+    _, lattice = solve(word("کشتی", r("kaSti", lex=math.log(0.7)), r("koSti", lex=math.log(0.3)), z=0.5), word("آزاد", r("?AzAd", "ADJ")))
     for d in posteriors(lattice):
         assert sum(d.values()) == pytest.approx(1.0)
     best = lattice.nbest(10)

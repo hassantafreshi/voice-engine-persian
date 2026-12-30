@@ -25,8 +25,8 @@ from pathlib import Path
 from ..compiler import Compiler
 from ..ir import Reading, Utterance
 from ..lexicon import Overrides
-from ..phonemes import ezafe_form, is_valid
 from ..passes.view import Token, View, same_sound, sound_of
+from ..phonemes import ezafe_form, is_valid
 
 LAYERS = {
     "none": "the engine already says it this way",
@@ -123,7 +123,8 @@ class Calibrator:
             return Diagnosis(u.text, str(word), -1, reading, ezafe, "", False, 0.0, "normaliser", f"{LAYERS['normaliser']}: {spoken}")
         t = tokens[i]
         w, got = t.word, t.word.reading
-        make = lambda layer, reason="", p=w.p, ev=(): Diagnosis(  # noqa: E731
+        assert got is not None, "every spoken word of a compiled text has a reading"
+        make = lambda layer, reason="", p=w.p, ev=(): Diagnosis(
             u.text, w.text, i, reading, ezafe, got.phones, bool(w.ezafe.value), round(p, 4), layer, LAYERS[layer] + (f": {reason}" if reason else ""), evidence=list(ev))
         right = _candidate(t, reading) if reading else got
         if reading and right is not got and not same_sound(t, got, reading):
@@ -143,8 +144,9 @@ class Calibrator:
             if w.ezafe_hard is not None:
                 return make("marks", "the ezafe is fixed by the text or by a correction")
             n = tokens[i + 1] if i + 1 < len(tokens) else None
-            if ezafe and not self.compiler.grammar.may_link(t, got, n, n.word.reading if n else None):
-                return make("ezafe constraint", f"no link from {got.phones} ({got.pos}) to {n.word.reading.phones + ' (' + n.word.reading.pos + ')' if n else 'the end'}")
+            after = n.word.reading if n else None
+            if ezafe and not self.compiler.grammar.may_link(t, got, n, after):
+                return make("ezafe constraint", f"no link from {got.phones} ({got.pos}) to {after.phones + ' (' + after.pos + ')' if after else 'the end'}")
             weights, sign = self._weights(u), 1.0 if ezafe else -1.0
             ev = sorted(((k, round(sign * weights.ezafe.get(k, 0.0) * x, 2)) for k, x in w.ezafe_logit.items()), key=lambda x: x[1])
             return make("ezafe", f"the engine gave the ezafe p={w.ezafe_p:.2f}", ev=[x for x in ev if x[1] < -0.05])
@@ -163,10 +165,9 @@ class Calibrator:
         ezafe_wrong = d.want_ezafe is not None and d.want_ezafe != d.got_ezafe
         if "W-GUESS" in t.word.flags or len(t.sounds) == 1 and all(x.startswith(("lex:cc0", "morph")) for r in t.word.live for x in r.sources):
             rivals = []                      # no dictionary vouches for the only reading: the new one replaces it everywhere
-        if rivals or ezafe_wrong:
-            if cue := _cue(tokens, d.index, next_only=ezafe_wrong):
-                side, form, window = cue
-                o["when"] = {side: [form]} | ({"window": window} if window > 1 else {})
+        if (rivals or ezafe_wrong) and (cue := _cue(tokens, d.index, next_only=ezafe_wrong)):
+            side, form, window = cue
+            o["when"] = {side: [form]} | ({"window": window} if window > 1 else {})
         if ezafe_wrong:
             o["ezafe"] = ezafe_form(o["reading"]) if d.want_ezafe else ""
         return o | {"scope": self.scope, "source": "report"}
@@ -202,7 +203,7 @@ class Calibrator:
             if x == "_":
                 continue
             bare = x.removesuffix("-ye") if x.endswith("-ye") else x.removesuffix("-e")
-            if not same_sound(t, t.word.reading, bare) or (bare != x) != bool(t.word.ezafe.value):
+            if t.word.reading is None or not same_sound(t, t.word.reading, bare) or (bare != x) != bool(t.word.ezafe.value):
                 return False
         return True
 

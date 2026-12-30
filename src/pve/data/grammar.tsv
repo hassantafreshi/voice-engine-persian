@@ -35,3 +35,10 @@ daypart	صبح ظهر عصر شب بامداد بعدازظهر سحر
 colloquial	رو اون اونا اونجا اینجوری اینطوری یه دیگه اگه آره نه‌بابا خونه نون بچه‌ها چیه کیه چطوره چطوری هستش می‌خوام می‌خوای می‌خواد میخوام می‌گم می‌گه می‌رم می‌ره می‌شه نمی‌شه بهش بهم بهت ازش باهاش واسه همون چی کدوم تموم آروم آخه وایسا بذار بزار
 # words in which a doubled consonant makes another word (seri series, serri secret); their inflected forms follow them
 doubled	بنا حلال دلال سده سری سمی فرار ماده مسی چله کره کمی دره قوا بره سنن
+# present stems, in phones, that are said as imperatives without be- (گوش کن، ساکت شو، آرام باش); all others are the second half of a compound
+bare_imperative	kon So bAS deh ro
+# words of quantity that link to the noun after them (بیشترِ مردم، همه‌ی کوچه)
+quantity	بیشتر اکثر همه تمام کل بقیه نصف باقی مابقی
+# months; those of the second list are words or names as well
+month	فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند ژانویه فوریه مارس آوریل مه ژوئن ژوئیه جولای اوت آگوست سپتامبر اکتبر نوامبر دسامبر محرم صفر رجب شعبان رمضان شوال
+month_or_word	تیر مهر آذر دی بهمن مه مارس اوت صفر محرم

@@ -45,6 +45,23 @@ class Weights:
         d = json.loads(p.read_text("utf-8"))[profile]
         return cls(d["reading"], d["ezafe"], d["ezafe_bias"], d.get("temperature", 1.0), d.get("rules", {}))
 
+    def with_model(self, meta: dict) -> Weights:
+        """These weights with what the structural model brings along in its meta.json; without such keys, unchanged.
+
+            "ezafe_combiner": {"w_engine": a, "w_model": b, "w_link": c, "bias": d}
+                log-odds = a * (the engine's own, bias included) + b * (the model's ezafe_logit) + c * (1 if its tree
+                links the word to what follows) + d
+            "reading_weight": weight of Reading.scores["structure"]
+        """
+        reading, ezafe, bias = self.reading, self.ezafe, self.ezafe_bias
+        if "reading_weight" in meta:
+            reading = reading | {"structure": float(meta["reading_weight"])}
+        if k := meta.get("ezafe_combiner"):
+            a = float(k["w_engine"])
+            ezafe = {n: a * v for n, v in ezafe.items()} | {"structure": float(k["w_model"]), "tree": float(k["w_link"])}
+            bias = a * bias + float(k["bias"])
+        return Weights(reading, ezafe, bias, self.temperature, self.rules)
+
     def of(self, r: Reading) -> float:
         w = self.reading
         return sum(w.get(k, 0.0) * v for k, v in r.scores.items() if k != "posterior")
@@ -188,8 +205,8 @@ def decide(lattice: Lattice) -> None:
         per: dict[int, float] = {}
         for s, p in zip(ss, m):
             per[s.reading] = per.get(s.reading, 0.0) + float(p)
-        for r, p in per.items():
-            w.readings[r].scores["posterior"] = math.log(max(p, 1e-12))
+        for j, p in per.items():
+            w.readings[j].scores["posterior"] = math.log(max(p, 1e-12))
         w.chosen = best.reading
         r = w.readings[best.reading]
         w.ezafe = Ezafe.NONE if not best.ezafe else w.ezafe_hard or Ezafe(ezafe_form(r.phones))

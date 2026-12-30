@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-FEATURES = 5             # version of the feature functions in view, linear and collocation
+FEATURES = 6             # version of the feature functions in view, linear and collocation
 
 
 class StaleTable(RuntimeError):

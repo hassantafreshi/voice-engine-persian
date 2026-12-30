@@ -12,10 +12,11 @@ import math
 import pickle
 import sys
 from collections import Counter, defaultdict
+from itertools import pairwise
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from pve.passes.grammar import Grammar  # noqa: E402
+from pve.passes.grammar import Grammar
 
 
 def main() -> None:
@@ -32,12 +33,12 @@ def main() -> None:
     pair: Counter = Counter()
     total = 0
     for p in sorted(a.prep.glob("bow_*.pkl")):
-        for _, split, stems in pickle.load(open(p, "rb")):
+        for _, split, stems in pickle.loads(p.read_bytes()):
             if split:
                 continue
             total += len(stems)
             word.update(stems)
-            for x, y in zip(stems, stems[1:]):
+            for x, y in pairwise(stems):
                 if y in light and x not in closed and len(x) > 1 and not x.endswith("ن" if x in light else "\0"):
                     pair[x, y] += 1
             verb.update(s for s in stems if s in light)

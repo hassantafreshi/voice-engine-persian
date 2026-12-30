@@ -20,10 +20,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from pve.ir import Reading, Word                                      # noqa: E402
-from pve.passes import linear as L                                    # noqa: E402
-from pve.passes.tables import FEATURES                                # noqa: E402
-from pve.passes.view import Sound, Token                              # noqa: E402
+from pve.ir import Reading, Word
+from pve.passes import linear as L
+from pve.passes.tables import FEATURES
+from pve.passes.view import Sound, Token, loose
+from pve.text.normalize import normalize
 
 K1, K2 = L._K1, L._K2
 _NUMBER = {"s": "Sing", "p": "Plur"}
@@ -99,6 +100,7 @@ def ezafe(prep: Path, a) -> tuple[Ftrl, dict]:
             f = np.load(p, mmap_mode="r")[np.sort(sel)]
             y = d["y"][np.sort(sel)].astype(np.float32)
             heavy = d["w"][np.sort(sel)] if "w" in d else np.ones(len(y), np.float32)
+            heavy = np.where(d["src"][np.sort(sel)] == L_SRC.index("apart"), heavy * a.ezafe_apart, heavy)
             o = rng.permutation(len(y))
             z = scores(f[o], y[o], True, heavy[o])
             loss += float(np.logaddexp(0, z).sum() - (y[o] * z).sum())
@@ -114,13 +116,13 @@ def ezafe(prep: Path, a) -> tuple[Ftrl, dict]:
         if s.any():
             h, g = Z[s] > 0, Y[s] > 0
             tp = (h & g).sum()
-            res[name] = dict(P=round(100 * tp / max(1, h.sum()), 2), R=round(100 * tp / max(1, g.sum()), 2), F=round(200 * tp / max(1, h.sum() + g.sum()), 2), n=int(s.sum()))
+            res[name] = {"P": round(100 * tp / max(1, h.sum()), 2), "R": round(100 * tp / max(1, g.sum()), 2), "F": round(200 * tp / max(1, h.sum() + g.sum()), 2), "n": int(s.sum())}
     res["temperature"] = float(t)
     print("ezafe dev", json.dumps(res), "nonzero", int((m.weights() != 0).sum()), flush=True)
-    return m, dict(res=res, bias=bias, t=float(t))
+    return m, {"res": res, "bias": bias, "t": float(t)}
 
 
-L_SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice"]
+L_SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart"]
 
 
 # -------------------------------------------------------------------------------------------- readings
@@ -140,11 +142,10 @@ def fake(sig: tuple) -> Token:
 
 def load_readings(prep: Path) -> dict:
     out = defaultdict(list)
-    sigs: list[tuple] = []
     index: dict[tuple, int] = {}
     for p in sorted(prep.glob("ho_*.npz"), key=lambda p: int(p.stem.split("_")[-1])):
         d = np.load(p)
-        local = pickle.load(open(prep / p.name.replace("ho_", "sig_").replace(".npz", ".pkl"), "rb"))
+        local = pickle.loads((prep / p.name.replace("ho_", "sig_").replace(".npz", ".pkl")).read_bytes())
         remap = np.array([index.setdefault(s, len(index)) for s in local], np.int64)
         for k in ("gram", "word", "ng", "nw", "gold", "kind", "src", "split", "row", "tok"):
             out[k].append(d[k])
@@ -157,6 +158,36 @@ def load_readings(prep: Path) -> dict:
     return d
 
 
+def correct(d: dict, fixes: Path, rows: Path, undecided: float) -> None:
+    """Corrected labels of the corpus: one JSON object a line,
+
+        {"text": the sentence as in the data set, "word": index of the word, "spelling": the word, "new": the right phones}
+
+    The label of that word is replaced, or dropped when the lexicon lacks the reading. Where "new" is null the sentence
+    cannot decide the label («می‌خواند» mixAnad, mixAnd): it stays, with the weight `undecided`."""
+    want: dict[str, list[tuple[int, str, str]]] = defaultdict(list)
+    for line in fixes.read_text("utf-8").splitlines():
+        if line.strip():
+            e = json.loads(line)
+            want[e["text"].strip()].append((e["word"], normalize(e["spelling"]).text, e["new"] or ""))
+    of = {i: want[t] for i, r in enumerate(pickle.loads(rows.read_bytes())) if (t := r["g"].strip()) in want}
+    stat: Counter = Counter()
+    for k in np.flatnonzero(np.isin(d["row"], list(of))):
+        form, stem, sounds = d["sigs"][d["sig"][k]]
+        for at, word, reading in of[int(d["row"][k])]:
+            if word in (form, stem) and abs(at - int(d["tok"][k])) <= 2:            # the two tokenisers may differ a little
+                if not reading:
+                    stat["undecided"] += 1
+                    d["w"][k] *= undecided
+                    continue
+                keys = [loose(s[0]) for s in sounds]
+                g = keys.index(loose(reading)) if loose(reading) in keys else -1
+                stat["dropped" if g < 0 else "same" if g == d["gold"][k] else "changed"] += 1
+                d["w"][k] = 0.0 if g < 0 else d["w"][k]
+                d["gold"][k] = max(g, 0)
+    print("label fixes", sum(map(len, want.values())), "sentences found", len(of), "labels", dict(stat), flush=True)
+
+
 def choose_stems(d: dict, least: int) -> tuple[dict[str, tuple[str, ...]], dict]:
     """The words and verbs that get weights of their own, with the sounds seen for each."""
     train = d["split"] == 0
@@ -167,7 +198,7 @@ def choose_stems(d: dict, least: int) -> tuple[dict[str, tuple[str, ...]], dict]
     pairs = Counter(zip(d["sig"][train].tolist(), d["gold"][train].tolist(), d["kind"][train].tolist()))
     for (s, g, kind), n in pairs.items():
         form, stem, sounds = d["sigs"][s]
-        key, lex, readings = sounds[g]
+        key, _, readings = sounds[g]
         forms[form][key] += n
         if kind:
             curated[form][key] += n
@@ -187,12 +218,17 @@ def choose_stems(d: dict, least: int) -> tuple[dict[str, tuple[str, ...]], dict]
             stems[form] = tuple(keep)
     for v, n in verbs.items():
         if any(verbs[o] >= least for o in rivals[v]) and n >= least:
-            stems.setdefault(v, tuple(["*"]))
+            stems.setdefault(v, ("*",))
     return stems, curated
 
 
 def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
     d = load_readings(prep)
+    if a.fixes:
+        correct(d, a.fixes, a.rows, a.undecided)
+        keep = d["w"] > 0
+        print("without", int((~keep).sum()), "samples", flush=True)
+        d["split"] = np.where(keep, d["split"], 9)
     print("reading samples", len(d["gold"]), Counter(zip(d["split"].tolist(), d["kind"].tolist())), "signatures", len(d["sigs"]), flush=True)
     stems, curated = choose_stems(d, a.least)
     print("words with weights of their own", len(stems), flush=True)
@@ -214,6 +250,14 @@ def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
             bal = np.log((np.exp(lex) + 0.3) / (1 + 0.3 * len(lex)))
         base.append((lex, bal))
     has_word = np.array([len(x[0]) > 0 for x in W])
+    # grammar is learned between readings whose part of speech is known
+    tagged = [np.array([r[0][0] != L.UNTAGGED for r in rs]) for rs in ([r for _, _, x in sig[2] for r in x] for sig in d["sigs"])]
+    # In running text the annotation is a romanisation by a machine («کنی» kani 798 times, koni 261 times): a reading that
+    # the lexicon calls negligible is taken for a slip of the annotator. The sentences written for a homograph still teach it.
+    behind = np.array([d["sigs"][s][2][g][1] - max(x[1] for x in d["sigs"][s][2]) for s, g in zip(d["sig"], d["gold"])])
+    sound = (d["kind"] == 1) | (behind > -a.noise)
+    known = np.array([len(set(Sh[s][2][tagged[s]])) > 1 and g in Sh[s][2][tagged[s]] for s, g in zip(d["sig"], d["gold"])])
+    print("labels taken for noise", int((~sound).sum()), "without a part of speech", int((~known).sum()), flush=True)
     word, shape = Ftrl(a.word_bits, a.word_alpha, a.word_l1, a.word_l2), Ftrl(a.shape_bits, a.shape_alpha, a.shape_l1, a.shape_l2)
     rng = np.random.default_rng(2)
 
@@ -240,7 +284,7 @@ def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
             else:
                 c, own, snd, rl = Sh[s]
                 cand = len(rl)
-                of = rl + (o - lex)[snd]
+                of = np.where(tagged[s], rl + (o - lex)[snd], -1e3)
             cls.append(c); rowof.append(np.full(len(c), b)); owner.append(own + nc)
             cand_of.append(np.full(cand, b)); off.append(of); gold_c.append(snd == d["gold"][i])
             nc += cand
@@ -283,8 +327,9 @@ def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
 
     rep: dict = {}
     for name, m, use_word, epochs in (("word", word, True, a.word_epochs), ("shape", shape, False, a.shape_epochs)):
-        sel = np.flatnonzero((d["split"] == 0) & (has_word[d["sig"]] if use_word else True))
-        dev = {f"{L_SRC[s]}{'/curated' if k else '/running'}": np.flatnonzero((d["split"] == 1) & (d["src"] == s) & (d["kind"] == k) & (has_word[d["sig"]] if use_word else True))[: a.ndev]
+        fit = sound & (has_word[d["sig"]] if use_word else known)
+        sel = np.flatnonzero((d["split"] == 0) & fit)
+        dev = {f"{L_SRC[s]}{'/curated' if k else '/running'}": np.flatnonzero((d["split"] == 1) & (d["src"] == s) & (d["kind"] == k) & fit)[: a.ndev]
                for s in range(5) for k in (1, 0)}
         for ep in range(epochs):
             rng.shuffle(sel)
@@ -313,7 +358,12 @@ def main() -> None:
     ap.add_argument("--only", default="ezafe,readings")
     ap.add_argument("--least", type=int, default=12, help="occurrences a sound needs to get weights of its own")
     ap.add_argument("--ndev", type=int, default=6000)
-    ap.add_argument("--ezafe-src", default="human,GPT-4o,GPTInformal,ManaTTS,CommonVoice")
+    ap.add_argument("--fixes", type=Path, help="corrected labels, see `correct`; needs --rows")
+    ap.add_argument("--undecided", type=float, default=0.1, help="weight of the labels that the corrections call undecidable")
+    ap.add_argument("--rows", type=Path, help="homorich.pkl, the rows that prep.py read")
+    ap.add_argument("--noise", type=float, default=1.8, help="a label in running text this far (nats) behind the usual reading is not used")
+    ap.add_argument("--ezafe-apart", type=float, default=1.0, help="factor on the weight of compounds written with a space")
+    ap.add_argument("--ezafe-src", default="human,GPT-4o,GPTInformal,ManaTTS,CommonVoice,apart")
     for n, bits, alpha, l1, l2, ep in (("ezafe", 21, 0.1, 0.6, 1.0, 3), ("word", 22, 0.12, 0.35, 1.0, 4), ("shape", 18, 0.08, 1.0, 1.0, 2)):
         ap.add_argument(f"--{n}-bits", type=int, default=bits)
         ap.add_argument(f"--{n}-alpha", type=float, default=alpha)
@@ -321,6 +371,8 @@ def main() -> None:
         ap.add_argument(f"--{n}-l2", type=float, default=l2)
         ap.add_argument(f"--{n}-epochs", type=int, default=ep)
     a = ap.parse_args()
+    if a.fixes and not a.rows:
+        ap.error("--fixes needs --rows")
     out = dict(np.load(a.out)) if a.out.exists() else {}
     report = {}
     if "ezafe" in a.only:

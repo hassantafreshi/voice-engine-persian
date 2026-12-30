@@ -34,6 +34,9 @@ class Style:
     drop_initial_glottal: bool = False   # keep "?" for a voice that has the phone
 
 
+PLAIN = Style()
+
+
 @lru_cache(maxsize=4)
 def _colloquial(path: Path) -> tuple[dict[str, str], list[tuple[str, str, str]]]:
     """(word -> phones, [(which words, ending, ending said)])"""
@@ -50,7 +53,7 @@ def _colloquial(path: Path) -> tuple[dict[str, str], list[tuple[str, str, str]]]
     return words, endings
 
 
-def surface(sentence: Sentence, style: Style = Style(), data: Path = DATA) -> list[str]:
+def surface(sentence: Sentence, style: Style = PLAIN, data: Path = DATA) -> list[str]:
     words = sentence.words
     out = [w.reading.phones if w.reading else "" for w in words]
     spoken = [i for i, w in enumerate(words) if out[i] and w.kind not in SILENT]
@@ -68,8 +71,8 @@ def surface(sentence: Sentence, style: Style = Style(), data: Path = DATA) -> li
         if w.ezafe is not Ezafe.NONE:
             out[i] += ezafe_form(out[i])
     for n, i in enumerate(spoken):
-        after = out[spoken[n + 1]][:1] if n + 1 < len(spoken) and words[i].brk is Break.NONE else ""
-        linked = after != "" and after in VOWELS                         # haqq o hoquq
+        sound = out[spoken[n + 1]][:1] if n + 1 < len(spoken) and words[i].brk is Break.NONE else ""
+        linked = sound != "" and sound in VOWELS                         # haqq o hoquq
         out[i] = _DOUBLED.sub(r"\1", out[i] + "a" * linked).removesuffix("a" * linked)
     if style.assimilate:
         for i in spoken:
@@ -101,7 +104,7 @@ def _reduce(w: Word, phones: str, lexical: dict[str, str], endings: list[tuple[s
     if w.norm in lexical:
         return lexical[w.norm]
     for kind, a, b in endings:
-        if phones.endswith(a) and len(phones) > len(a) + 1:
-            if kind == "verb" and is_finite(r) and r.pos == "VERB" or kind == "noun" and r.pos == "NOUN" or kind == "any":
-                return phones[: len(phones) - len(a)] + b
+        fits = kind == "any" or kind == "verb" and is_finite(r) and r.pos == "VERB" or kind == "noun" and r.pos == "NOUN"
+        if fits and phones.endswith(a) and len(phones) > len(a) + 1:
+            return phones[: len(phones) - len(a)] + b
     return phones

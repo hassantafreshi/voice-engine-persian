@@ -10,6 +10,10 @@ so the scorers see in training exactly what they see at run time.
 The ezafe label is NOT the flag of the data set, which misses about a third of them («محیط‌های حمایتی» mohithAye is
 unflagged in every part). It is derived: the phones of a word are one of its readings (no ezafe) or a reading plus
 "e"/"ye" (ezafe); where flag and phones contradict each other, or both analyses fit, the token gets no label.
+
+Many people write a compound with a space («کشتی گیر», «آهنگ ساز») that the data set writes with a half-space. Every
+sentence with such a compound is therefore read a second time with the parts written apart (source "apart"); the
+phones of the compound say whether there is an ezafe between them (koStigir: no; taxtexAb: yes).
 """
 from __future__ import annotations
 
@@ -21,12 +25,15 @@ import random
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 
-SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice"]
+SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart"]
 SPLIT = ["train", "dev", "test"]
 EZAFE_ROWS = {"GPT-4o": 90_000}                 # rows of the training split used for the ezafe tagger; others: all
+ENDINGS = frozenset(["ها", "هاش", "هام", "هات", "هاشان", "هاشون", "هاتون", "هامون", "هاییست", "هاییه", "ترها", "های", "هایی", "هایم", "هایت", "هایش", "هایمان", "هایتان", "هایشان", "ای", "ام", "ات", "اش", "ایم", "اید", "اند", "تر", "ترین", "مان", "تان", "شان", "ی", "م", "ت", "ش", "ست"])
+APART = 20_000_000                              # row numbers of the sentences written apart
 CAP = 900                                       # samples of one form from running text, per job
 
 
@@ -86,14 +93,110 @@ class Samples:
         if H["gold"]:
             np.savez(out / f"ho_{n}.npz", gram=np.concatenate(H["gram"]), word=np.concatenate(H["word"]), w=np.array(H["w"], np.float32),
                      **{k: np.array(H[k], np.int32) for k in ("ng", "nw", "sig", "gold", "kind", "src", "split", "row", "tok")})
-            pickle.dump(list(self.sigs), open(out / f"sig_{n}.pkl", "wb"))
-            pickle.dump(bow, open(out / f"bow_{n}.pkl", "wb"))
+            (out / f"sig_{n}.pkl").write_bytes(pickle.dumps(list(self.sigs)))
+            (out / f"bow_{n}.pkl").write_bytes(pickle.dumps(bow))
 
 
-def work(job: tuple[int, list[dict], str, str]) -> dict:
-    n, rows, out, src = job
+def between(a, b, phones: str) -> int:
+    """Is there an ezafe between the parts a and b of a compound said like this? 1, 0, or -1 when neither fits."""
+    from pve.passes.view import loose
+    whole = {loose(p) for p in (phones, phones.removesuffix("ye"), phones.removesuffix("e"))}
+    pairs = [(x.phones, y.phones) for x in a.word.live for y in b.word.live]
+    if any(loose(x + y) in whole for x, y in pairs):
+        return 0
+    return 1 if any(loose(x + link + y) in whole for x, y in pairs for link in ("e", "ye")) else -1
+
+
+class Vocabulary(NamedTuple):
+    """What tells a compound from two words with an ezafe that were joined by a half-space."""
+    words: frozenset[str]
+    linked: frozenset[str]                       # "نقل قول": written with a space the pair is said with an ezafe
+    heads: frozenset[str]                        # «قابل»: so are most pairs that begin with this word
+
+    def is_compound(self, parts: list[str]) -> bool:
+        """Two words joined by a half-space; not a word and its ending, and no ezafe between them."""
+        return (len(parts) > 1 and parts[0] in self.words and parts[1] in self.words and parts[1] not in ENDINGS
+                and parts[0] not in ("می", "نمی") and parts[0] not in self.heads and f"{parts[0]} {parts[1]}" not in self.linked)
+
+
+def vocabulary(rows: list[dict]) -> Vocabulary:
+    """From the training rows. HomoRich says «قابل‌توجه» without an ezafe and «قابل توجه» with one: the second is heard."""
+    train = [r for r in rows if r["split"] == "train"]
+    count = Counter(w for r in train for w in r["t"])
+    words = {w for w, n in count.items() if n >= 5 and "\u200c" not in w}
+    partners: dict[tuple[int, str], set[str]] = {}                 # «آموز» is no word, but the second part of many
+    for w in count:
+        p = w.split("\u200c")
+        if len(p) == 2 and min(map(len, p)) > 1 and p[1] not in ENDINGS and p[0] not in ("می", "نمی"):
+            partners.setdefault((0, p[0]), set()).add(p[1])
+            partners.setdefault((1, p[1]), set()).add(p[0])
+    words = frozenset(words | {part for (_, part), others in partners.items() if len(others & words) >= 3})
+    joined = {tuple(p[:2]) for w in count if len(p := w.split("\u200c")) > 1 and p[0] in words and p[1] in words and p[1] not in ENDINGS}
+    apart: dict[tuple[str, str], list[int]] = {}
+    for r in train:
+        if not r["al"] or len(r["t"]) != len(r["pw"]):
+            continue
+        flags = r["mw"] if r["mw"] and len(r["mw"]) == len(r["pw"]) else [""] * len(r["pw"])
+        for x, y, p, f in zip(r["t"], r["t"][1:], r["pw"], flags):
+            if (x, y) in joined:
+                apart.setdefault((x, y), []).append(f.endswith("1") or p.endswith("e") and not x.endswith("ه"))
+    link = {pair: sum(v) / len(v) for pair, v in apart.items()}
+    by_head: dict[str, list[float]] = {}
+    for (x, _), p in link.items():
+        by_head.setdefault(x, []).append(p)
+    return Vocabulary(words, frozenset(f"{x} {y}" for (x, y), p in link.items() if p > 0.3),
+                      frozenset(x for x, ps in by_head.items() if len(ps) >= 3 and sum(p > 0.3 for p in ps) > 0.6 * len(ps)))
+
+
+def respaced(words: Vocabulary, text: str, toks: list) -> tuple[str, list[int]]:
+    """The text with its compounds written with a space, and which of the tokens those are."""
+    cut = []
+    for k, (v, i) in enumerate(toks):
+        w = v.tokens[i].word
+        part = text[w.start : w.end].split("\u200c")
+        if words.is_compound(part):
+            cut.append((k, w.start + len(part[0])))
+    for _, at in reversed(cut):
+        text = text[:at] + " " + text[at + 1 :]
+    return text, [k for k, _ in cut]
+
+
+def apart(S: Samples, lex, words: Vocabulary, r: dict, toks: list, labels: list, weight: float, stat: Counter) -> list[str]:
+    """The same sentence with its compounds written with a space. Returns its stems, [] when it has none."""
+    from pve.passes.view import View
+    from pve.text import parse
+    text, cut = respaced(words, r["g"], toks)
+    if not cut:
+        return []
+    new = [(v, i) for v in (View(s) for s in lex.annotate(parse(text)).sentences) for i in range(len(v))]
+    if len(new) != len(toks) + len(cut):
+        stat["apart: other word count"] += 1
+        return []
+    split = SPLIT.index(r["split"])
+    for n, k in enumerate(cut):
+        (v, i), (v2, i2) = new[k + n], new[k + n + 1]
+        if v2 is not v or i2 != i + 1:
+            continue
+        a, b, phones = v.tokens[i], v.tokens[i + 1], clean(r["pw"][k])
+        y = between(a, b, phones)
+        stat[f"apart: ezafe {y}"] += 1
+        if y < 0:
+            continue
+        S.ezafe(v, i, y, SRC.index("apart"), split, weight)
+        if labels[k][1] >= 0:
+            S.ezafe(v, i + 1, labels[k][1], SRC.index("apart"), split, weight)
+        if a.ambiguous:
+            said = [j for j, s in enumerate(a.sounds) if phones.replace("?", "").startswith(s.key.replace("?", ""))]
+            if len(said) == 1:
+                S.reading(v, i, said[0], 0, SRC.index("apart"), split, APART + r["id"], k + n, weight)
+    return [v.tokens[i].stem for v, i in new]
+
+
+def work(job: tuple[int, list[dict], str, str, Vocabulary, float]) -> dict:
+    n, rows, out, src, words, weight = job
     sys.path.insert(0, src)
     from public import public_lexicon
+
     from pve.passes.view import View
     from pve.text import parse
 
@@ -116,6 +219,10 @@ def work(job: tuple[int, list[dict], str, str]) -> dict:
         stat["aligned" if aligned else "unaligned"] += 1
         flags = r["mw"] if r["mw"] and len(r["mw"]) == len(toks) else None
         labels = [gold(v.tokens[i], p) for (v, i), p in zip(toks, r["pw"])] if aligned else []
+        if aligned and r["ez"]:
+            stems = apart(S, lex, words, r, toks, labels, weight, stat)
+            if stems:
+                bow.append((APART + r["id"], 3, stems))                     # split 3: for the samples above only
         target = -1
         if r["hg"] and r["hp"]:
             target = find(toks, r["hg"], r["hp"], r["pw"] if aligned else None)
@@ -149,6 +256,7 @@ def work(job: tuple[int, list[dict], str, str]) -> dict:
 def examples(path: Path, out: Path, repeat: float) -> None:
     """Corrections of people and labels from speech (pve.calibrate) as weighted samples of the training split."""
     from public import public_lexicon
+
     from pve.passes.view import View, sound_of
     from pve.text import parse
     lex, S, bow, lost = public_lexicon(), Samples(), [], 0
@@ -204,6 +312,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--apart", type=float, default=0.5, help="weight of a compound written apart, against 1 for a word as the data set has it")
     ap.add_argument("--src", default=str(Path(__file__).resolve().parents[2] / "src"))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -212,7 +321,9 @@ def main() -> None:
         examples(a.examples, a.out, a.repeat)
     if not a.rows:
         return
-    rows = pickle.load(a.rows.open("rb"))
+    with a.rows.open("rb") as f:
+        rows = pickle.load(f)
+    words = vocabulary(rows)
     left = Counter(EZAFE_ROWS)
     for i, r in enumerate(rows):
         r["id"] = i
@@ -223,7 +334,7 @@ def main() -> None:
     if a.limit:
         rows = rows[: a.limit]
     size = 22_000
-    jobs = [(n, rows[k : k + size], str(a.out), a.src) for n, k in enumerate(range(0, len(rows), size))]
+    jobs = [(n, rows[k : k + size], str(a.out), a.src, words, a.apart) for n, k in enumerate(range(0, len(rows), size))]
     del rows
     total: Counter = Counter()
     with mp.get_context("spawn").Pool(a.jobs, maxtasksperchild=4) as pool:

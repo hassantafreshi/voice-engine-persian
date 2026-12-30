@@ -1,4 +1,6 @@
 """What is said: post-lexical phonology, phrase breaks, melody."""
+from itertools import pairwise
+
 import pytest
 
 from pve.compiler import Compiler
@@ -61,7 +63,7 @@ def test_no_break_inside_an_ezafe_chain_or_a_compound(c):
                  "تیم ملی فوتبال ایران در بازی دیشب از حریف قدرتمند خود با نتیجه سنگین شکست خورد."):
         u = c.compile(text)
         words = [w for w in u.words if w.reading]
-        for a, b in zip(words, words[1:]):
+        for a, b in pairwise(words):
             if a.ezafe is not Ezafe.NONE or b.norm in ("کرد", "خورد", "را"):
                 assert a.brk is Break.NONE, (a.norm, b.norm)
         assert any(w.brk is Break.MINOR for w in words)

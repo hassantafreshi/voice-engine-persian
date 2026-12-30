@@ -25,7 +25,7 @@ _TAG = {"NOUN": "N", "ADJ": "A", "PROPN": "E", "PRON": "R", "ADP": "P", "CCONJ":
         "ADV": "B", "PART": "I", "INTJ": "I", "AUX": "C", "VERB": "W", "": "X"}
 _PERSON = {("1", "Sing"): "1s", ("2", "Sing"): "2s", ("3", "Sing"): "3s", ("1", "Plur"): "1p", ("2", "Plur"): "2p", ("3", "Plur"): "3p"}
 _GLIDE = re.compile(f"iy*(?=[{VOWELS}])")                         # the glide between i and a vowel is always heard
-COPULA = frozenset("است نیست بود نبود هست هستند نیستند بودند باشد باشند هستم هستی هستیم هستید ام ای ایم اید اند".split())
+COPULA = frozenset(["است", "نیست", "بود", "نبود", "هست", "هستند", "نیستند", "بودند", "باشد", "باشند", "هستم", "هستی", "هستیم", "هستید", "ام", "ای", "ایم", "اید", "اند"])
 
 
 @lru_cache(maxsize=200_000)
@@ -63,7 +63,18 @@ class Token:
         return len(self.sounds) > 1
 
 
+def is_stem(r: Reading) -> bool:
+    """A bare present stem: فروش، ساز، نویس، شناس. The lexicon calls it an imperative, but today's
+    imperative is said with be-; alone it is the second half of a compound (آهنگ ساز) or a noun (قیمت فروش). The few that
+    are still imperatives (گوش کن، ساکت شو) are listed in data/grammar.tsv."""
+    if r.pos != "VERB" or r.feats.get("Mood", "Imp") != "Imp" or r.feats.get("VerbForm", "Fin") != "Fin":
+        return False
+    return r.phones.removeprefix("?") in _stems()
+
+
 def is_finite(r: Reading) -> bool:
+    if is_stem(r):
+        return False
     return r.feats.get("VerbForm") == "Fin" or (r.pos == "VERB" and "VerbForm" not in r.feats)
 
 
@@ -117,6 +128,18 @@ def group_sounds(word: Word) -> list[Sound]:
 def _doubled() -> frozenset[str]:
     lines = (DATA / "grammar.tsv").read_text("utf-8").splitlines()
     return frozenset(w for line in lines if line.startswith("doubled\t") for w in line.split("\t")[1].split())
+
+
+@lru_cache(maxsize=1)
+def _stems() -> frozenset[str]:
+    """Present stems of the simple verbs, in phones, without those that are imperatives by themselves."""
+    out: set[str] = set()
+    for line in (DATA / "verbs.tsv").read_text("utf-8").splitlines():
+        f = line.split("\t")
+        if len(f) > 3 and line[0] != "#":
+            out.update(f[3].split("/"))
+    lines = (DATA / "grammar.tsv").read_text("utf-8").splitlines()
+    return frozenset(out).difference(*(line.split("\t")[1].split() for line in lines if line.startswith("bare_imperative\t")))
 
 
 def _single_end(phones: str) -> str:

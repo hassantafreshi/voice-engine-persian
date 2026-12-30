@@ -120,6 +120,14 @@ _WORDS = {"را": ("ro", "o"), "است": ("?as", "e", "s"), "و": ("o", "vo"), "
           "الان": ("?alAn", "?al?An"), "همین": ("hamin",), "مثل": ("mese", "mesle"), "وقتی": ("vaxti",), "وقت": ("vaxt",), "یعنی": ("yani",)}
 
 
+# Only some words turn An into un, Am into um; «ایران», «انجام», «سلام» never do. Stems, looked for at the start of the
+# word (after می, نمی, ب, ن for the verbs), and the possessive endings.
+_UN = re.compile(r"^(?:هم)?(?:آن(?!لاین)|همان|خانه|نان$|جان|باران|تهران|تابستان|زمستان|خیابان|بیابان|میدان|نشان|جوان|ارزان|مهمان|دندان|زبان|حیوان|آسمان|استخوان|ران$|"
+                 r"تمام|حمام|آرام|کدام|بادام|دانه|شانه|دیوانه|بهانه|روانه|میان|قربان|فراوان|پنهان|شیطان|دکان|آشیانه|صبحانه)|"
+                 r"^(?:ن?می|ب|ن)?(?:دان|توان|مان|خوان|رسان|نشان|چرخان|تکان|سوزان|پوشان|گردان|کشان)(?:م|د|ی|یم|ید|ند|ه|ن|ین)$|.{2}(?:شان|تان|مان)$")
+_UN_NOT = re.compile(r"^(?:زمان|درمان|سازمان|ساختمان|داستان|استان|لهستان|دانشمند|انسان|فرمان|ایمان|پیمان|آلمان|گمان|عثمان|دبستان|دبیرستان|بیمارستان|تیمارستان|کهکشان|درخشان|یکسان|دهقان|آنف|آنت|جاندر|دوستان|باستان|کومان|پیشکسوتان)")
+
+
 def reduced(t: Token, phones: str) -> list[tuple[str, str]]:
     """[(name of the reduction, phones)] for a reading that is written in full."""
     word, r = t.form, _best(t, loose(phones))
@@ -129,8 +137,9 @@ def reduced(t: Token, phones: str) -> list[tuple[str, str]]:
         out[lexical[word]] = "word"
     for p in _WORDS.get(word, ()):
         out.setdefault(p, "word")
-    m = re.search(r"(?<=.)A(?=[nm])", phones)
-    if m:
+    bare = word.replace("\u200c", "").replace(" ", "")
+    m = re.search(r"(?:(?<=.)|^)A(?=[nm])(?!.*A[nm])", phones)
+    if m and _UN.search(bare) and not _UN_NOT.search(bare):
         out.setdefault(phones[:m.start()] + "u" + phones[m.end():], "An>un")
     if r is not None and r.pos in ("VERB", "AUX") and is_finite(r):
         for a, b in _ENDINGS:

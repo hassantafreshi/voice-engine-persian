@@ -128,3 +128,27 @@ def test_the_lexicon_comes_from_the_same_data_directory(tmp_path):
     shard = tmp_path / "data" / "cc0.tsv"
     shard.write_text("\n".join(line for line in shard.read_text("utf-8").splitlines() if not line.startswith("کامپیوتر\t")), "utf-8")
     assert Compiler.load(tmp_path / "data", shards=["cc0"]).compile("کامپیوتر").words[0].readings != Compiler.load(shards=["cc0"]).compile("کامپیوتر").words[0].readings
+
+
+def _dump(c, text):
+    """Everything the engine decides, with the probabilities at full precision."""
+    return [(w.text, w.reading.phones if w.reading else "", repr(w.p), w.ezafe, repr(w.ezafe_p)) for w in c.compile(text).words]
+
+
+def test_the_weights_of_the_model_come_from_its_meta(c):
+    base = c.weights["base"]
+    assert base.with_model({}) == base                                       # nothing in meta.json, nothing changes
+    k = {"w_engine": 0.9, "w_model": 0.5, "w_link": 1.5, "bias": -0.2}
+    w = base.with_model({"ezafe_combiner": k, "reading_weight": 1.0})
+    evidence = {"linear": 1.3, "grammar": -0.4}
+    assert w.reading["structure"] == 1.0
+    assert w.link(evidence | {"structure": 2.0, "tree": 1.0}) == pytest.approx(0.9 * base.link(evidence) + 0.5 * 2.0 + 1.5 - 0.2)
+
+
+def test_a_model_without_weights_changes_nothing(c):
+    """While nothing gives the model a weight, its evidence leaves every decision bit for bit as it was."""
+    base = c.weights["base"]
+    assert not base.reading.get("structure") and not base.ezafe.get("structure") and not base.ezafe.get("tree")
+    silent = Compiler(c.lexicon, c.grammar, c.linear, c.collocation, Stub(), {"base": base, "structure": base})
+    for text in ("علی سوار کشتی شد.", "مدیر فروش شرکت آمد و رفت.", "او کتاب فروش است؛ مردم از خستگی مردند."):
+        assert _dump(silent, text) == _dump(c, text)

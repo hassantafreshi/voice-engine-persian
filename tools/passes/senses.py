@@ -27,17 +27,15 @@ from scipy.sparse.linalg import svds
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from pve.ir import Word                                                # noqa: E402
-from public import public_lexicon                                     # noqa: E402
-from pve.passes.collocation import context, rivals                    # noqa: E402
-from pve.passes.grammar import Grammar                                # noqa: E402
-from pve.passes.tables import FEATURES                                # noqa: E402
-from pve.passes.view import group_sounds, loose                       # noqa: E402
+from public import public_lexicon
 
-STOP = set("""the and for with from that this of to in a an or by as on at is are be it its one who which what not no any some used using use
-see also form of forms alternative plural singular present past stem person etc very more most other another such than into out up down
-name male female given surname common proper noun verb adjective adverb literary colloquial formal archaic obsolete dated figuratively
-especially usually often something someone being having have has make made do does esp kind type sort act state quality""".split())
+from pve.ir import Word
+from pve.passes.collocation import context, rivals
+from pve.passes.grammar import Grammar
+from pve.passes.tables import FEATURES
+from pve.passes.view import group_sounds, loose
+
+STOP = {"the", "and", "for", "with", "from", "that", "this", "of", "to", "in", "a", "an", "or", "by", "as", "on", "at", "is", "are", "be", "it", "its", "one", "who", "which", "what", "not", "no", "any", "some", "used", "using", "use", "see", "also", "form", "forms", "alternative", "plural", "singular", "present", "past", "stem", "person", "etc", "very", "more", "most", "other", "another", "such", "than", "into", "out", "up", "down", "name", "male", "female", "given", "surname", "common", "proper", "noun", "verb", "adjective", "adverb", "literary", "colloquial", "formal", "archaic", "obsolete", "dated", "figuratively", "especially", "usually", "often", "something", "someone", "being", "having", "have", "has", "make", "made", "do", "does", "esp", "kind", "type", "sort", "act", "state", "quality"}
 
 
 def terms(gloss: str) -> list[str]:
@@ -113,7 +111,7 @@ def main() -> None:
     closed = frozenset().union(*(v for k, v in grammar.sets.items() if k in ("no_ezafe", "no_ezafe_before", "clause", "question") or k.startswith("pronoun")))
     bow = {}
     for p in sorted(a.prep.glob("bow_*.pkl")):
-        for row, split, stems in pickle.load(open(p, "rb")):
+        for row, split, stems in pickle.loads(p.read_bytes()):
             bow[row] = (split, stems)
     train = [s for sp_, s in bow.values() if sp_ == 0]
     vocab, index, vec, weight = vectors(train, closed, a.dim, a.least)
@@ -129,7 +127,7 @@ def main() -> None:
     tally: Counter = Counter()
     for p in sorted(a.prep.glob("ho_*.npz")):
         d = np.load(p)
-        sigs = pickle.load(open(p.with_name(p.name.replace("ho_", "sig_").replace(".npz", ".pkl")), "rb"))
+        sigs = pickle.loads(p.with_name(p.name.replace("ho_", "sig_").replace(".npz", ".pkl")).read_bytes())
         for sig, g, kind, row, tok, split in zip(d["sig"], d["gold"], d["kind"], d["row"], d["tok"], d["split"]):
             form, stem, sounds = sigs[sig]
             if split > 1:
@@ -246,7 +244,7 @@ def main() -> None:
                 Z.append(np.array([vs[j] @ x for j in ks])); G.append(ks.index(k))
     acc = np.mean([z.argmax() == g for z, g in zip(Z, G)])
     chance = np.mean([1 / len(z) for z in Z])
-    nll = lambda t: float(np.mean([np.log(np.exp(t * z - (t * z).max()).sum()) + (t * z).max() - t * z[g] for z, g in zip(Z, G)]))  # noqa: E731
+    nll = lambda t: float(np.mean([np.log(np.exp(t * z - (t * z).max()).sum()) + (t * z).max() - t * z[g] for z, g in zip(Z, G)]))
     scale = min(np.linspace(0, 12, 49), key=nll)
     print(f"gloss route on the {len(set(X) & set(glossed))} trained words it covers: dev accuracy {acc:.4f} (chance {chance:.4f}, n={len(Z)}), scale {scale:.2f}", flush=True)
     have = {x.split("|")[0] for x in names}

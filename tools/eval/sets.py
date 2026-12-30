@@ -15,16 +15,25 @@ import pickle
 import re
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-S = Path(os.environ.get("PVE_SCRATCH", "/tmp/claude-0/s/287057087961/scratchpad"))
 ZW = "\u200c"
 _MARKS = re.compile("[\u064b-\u0652\u0670\u0640]")
 _PUNCT = re.compile(r"[^\w\u200c\s]|_")
-CONTROL = set("دولت شیر نکرد نم پسرم بخش ببخش شکست سطح چرم پل اهل شرجی رشد عضو تقدم برد کنم".split())
+CONTROL = {"دولت", "شیر", "نکرد", "نم", "پسرم", "بخش", "ببخش", "شکست", "سطح", "چرم", "پل", "اهل", "شرجی", "رشد", "عضو", "تقدم", "برد", "کنم"}
 VERBS = {"مردم", "برم", "بکنم", "ببر", "کند", "کشت", "مرد"}
 NAMES = {"عمر", "معین", "قطر", "ملک", "کرد", "ترک", "محرم"}
+
+
+def scratch() -> Path:
+    """The directory with the data sets, which are not in the repository: $PVE_SCRATCH."""
+    where = os.environ.get("PVE_SCRATCH", "")
+    if not (Path(where) / "data").is_dir() or not where:
+        raise SystemExit("Set PVE_SCRATCH to the directory that holds data/work, data/challenge and data/sentencebench "
+                         f"(now: {where or 'not set'}).")
+    return Path(where)
 
 
 # ------------------------------------------------------------------------------ text and phones, as the baselines did it
@@ -92,10 +101,13 @@ def variant(word: str, vs: list[str], form=lambda p: p) -> str | None:
     return keys[max(fit, key=len)] if fit else None
 
 
-def judge(word: str, vs: list[str], golds: list[str]) -> bool:
-    """Is the spoken word one of the gold readings? Doubling counts only when the variants differ in it."""
-    fold = lambda p: p.replace("?", "").replace("ow", "o")                   # noqa: E731
-    v = variant(word, vs, fold) if len({canon(x) for x in vs}) < len({fold(x) for x in vs}) else None
+def judge(word: str, vs: list[str], golds: list[str], doubling: bool = True) -> bool:
+    """Is the spoken word one of the gold readings? Doubling counts only when the variants differ in it, and not at all
+    where it makes no other word (`doubling`: «حل» hal, hall). An ezafe inside the label («فن» fanne) does not count."""
+    if any(canon(g) == canon(word) + "e" for g in golds):
+        return True
+    fold = lambda p: p.replace("?", "").replace("ow", "o")
+    v = variant(word, vs, fold) if doubling and len({canon(x) for x in vs}) < len({fold(x) for x in vs}) else None
     if v is not None:
         return fold(v) in {fold(g) for g in golds}
     v = variant(word, vs, canon)
@@ -123,13 +135,21 @@ class Item:
 
 
 def homorich_rows(split: str) -> list[dict]:
-    cache = S / "work" / "mid" / f"rows_{split}.pkl"
+    mid = scratch() / "work" / "mid"
+    cache = mid / f"rows_{split}.pkl"
     if not cache.exists():
-        rows = pickle.load(open(S / "data/work/homorich.pkl", "rb"))
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        pickle.dump([r for r in rows if r["split"] == split], open(cache, "wb"))
-        json.dump(_variants(rows), open(S / "work/mid/hr_words.json", "w"), ensure_ascii=False)
-    return pickle.load(open(cache, "rb"))
+        rows = pickle.loads((scratch() / "data/work/homorich.pkl").read_bytes())
+        mid.mkdir(parents=True, exist_ok=True)
+        cache.write_bytes(pickle.dumps([r for r in rows if r["split"] == split]))
+        (mid / "hr_words.json").write_text(json.dumps(_variants(rows), ensure_ascii=False), "utf-8")
+    return pickle.loads(cache.read_bytes())
+
+
+@lru_cache(maxsize=1)
+def vocabulary():
+    """The compounds of the training rows (tools/passes/prep.py)."""
+    import prep
+    return prep.vocabulary(pickle.loads((scratch() / "data/work/homorich.pkl").read_bytes()))
 
 
 def _variants(rows: list[dict]) -> dict[str, list[str]]:
@@ -141,16 +161,16 @@ def _variants(rows: list[dict]) -> dict[str, list[str]]:
 
 
 def known_words() -> dict[str, list[str]]:
-    p = S / "work/mid/hr_words.json"
+    p = scratch() / "work/mid/hr_words.json"
     if not p.exists():
         homorich_rows("test")
-    return json.load(open(p))
+    return json.loads(p.read_text("utf-8"))
 
 
 def challenge() -> list[Item]:
     seen = known_words()
     out = []
-    for line in (S / "data/challenge/handwritten_homographs.tsv").read_text("utf-8").splitlines():
+    for line in (scratch() / "data/challenge/handwritten_homographs.tsv").read_text("utf-8").splitlines():
         if not line or line[0] == "#":
             continue
         s, target, gold, vs = line.split("\t")[:4]
@@ -161,7 +181,7 @@ def challenge() -> list[Item]:
 
 
 def sentencebench() -> tuple[list[dict], list[Item]]:
-    rows = list(csv.DictReader((S / "data/sentencebench/SentenceBench.csv").open(encoding="utf-8")))
+    rows = list(csv.DictReader((scratch() / "data/sentencebench/SentenceBench.csv").open(encoding="utf-8")))
     seen = known_words()
     vs: dict[str, set[str]] = defaultdict(set)
     for r in rows:

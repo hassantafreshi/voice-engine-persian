@@ -51,7 +51,7 @@ def _strength(ts: list[Token], i: int, grammar: Grammar) -> float:
 def annotate(view: View, grammar: Grammar) -> None:
     ts = view.tokens
     for i in range(len(ts) - 1):                     # a comma inside a chain is the writer's; a break without a mark is ours
-        t, n = ts[i], ts[i + 1]
+        t = ts[i]
         if t.word.brk is Break.NONE and not t.gap and _strength(ts, i, grammar) >= 2.5 and i + 1 >= SHORTEST and len(ts) - i - 1 >= SHORTEST:
             t.word.brk = Break.MINOR
         if t.word.brk is Break.MINOR and t.word.ezafe is not Ezafe.NONE:
@@ -92,7 +92,7 @@ def contour(sentence: Sentence, grammar: Grammar) -> str:
         return "yes-no question"
     if sentence.terminal == "":
         return "open"
-    verbs = [w.reading for w in words if w.reading.feats.get("VerbForm") == "Fin"]
+    verbs = [w.reading for w in words if w.reading and w.reading.feats.get("VerbForm") == "Fin"]
     if verbs and verbs[-1].feats.get("Mood") == "Imp":
         return "command"
     return "statement"

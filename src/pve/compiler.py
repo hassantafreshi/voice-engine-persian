@@ -24,6 +24,7 @@ The passes, in the order they run (every one but the first two and `search` can 
 """
 from __future__ import annotations
 
+import json
 import os
 import time
 from collections.abc import Iterable
@@ -64,14 +65,14 @@ class Compiler:
     """Holds the read-only models. One instance serves any number of requests and threads."""
 
     def __init__(self, lexicon: Lexicon, grammar: Grammar, linear: Linear | None, collocation: Collocation | None, structure=None,
-                 weights: dict[str, Weights] | None = None, options: Options = Options()):
+                 weights: dict[str, Weights] | None = None, options: Options | None = None):
         self.lexicon, self.grammar, self.linear, self.collocation, self.structure = lexicon, grammar, linear, collocation, structure
         self.weights = weights or {"base": Weights(), "structure": Weights()}
-        self.options = options
+        self.options = options or Options()
 
     @classmethod
     def load(cls, data: Path | str = DATA, *, overrides: Iterable[Path | str] = (), scopes: Iterable[str] | None = None,
-             structure: Path | str | None = None, shards: Iterable[str] | None = None, options: Options = Options()) -> Compiler:
+             structure: Path | str | None = None, shards: Iterable[str] | None = None, options: Options | None = None) -> Compiler:
         """`structure`: directory with structure.onnx; default: $PVE_STRUCTURE, then data/structure. Absent: the
         engine works without it, with weights fitted for that case."""
         data = Path(data)
@@ -85,13 +86,15 @@ class Compiler:
             from .structure import StructuralModel
             model = StructuralModel(str(where))
         weights = {p: Weights.load(weights_file, p) for p in ("base", "structure")}
+        if model:
+            weights["structure"] = weights["structure"].with_model(json.loads((where / "meta.json").read_text("utf-8")))
         grammar = Grammar(data, weights["structure" if model else "base"].rules)
         return cls(lexicon, grammar, linear, senses, model, weights, options)
 
     # ------------------------------------------------------------------------------------- compile
     def compile(self, text: str, options: Options | None = None) -> Utterance:
         o = options or self.options
-        on = lambda name: name not in o.off                                   # noqa: E731
+        on = lambda name: name not in o.off
         clock = _Clock()
         u = parse(text, options=o.text)
         clock("text")
@@ -127,6 +130,7 @@ class Compiler:
         if self.structure is not None and on("structure"):
             for v in views:
                 self.structure.annotate(v.sentence, v)
+                _tree(v)
             clock("structure")
         for v in views:
             if self.collocation is not None and on("collocation"):
@@ -151,7 +155,7 @@ class Compiler:
         """For each sentence its n most probable pronunciations: {"logp", "words": [{"word", "phones", "ezafe"}]}.
         "word" is the index in Sentence.words. Computed from the scores in the IR, so it may be asked for later."""
         weights = self._weights(u)
-        out = []
+        out: list[list[dict]] = []
         for s in u.sentences:
             v = View(s)
             if not v.tokens:
@@ -174,6 +178,21 @@ class Compiler:
 
     def explain(self, u: Utterance, word: str | None = None) -> str:
         return explain(u, self.grammar, self._weights(u), word)
+
+
+def _tree(view: View) -> None:
+    """Word.ezafe_logit["tree"]: 1 where the model's tree lets the word govern what follows it, as an ezafe does."""
+    words = view.sentence.words
+    for t, n in zip(view.tokens, view.tokens[1:]):
+        j, linked = n.at, False
+        for _ in range(4):                                  # the next word, or the head of the phrase it opens
+            up = words[j].head
+            if up <= t.at:
+                linked = up == t.at
+                break
+            j = up
+        if "structure" in t.word.ezafe_logit:
+            t.word.ezafe_logit["tree"] = float(linked)
 
 
 class _Clock:

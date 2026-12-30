@@ -58,7 +58,7 @@ def test_link_constraint(text, form, ok):
     v = view(text)
     i = next(i for i, t in enumerate(v.tokens) if t.form == form)
     t, n = v.tokens[i], v.tokens[i + 1]
-    best = lambda t: t.word.readings[t.sounds[0].readings[0]]                      # noqa: E731
+    best = lambda t: t.word.readings[t.sounds[0].readings[0]]
     assert G.may_link(t, best(t), n, best(n)) is ok
 
 
@@ -70,3 +70,50 @@ def test_clause_stops_at_a_mark_and_after_a_verb():
 def test_every_rule_has_a_weight_and_a_sign():
     assert all(isinstance(v, float) and v for v in RULES.values())
     assert set(Grammar(rules={"r.agree": 9.0}).rules) == set(RULES)
+
+
+@pytest.mark.parametrize("text, first, second", [("آهنگ ساز معروف", "ساز", "معروف"), ("مدیر فروش", "مدیر", "فروش"), ("دانش آموز ممتاز", "آموز", "ممتاز")])
+def test_a_bare_present_stem_is_a_noun(text, first, second):
+    """The lexicon calls «ساز» an imperative; alone it is the end of a compound or a noun, and may link."""
+    v = View(LEX.annotate(parse(text)).sentences[0])
+    i = next(k for k, t in enumerate(v.tokens) if t.form == first)
+    t, n = v.tokens[i], v.tokens[i + 1]
+    assert n.form == second and not t.person and not n.person
+    assert any(G.may_link(t, a, n, b) for a in t.word.live for b in n.word.live)
+
+
+def test_the_true_imperatives_stay_verbs():
+    v = View(LEX.annotate(parse("گوش کن و ساکت باش")).sentences[0])
+    assert [t.form for t in v.tokens if t.person] == ["کن", "باش"]
+
+
+def test_a_compound_written_with_a_space():
+    """«کتاب‌فروش» is in the list; «برف فروش» is not, but «فروش» makes many such words; «قیمت خانه» is neither."""
+    assert "e.compound" in ezafe_rules("او کتاب فروش است", "کتاب")
+    assert "e.compound" in ezafe_rules("کتاب فروش‌ها آمدند", "کتاب")
+    assert "e.second_part" in ezafe_rules("او برف فروش است", "برف")
+    assert not {"e.compound", "e.second_part"} & ezafe_rules("قیمت خانه بالاست", "قیمت")
+
+
+def test_a_name_that_opens_the_clause():
+    assert "e.name_first" in ezafe_rules("رضا معلم است", "رضا")
+    assert "e.name_first" not in ezafe_rules("خانه رضا معلم دارد", "خانه")
+
+
+@pytest.mark.parametrize("text, form, rule", [
+    ("پنج تیر هزار و سیصد و پنجاه", "پنج", "e.date"), ("پنج تیر هزار و سیصد و پنجاه", "تیر", "e.date"), ("خرداد سال گذشته", "خرداد", "e.date"),
+    ("یک و نیم بعدازظهر", "نیم", "e.hour"), ("ساعت پنج عصر", "پنج", "e.hour")])
+def test_dates_and_times_are_linked(text, form, rule):
+    assert rule in ezafe_rules(text, form)
+
+
+def test_two_nights_are_no_time_of_day():
+    assert "e.hour" not in ezafe_rules("دو شب ماندیم", "دو")
+    assert "e.date" not in ezafe_rules("سرباز پنج تیر شلیک کرد", "پنج")
+
+
+def test_compounds_in_the_plural_and_words_with_their_own_copula():
+    assert "e.compound" in ezafe_rules("دانش آموزان آمدند", "دانش") and "e.compound" in ezafe_rules("دانش آموزا اومدن", "دانش")
+    v = view("معمولن کتاب می‌خواند")
+    t, n = v.tokens[:2]
+    assert not any(G.may_link(t, a, n, b) for a in t.word.live for b in n.word.live)

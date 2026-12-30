@@ -17,17 +17,19 @@ import re
 import sys
 import time
 from collections import Counter, defaultdict
+from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(Path(__file__).resolve().parent), str(ROOT / "tools/passes")]
-import sets as T                                                             # noqa: E402
-from prep import gold                                                        # noqa: E402
-from public import public_shards                                             # noqa: E402
-from pve.codegen import units                                                # noqa: E402
-from pve.compiler import SWITCHES, Compiler, Options                         # noqa: E402
-from pve.passes.postlex import Style                                         # noqa: E402
-from pve.passes.view import View, same_sound                                 # noqa: E402
+import sets as T
+from prep import between, clean, gold, respaced
+from public import public_shards
+
+from pve.codegen import units
+from pve.compiler import SWITCHES, Compiler, Options
+from pve.passes.postlex import Style
+from pve.passes.view import View, _doubled, same_sound
 
 PLAIN = Style(link_o="never", assimilate=False)
 _TOKEN = re.compile(r"[\w\u200c\u064b-\u0652\u0654\u0655\u0670\u0640]+")
@@ -84,9 +86,10 @@ def homographs(system, items: list[T.Item], log: list | None = None) -> list[dic
         ws, words = system.say(it.text)
         tokens = T.norm(it.text).split()
         i = T.find(tokens, it.target)
+        double = it.target in _doubled()                                 # «بنا» banA, bannA are two words
         al = ws if len(ws) == len(tokens) else T.same_length(tokens, ws)
         got = al[i][0] if al is not None and i is not None else ""
-        ok = T.judge(got, it.variants, it.golds) if got else any(T.judge(w, it.variants, it.golds) for w, _ in ws)
+        ok = T.judge(got, it.variants, it.golds, double) if got else any(T.judge(w, it.variants, it.golds, double) for w, _ in ws)
         w = words[i] if al is ws and i is not None and i < len(words) else None
         out.append({"ok": ok, "p": w.p if w is not None else None, "kind": it.kind, "target": it.target})
         if not ok and log is not None:
@@ -159,6 +162,7 @@ def running(engine: Engine, rows: list[dict], log: list | None = None) -> dict:
     annotation. The first rate counts it as wrong, the second leaves it out and so measures the choice alone."""
     n = bad = tp = fp = fn = amb = amb_bad = absent = split = 0
     conf = []
+    links: list[tuple[float, bool]] = []
     for r in rows:
         u = engine.compile(r["g"])
         toks = [t for s in u.sentences for t in View(s).tokens]
@@ -183,13 +187,15 @@ def running(engine: Engine, rows: list[dict], log: list | None = None) -> dict:
                         log.append(f"running text\t{r['src']}\t{t.form}\twant {t.sounds[g].key}\tgot {w.reading.phones}\tp={w.p:.2f}\t{r['g']}")
             if w.ezafe_hard is None:
                 e = bool(w.ezafe.value)
+                if ez >= 0:
+                    links.append((w.ezafe_p, ez == 1))
                 tp += ez == 1 and e; fp += ez == 0 and e; fn += ez == 1 and not e
                 if ez != e and log is not None:
                     log.append(f"ezafe {'missing' if ez else 'spurious'}\t{r['src']}\t{t.form}\tp={w.ezafe_p:.2f}\t{r['g']}")
     P, R = tp / max(1, tp + fp), tp / max(1, tp + fn)
     return {"words right": T.rate(n - bad, n + absent), "words right, where the annotated reading is a candidate": T.rate(n - bad, n),
             "annotated reading not among the candidates": T.rate(absent, n + absent), "sentences left out, other word count": T.rate(split, len(rows)),
-            "ambiguous words right": T.rate(amb - amb_bad, amb), "ezafe P/R/F": f"{100 * P:.1f} / {100 * R:.1f} / {200 * P * R / max(1e-9, P + R):.1f}", "_conf": conf}
+            "ambiguous words right": T.rate(amb - amb_bad, amb), "ezafe P/R/F": f"{100 * P:.1f} / {100 * R:.1f} / {200 * P * R / max(1e-9, P + R):.1f}", "_conf": conf, "_links": links}
 
 
 def golden(engine: Engine, cases: list[T.Golden], log: list | None = None) -> dict:
@@ -228,10 +234,41 @@ def compare(toks, c: T.Golden) -> list[str]:
     return errs
 
 
+def compounds(engine: Engine, rows: list[dict], log: list | None = None) -> dict:
+    """The compounds of HomoRich («آهنگ‌ساز») written with a space: is an ezafe put between the parts where none is heard?"""
+    words = T.vocabulary()
+    n = added = 0
+    for r in rows:
+        toks = [(v, i) for v in (View(s) for s in engine.compile(r["g"]).sentences) for i in range(len(v))]
+        text, cut = respaced(words, r["g"], toks)
+        if not cut or len(toks) != len(r["pw"]):
+            continue
+        new = [t for s in engine.compile(text).sentences for t in View(s).tokens]
+        if len(new) != len(toks) + len(cut):
+            continue
+        for j, k in enumerate(cut):
+            t, b = new[k + j], new[k + j + 1]
+            if between(t, b, clean(r["pw"][k])) == 0:
+                n += 1; added += bool(t.word.ezafe.value)
+                if t.word.ezafe.value and log is not None:
+                    log.append(f"ezafe in compound\t{r['src']}\t{t.form} {b.form}\tp={t.word.ezafe_p:.2f}\t{text}")
+    return {"compounds written with a space, ezafe wrongly added": T.rate(added, n)}
+
+
+def thresholds(links: list[tuple[float, bool]]) -> list[str]:
+    """What another threshold for the ezafe would do. The engine takes 0.5."""
+    out = []
+    for at in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8):
+        tp = sum(p >= at and y for p, y in links)
+        added, missed = sum(p >= at and not y for p, y in links), sum(p < at and y for p, y in links)
+        out.append(f"at {at}: added {added}, missed {missed}, together {added + missed}; P {100 * tp / max(1, tp + added):.1f} R {100 * tp / max(1, tp + missed):.1f}")
+    return out
+
+
 def calibration(conf: list[tuple[float, bool]]) -> list[str]:
     edges = [0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0001]
     out, ece, n = [], 0.0, len(conf)
-    for lo, hi in zip(edges, edges[1:]):
+    for lo, hi in pairwise(edges):
         xs = [(p, ok) for p, ok in conf if lo <= p < hi]
         if xs:
             mean, acc = sum(p for p, _ in xs) / len(xs), sum(ok for _, ok in xs) / len(xs)
@@ -310,19 +347,23 @@ def main() -> None:
         print(len(log), "of", len(cases), "sentences are not yet right")
         return
     dev_rows = T.homorich_rows("dev")
-    nat = lambda rows: [r for r in rows if r["src"] in ("ManaTTS", "CommonVoice") and r["al"]][:cut or 3000]              # noqa: E731
+    nat = lambda rows: [r for r in rows if r["src"] in ("ManaTTS", "CommonVoice") and r["al"]][:cut or 3000]
     d = running(e, nat(dev_rows), log)
     conf = d.pop("_conf")
+    d |= compounds(e, [r for r in dev_rows if r["al"]][:cut or 12_000], log)
+    result["ezafe threshold on running text, development"] = thresholds(d.pop("_links"))
     d["human-written homographs"] = summary(homographs(e, T.homorich_items("dev")[:cut], log))
     result["HomoRich development split"] = d
     result["calibration on running text, development"] = calibration(conf)
-    for k in result:
-        show(k, result[k])
+    for k, v in result.items():
+        show(k, v)
     if not a.dev:
         hr = T.homorich_items("test")[:cut]
         out, conf = frozen(e, hr, log)
         rt = running(e, nat(T.homorich_rows("test")), log)
         conf_rt = rt.pop("_conf")
+        rt.pop("_links")
+        rt |= compounds(e, [r for r in T.homorich_rows("test") if r["al"]][:cut or 12_000], log)
         out |= {f"HomoRich test, running text, {k}": v for k, v in rt.items()}
         result["FROZEN sets"] = out
         result["calibration, homographs of the frozen sets"] = calibration(conf)
@@ -332,7 +373,7 @@ def main() -> None:
             show(k, result[k])
         if a.baselines:
             for name in ("proto", "proto_hy", "proto_hy_T4", "tiny"):
-                p = T.S / f"data/work/pred/{name}.jsonl"
+                p = T.scratch() / f"data/work/pred/{name}.jsonl"
                 if p.exists():
                     out, _ = frozen(Recorded(p), [])
                     result[f"baseline {name}, same judge"] = out

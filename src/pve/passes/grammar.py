@@ -15,9 +15,12 @@ from collections.abc import Iterator
 from functools import cached_property
 from pathlib import Path
 
+import numpy as np
+
 from ..ir import Reading
 from ..phonemes import VOWELS
-from .view import Token, View, person_of, tag_of
+from .linear import level
+from .view import ZWNJ, Token, View, is_stem, person_of, tag_of
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -30,8 +33,9 @@ RULES: dict[str, float] = {
     "r.light_verb": 1.5, "r.subject": 1.0, "r.no_subject": -1.5, "r.particle": -1.5,
     "e.number": -2.0, "e.title": -2.5, "e.title_link": 2.0, "e.place": 2.0, "e.name_vowel": -2.0, "e.light": -1.5, "e.superlative": -1.5,
     "e.indefinite": -1.5, "e.pronoun": 1.0, "e.preposition": 0.5,
-    "e.hour": 3.0, "e.particle_noun": -2.0,
+    "e.clock": 2.0, "e.quantity": 1.0, "e.name_first": -1.0, "e.hour": 3.0, "e.date": 3.0, "e.compound": -3.0, "e.second_part": -1.0, "e.particle_noun": -2.0,
 }
+PRODUCTIVE = 8                                    # a second part with so many first parts also makes new compounds
 _NOMINAL = frozenset("NAEMRDLX")
 _CLOSED_MARK = frozenset(",;:…/)»")              # an ezafe cannot cross these; it may cross an opening quotation mark
 
@@ -56,6 +60,21 @@ class Grammar:
         rows = (line.split("\t") for line in path.read_text("utf-8").splitlines() if line and line[0] != "#")
         return {r[0]: frozenset(r[1].split()) for r in rows}
 
+    @cached_property
+    def compounds(self) -> dict[str, frozenset[str]]:
+        """second part -> first parts of the compounds that are also written with a space (tools/passes/compounds.py)."""
+        path = self.data / "compounds.tsv"
+        if not path.exists():
+            return {}
+        rows = (line.split("\t") for line in path.read_text("utf-8").splitlines() if line and line[0] != "#")
+        return {r[0]: frozenset(r[1].split()) for r in rows}
+
+    def _first_parts(self, second: str) -> frozenset[str]:
+        """«فروش», also in «کتاب فروش‌ها», «کتاب فروشی», «کتاب فروشان», «کتاب فروشا»."""
+        bare = second.split(ZWNJ, 1)[0]
+        forms = {second, bare, *(bare[: -len(x)] for x in ("ی", "ان", "ها", "ا") if bare.endswith(x))}
+        return frozenset().union(*(self.compounds[x] for x in forms if x in self.compounds))
+
     # ---------------------------------------------------------------------------------- constraint
     def is_compound(self, noun: Token, verb: Token) -> bool:
         """«کشتی گرفت», «رخ داد»: a word and its light verb, said in one breath."""
@@ -75,6 +94,8 @@ class Grammar:
             return False
         if a in "VCKS" or b in "VCKS":
             return False
+        if r.feats.get("CliticRole") == "Cop":               # «خوبن» they are good, «معمولن» for معمولاً: no head of a phrase
+            return False
         return not (nxt.form in self.sets["no_ezafe_before"] and b in "PIOK" and nxt.form not in nouns)
 
     # -------------------------------------------------------------------------------------- evidence
@@ -88,9 +109,12 @@ class Grammar:
                 found: dict[int, list[str]] = {}
                 for k, rule in self.reading_rules(ts, i):
                     found.setdefault(k, []).append(rule)
-                for s in t.sounds:
-                    for k in s.readings:
-                        readings[k].scores["grammar"] = sum(self.rules[x] for x in found.get(k, ()))
+                ks = [k for s in t.sounds for k in s.readings]
+                z = np.array([sum(self.rules[x] for x in found.get(k, ())) for k in ks], np.float64)
+                if found:                                    # a rule cannot see a reading without a part of speech
+                    z = level(z, np.array([tag_of(readings[k]) != "X" or k in found for k in ks]), np.array([readings[k].scores.get("lex", 0.0) for k in ks]))
+                for k, x in zip(ks, z):
+                    readings[k].scores["grammar"] = float(x)
                 if found:
                     fired.setdefault(i, []).extend(sorted({f"{x}:{readings[k].phones}" for k, xs in found.items() for x in xs}))
             es = list(self.ezafe_rules(ts, i))
@@ -176,10 +200,19 @@ class Grammar:
             return
         r = t.word.readings[t.sounds[0].readings[0]] if t.sounds else None
         name = b.cls.startswith("E")
-        if t.cls == "M" and b.form in self.sets["daypart"] and i and ts[i - 1].form == "ساعت":
+        date = self._date(ts, i)
+        if date:
+            yield "e.date"
+        elif b.form in self.sets["daypart"] and self._clock_time(ts, i):
             yield "e.hour"
         elif t.cls == "M" and b.cls[:1] in "NAEM":
             yield "e.number"
+        if t.form == "ساعت" and b.cls == "M" and not (i and ts[i - 1].cls == "M"):
+            yield "e.clock"
+        if t.form in self.sets["quantity"] and b.cls[:1] in "NE":
+            yield "e.quantity"
+        if t.cls[:1] == "E" and not name and b.cls[:1] in "NAX" and self._opens_clause(ts, i):
+            yield "e.name_first"
         if t.form in self.sets["also_noun"] or b.form in self.sets["also_noun"]:
             yield "e.particle_noun"
         if name:
@@ -193,6 +226,11 @@ class Grammar:
                 yield "e.name_vowel"
         if self.is_compound(t, b) or (b.cls[:1] in "NA" and b.form.endswith(("ن", "ه")) and self._participle(t, b)):
             yield "e.light"
+        firsts = self._first_parts(b.form)
+        if t.form in firsts:
+            yield "e.compound"
+        elif len(firsts) >= PRODUCTIVE and any(is_stem(r) for r in b.word.live):
+            yield "e.second_part"
         if t.form.endswith("ترین"):
             yield "e.superlative"
         if r is not None and (r.feats.get("Ye") == "i" or r.feats.get("Clitic")) and t.cls[:1] == "N":
@@ -201,6 +239,29 @@ class Grammar:
             yield "e.pronoun"
         if t.form in ("بدون", "بین", "زیر", "کنار", "پشت", "مثل", "مانند", "طبق", "درباره", "پیش", "نزد", "ضد", "طی", "سوی", "داخل", "بیرون"):
             yield "e.preposition"
+
+    def _date(self, ts: list[Token], i: int) -> bool:
+        """«پنجِ تیرِ هزار و …», «خردادِ سالِ گذشته»: day, month and year are linked. «تیر» alone is also a bullet."""
+        t, b = ts[i], ts[i + 1]
+        months = self.sets["month"]
+        if b.form in months:
+            return t.cls == "M" and (i + 2 == len(ts) or ts[i + 2].cls == "M" or ts[i + 2].form in ("سال", "ماه") or b.form not in self.sets["month_or_word"])
+        if t.form not in months:
+            return False
+        dated = i > 0 and ts[i - 1].cls == "M" or t.form not in self.sets["month_or_word"]
+        return dated and (b.form in ("سال", "ماه") or b.cls == "M" and (b.form.startswith("هزار") or b.form == "دو"))
+
+    def _clock_time(self, ts: list[Token], i: int) -> bool:
+        """«ساعت پنجِ عصر», «یک و نیمِ بعدازظهر», not «دو شب» (two nights)."""
+        t = ts[i]
+        if t.form in ("نیم", "ربع"):
+            return i > 1 and ts[i - 1].form in ("و", "به")
+        return t.cls == "M" and any(x.form == "ساعت" for x in ts[max(0, i - 4) : i])
+
+    def _opens_clause(self, ts: list[Token], i: int) -> bool:
+        """The word is where a subject stands, and a verb is still to come: «رضا | معلم است»."""
+        lo, hi = clause(ts, i)
+        return lo == i and any(x.person or x.cls == "C" for x in ts[i + 1 : hi])
 
     def _participle(self, t: Token, b: Token) -> bool:
         """«شرکت کردن», «انجام شده»: the compound in a form that is no finite verb."""

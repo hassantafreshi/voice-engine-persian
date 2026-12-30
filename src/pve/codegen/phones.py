@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from .. import phonemes
 from ..ir import Break, Utterance, Word
-from ..passes.postlex import Style, surface
+from ..passes.postlex import PLAIN, Style, surface
 
 _MARK = {Break.NONE: "", Break.MINOR: " ,", Break.MAJOR: ""}
 _IPA_MARK = {Break.NONE: "", Break.MINOR: " |", Break.MAJOR: ""}
@@ -31,7 +31,7 @@ class Unit:
         return phonemes.to_ipa(self.phones)
 
 
-def units(utterance: Utterance, style: Style = Style()) -> list[Unit]:
+def units(utterance: Utterance, style: Style = PLAIN) -> list[Unit]:
     out = []
     for n, s in enumerate(utterance.sentences):
         for i, (w, said) in enumerate(zip(s.words, surface(s, style))):
@@ -47,12 +47,12 @@ def _lines(utterance: Utterance, style: Style, form, mark: dict[Break, str], end
     return "\n".join(" ".join(ws) + (utterance.sentences[n].terminal if end == "." else end) for n, ws in sorted(lines.items()))
 
 
-def to_phones(utterance: Utterance, style: Style = Style()) -> str:
+def to_phones(utterance: Utterance, style: Style = PLAIN) -> str:
     """One line per sentence, words separated by spaces, " ," for a pause."""
     return _lines(utterance, style, lambda u: u.phones, _MARK, ".")
 
 
-def to_ipa(utterance: Utterance, style: Style = Style()) -> str:
+def to_ipa(utterance: Utterance, style: Style = PLAIN) -> str:
     return _lines(utterance, style, lambda u: u.ipa, _IPA_MARK, " ‖")
 
 
@@ -72,11 +72,12 @@ def _word(w: Word, said: str, candidates: int) -> dict:
     return d
 
 
-def to_json(utterance: Utterance, style: Style = Style(), *, candidates: int = 8, contours: Iterable[str] = (),
+def to_json(utterance: Utterance, style: Style = PLAIN, *, candidates: int = 8, contours: Iterable[str] = (),
             nbest: Iterable[list[dict]] = ()) -> dict:
     """Everything a caller may want to know, as plain data. `contours` and `nbest` run parallel to the sentences."""
     contours, nbest = list(contours), list(nbest)
-    out = {"text": utterance.text, "phones": to_phones(utterance, style), "ipa": to_ipa(utterance, style), "sentences": []}
+    sentences: list[dict] = []
+    out: dict = {"text": utterance.text, "phones": to_phones(utterance, style), "ipa": to_ipa(utterance, style), "sentences": sentences}
     for n, s in enumerate(utterance.sentences):
         d: dict = {"start": s.start, "end": s.end, "terminal": s.terminal}
         if n < len(contours):
@@ -84,7 +85,7 @@ def to_json(utterance: Utterance, style: Style = Style(), *, candidates: int = 8
         d["words"] = [_word(w, said, candidates) for w, said in zip(s.words, surface(s, style))]
         if n < len(nbest):
             d["nbest"] = nbest[n]
-        out["sentences"].append(d)
+        sentences.append(d)
     out["trace_ms"] = {k: round(v, 3) for k, v in utterance.trace}
     return out
 

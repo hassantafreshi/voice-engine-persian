@@ -14,6 +14,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+MEASURE_ONLY = ("persian-colloquial-spontaneous-test",      # its card: a test set, do not train on it
+                "persian-radio")                            # the broadcaster's rights are not verified
+LICENCES = {"youtube": "CC-BY-4.0 (card of the collection; the licence of the single video is not checked)"}
+
+
 @dataclass(frozen=True, slots=True)
 class Segment:
     id: str
@@ -25,6 +30,12 @@ class Segment:
     duration: float
     cer: float                # recogniser against subtitle, from the collection
     split: str
+    licence: str = ""
+
+    @property
+    def may_teach(self) -> bool:
+        """May labels be made from it? Not from a set that is published as a test set, nor from unverified broadcasts."""
+        return not any(x in self.source for x in MEASURE_ONLY)
 
     @property
     def style(self) -> str:
@@ -39,7 +50,7 @@ def _rows(manifest: Path, split: str) -> list[Segment]:
     for line in manifest.read_text("utf-8").splitlines():
         r = json.loads(line)
         if r["split"] == split:
-            out.append(Segment(r["id"], r["text"], r["audio"], r["register"], r["source"], r["speaker_group"], r["duration"], r["cer"], split))
+            out.append(Segment(r["id"], r["text"], r["audio"], r["register"], r["source"], r["speaker_group"], r["duration"], r["cer"], split, LICENCES.get(r["source"]) or r["licence"]))
     return out
 
 
