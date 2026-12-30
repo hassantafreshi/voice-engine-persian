@@ -15,7 +15,7 @@ from pve.structure import features as F
 
 ck, out = sys.argv[1], sys.argv[2]
 extra = dict(a.split("=", 1) for a in sys.argv[3:] if "=" in a and not a.startswith("--"))
-S = os.environ.get("PVE_SCRATCH", "/tmp/claude-0/s/287057087961/scratchpad")
+S = os.environ["PVE_SCRATCH"]
 os.makedirs(out, exist_ok=True)
 c = torch.load(ck, map_location="cpu", weights_only=False)
 D = pickle.load(open(S + "/work/structure/data.pkl", "rb"))

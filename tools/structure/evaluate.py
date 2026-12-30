@@ -9,7 +9,8 @@ Systems compared on identical items:
     lex            the lexicon prior alone
     linear         prior + the two linear scorers (word, shape), no rules
     net            prior + the network alone (no linear scorer inside), no rules
-    net+linear     the model as trained: prior + network + linear scorers, no rules
+    net+linear     the model as trained: prior + network correction + linear scorers with its own weights, no rules
+    linear+corr    `linear` + the gated correction as it is written to the IR
     engine         the engine without the structural model (all its passes and rules)
     engine+model   the engine with the structural model added (fusion weights fitted on the development split)
 The frozen sets (challenge, SentenceBench, HomoRich test) are only read with --frozen and never used to fit anything.
@@ -33,28 +34,26 @@ ap = argparse.ArgumentParser()
 ap.add_argument("weights")
 ap.add_argument("--calibrate", action="store_true")
 ap.add_argument("--frozen", action="store_true")
+ap.add_argument("--quick", action="store_true", help="with --calibrate: fit the gate and stop")
 ap.add_argument("--shards", choices=("public", "all"), default="public")
 ap.add_argument("--name", default="")
 ap.add_argument("--ndev", type=int, default=2500)
 ap.add_argument("--limit", type=int, default=0)
 a = ap.parse_args()
-S = T.S; OUT = S / "work/structure/eval"; OUT.mkdir(parents=True, exist_ok=True)
+S = T.scratch(); OUT = S / "work/structure/eval"; OUT.mkdir(parents=True, exist_ok=True)
 name = a.name or Path(a.weights).name
 
 
-class _Later:
-    def annotate(self, s): pass
-
-
 def engine(sm):
-    """the compiler with the structural model called after the linear scorers"""
+    """the compiler with the structural model (it is called after the linear scorers by the compiler itself)"""
     c = Compiler.load(structure=None, shards=public_shards() if a.shards == "public" else None)
-    orig = c._evidence
-    def evidence(v, on):
-        orig(v, on)
-        if sm is not None and on("structure"):
-            t = time.perf_counter(); sm.annotate(v.sentence, v); c.ms_structure.append((time.perf_counter() - t) * 1000)
-    c._evidence = evidence; c.structure = _Later() if sm is not None else None; c.ms_structure = []
+    c.ms_structure = []
+    if sm is not None:
+        inner = sm.annotate
+        def annotate(sentence, view=None):
+            t = time.perf_counter(); r = inner(sentence, view); c.ms_structure.append((time.perf_counter() - t) * 1000); return r
+        sm.annotate = annotate
+    c.structure = sm
     return c
 
 
@@ -80,6 +79,7 @@ def systems():
     return {
         "lex": (profile(base, {"lex": 1.0}, temperature=1.0), NO_RULES | {"structure"}),
         "linear": (profile(base, lin), NO_RULES | {"structure"}),
+        "linear+corr": (profile(base, dict(lin, structure=f["reading"].get("structure", 1.0))), NO_RULES),
         "net": (profile(base, {"structure_net": 1.0}, {"structure": 1.0}, ezafe_bias=0.0, temperature=1.0), NO_RULES),
         "net+linear": (profile(base, {"structure_total": 1.0}, {"structure": 1.0}, ezafe_bias=0.0, temperature=1.0), NO_RULES),
         "engine": (base, frozenset({"structure"})),
@@ -111,72 +111,118 @@ def num(s):                       # "93.1% (k/n) [..]" -> k, n
 
 if a.calibrate:
     from prep import gold
+    from pve.passes.view import sound_of
+    from pve.structure import features as F
     nat, items, cases = dev_sets()
-    # ---- 1. temperature and prior weight of the model's own posterior, on the ambiguous words of running dev text
-    Z = {"reading": [], "reading_net": []}; LEX = []; GOLD = []; EZ = []; EY = []
-    c.weights["structure"] = base
+    heldw = set(meta.get("heldout") or [])
+    cur = [(it, "held" if it.target in heldw else "curated") for src in ("human", "GPT-4o", "GPTInformal") for it in T.homorich_items("dev", src)]
+    cur = [x for x in cur if x[1] == "held"][:1500] + [x for x in cur if x[1] == "curated"][: a.ndev]
+    BW = np.array([base.reading.get(k, 0.0) for k in ("lex", "word", "shape")])
+    REC = []                                           # (kind, form, bucket, base score [n], raw correction [n], gold)
+    EZ = []; EY = []
+    def records(u, want):                              # want(view token number) -> (gold sound, kind) or None
+        k = 0
+        for s in u.sentences:
+            v = View(s)
+            for t in v.tokens:
+                g = want(k, t); k += 1
+                if g is None or len(t.sounds) < 2 or t.form == "و": continue
+                rs = t.word.readings; cs = []; z = []; raw = []
+                for snd in t.sounds:
+                    r0 = rs[snd.readings[0]]; pos, reg, gl, fe = F.describe([rs[j] for j in snd.readings])
+                    shp = [rs[j].scores["shape"] for j in snd.readings if "shape" in rs[j].scores]
+                    cs.append(type("C", (), dict(phones=snd.key, word=r0.scores.get("word"), gloss=gl, pos=pos, feats=fe, lex=snd.lex)))
+                    z.append(BW[0] * snd.lex + BW[1] * r0.scores.get("word", 0.0) + BW[2] * (float(np.logaddexp.reduce(shp)) if shp else 0.0)); raw.append(r0.scores.get("structure_raw", 0.0))
+                REC.append((g[1], t.form, sm.bucket(F.stream(s)[t.at], cs), np.array(z), np.array(raw), g[0]))
     for r in nat:
         u = c.compile(r["g"], Options(off=frozenset()))
         toks = [t for s in u.sentences for t in View(s).tokens]
         if len(toks) != len(r["pw"]): continue
-        k = 0
-        for s in u.sentences:
-            v = View(s); cands, owners = sm.candidates(s, v)
-            raw = sm.run(__import__("pve.structure.features", fromlist=["x"]).stream(s), cands)
-            at = {o[0]: i for i, o in enumerate(owners)}; off = np.cumsum([0] + [len(o[1]) for o in owners])
-            for t in v.tokens:
-                g, ez = gold(t, r["pw"][k]); k += 1
-                if ez >= 0 and t.word.ezafe_hard is None: EZ.append(float(raw[0][t.at])); EY.append(ez)
-                if g >= 0 and t.at in at and t.form != "و":
-                    i = at[t.at]; sl = slice(off[i], off[i + 1])
-                    Z["reading"].append(raw[5][sl]); Z["reading_net"].append(raw[7][sl]); LEX.append(np.array([x.lex for x in cands[sl]])); GOLD.append(g)
-    def nll(z, T_, lam):
-        tot = 0.0
-        for s, l, g in zip(z, LEX, GOLD):
-            x = s / T_ + lam * l; x = x - x.max(); tot -= x[g] - np.log(np.exp(x).sum())
-        return tot / len(GOLD)
-    cal = {}
-    for key, (kt, kw) in (("reading", ("reading_temperature", "prior_weight")), ("reading_net", ("net_temperature", "net_prior_weight"))):
-        best = min(((nll(Z[key], T_, lam), T_, lam) for T_ in (0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0) for lam in (0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5)))
-        cal[kt], cal[kw] = best[1], best[2]
-        acc = np.mean([int(np.argmax(s / best[1] + best[2] * l) == g) for s, l, g in zip(Z[key], LEX, GOLD)])
-        print(f"{key}: T={best[1]} prior weight={best[2]} dev nll {best[0]:.4f} (uncalibrated {nll(Z[key], 1.0, 1.0):.4f}) acc {100 * acc:.2f}% n={len(GOLD)}")
+        gl = [gold(t, p) for t, p in zip(toks, r["pw"])]
+        for t, (g, ez) in zip(toks, gl):
+            if ez >= 0 and t.word.ezafe_hard is None and "structure" in t.word.ezafe_logit:
+                EZ.append(t.word.ezafe_logit["structure"] * sm.ez_T - sm.ez_b); EY.append(ez)
+        records(u, lambda k, t: (gl[k][0], "running") if gl[k][0] >= 0 else None)
+    for it, kind in cur:
+        u = c.compile(it.text, Options(off=frozenset()))
+        toks = [t for s in u.sentences for t in View(s).tokens]
+        i = T.find([t.form for t in toks], it.target)
+        if i is None: continue
+        g = sound_of(toks[i].sounds, it.golds[0])
+        if g < 0:
+            g = next((j for j, sd in enumerate(toks[i].sounds) if T.judge(sd.key, it.variants, it.golds)), -1)
+        if g >= 0: records(u, lambda k, t, i=i, g=g, kind=kind: (g, kind) if k == i else None)
+    print("records", {k: sum(r[0] == k for r in REC) for k in ("running", "curated", "held")}, flush=True)
+    __import__("pickle").dump(REC, open(OUT / f"{name}_dev_records.pkl", "wb"))
+    # ---- the gate: how much of the correction to apply for each kind of decision; chosen so that no group falls below the linear scorers
+    GRID = (0.0, 0.15, 0.25, 0.35, 0.5, 0.75, 1.0)
+    def stats(recs, alpha):
+        ok = nll = 0.0
+        for _, _, _, z, raw, g in recs:
+            x = z + alpha * raw; x = x - x.max(); ok += int(np.argmax(x) == g); nll -= x[g] - np.log(np.exp(x).sum())
+        return ok, nll
+    key = lambda b: b[:2] + b[-2:]                      # the gate depends on: sounds met in training (K), how far the prior decides (P)
+    def fit(recs):
+        gate = {}
+        for b in sorted({key(r[2]) for r in recs}):
+            if b.endswith("P2"): gate[b] = 0.0; continue    # by design: where the prior is 4 nats clear, the correction stays out (it was trained on balanced rows; «به» be/beh)
+            rb = [r for r in recs if key(r[2]) == b]; kinds = sorted({r[0] for r in rb})
+            n = {k: sum(r[0] == k for r in rb) for k in kinds}
+            per = {k: [stats([r for r in rb if r[0] == k], al) for al in GRID] for k in kinds}
+            best, best_v = 0.0, 0.0
+            for j, al in enumerate(GRID[1:], 1):       # no group may lose accuracy; among those, the largest gain in log-likelihood
+                if any(per[k][j][0] < per[k][0][0] for k in kinds if n[k] >= 30): continue
+                v = sum((per[k][0][1] - per[k][j][1]) / n[k] for k in kinds if n[k] >= 30)
+                if v > best_v: best, best_v = al, v
+            gate[b] = best
+        return gate
+    forms = sorted({r[1] for r in REC}); fold = {w: __import__("zlib").crc32(w.encode()) % 5 for w in forms}
+    cv = {k: [0, 0, 0] for k in ("running", "curated", "held")}
+    for f in range(5):                                 # folds over WORDS: the gate is fitted on other words than it is tested on
+        g_ = fit([r for r in REC if fold[r[1]] != f])
+        for r in (r for r in REC if fold[r[1]] == f):
+            cv[r[0]][0] += stats([r], 0.0)[0]; cv[r[0]][1] += stats([r], g_.get(key(r[2]), 0.0))[0]; cv[r[0]][2] += 1
+    gate = fit(REC)
+    meta["gate"] = gate
+    meta["gate_cv"] = {k: f"linear {100 * v[0] / max(1, v[2]):.2f}% -> with gated correction {100 * v[1] / max(1, v[2]):.2f}% (n={v[2]}, 5 folds over words)" for k, v in cv.items()}
+    print("gate", gate); print("gate, cross-validated over words:", json.dumps(meta["gate_cv"], indent=1))
+    for b in sorted(gate):
+        rb = [r for r in REC if key(r[2]) == b]
+        print("  ", b, "gate", gate[b], {k: "n=%d lin %.1f raw %.1f gated %.1f" % (len(x), 100 * stats(x, 0)[0] / len(x), 100 * stats(x, 1.0)[0] / len(x), 100 * stats(x, gate[b])[0] / len(x))
+                                    for k in ("running", "curated", "held") for x in [[r for r in rb if r[0] == k]] if x})
+    meta["gate_dev"] = {k: "linear %.2f%% -> gated %.2f%% (n=%d)" % (100 * np.mean([stats([r], 0)[0] for r in REC if r[0] == k]), 100 * np.mean([stats([r], gate[key(r[2])])[0] for r in REC if r[0] == k]), sum(r[0] == k for r in REC)) for k in ("running", "curated", "held")}
+    print("gate on all dev records:", meta["gate_dev"])
+    if a.quick: meta_path.write_text(json.dumps(meta, ensure_ascii=False), "utf-8"); sys.exit(0)
+    # ---- ezafe: temperature and bias
     ez = np.array(EZ); ey = np.array(EY)
     def bce(T_, b):
         z = (ez + b) / T_; return float(np.mean(np.log1p(np.exp(-np.abs(z))) + np.maximum(z, 0) - ey * z))
     best = min((bce(T_, b), T_, b) for T_ in (0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 3.0) for b in np.arange(-2, 2.01, 0.25))
-    cal["ezafe_temperature"], cal["ezafe_bias"] = best[1], float(best[2])
+    meta["ezafe_temperature"], meta["ezafe_bias"] = best[1], float(best[2])
     pred = (ez + best[2]) > 0; tp = (pred & (ey == 1)).sum()
-    print(f"ezafe: T={best[1]} bias={best[2]:.2f} dev bce {best[0]:.4f} (raw {bce(1.0, 0.0):.4f}) P {100 * tp / max(1, pred.sum()):.1f} R {100 * tp / max(1, (ey == 1).sum()):.1f} n={len(ey)}")
-    meta.update(cal); meta_path.write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
+    print(f"ezafe head alone: T={best[1]} bias={best[2]:.2f} dev P {100 * tp / max(1, pred.sum()):.1f} R {100 * tp / max(1, (ey == 1).sum()):.1f} n={len(ey)}")
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
     sm = StructuralModel(a.weights, totals=True); c = engine(sm); base = c.weights["base"]
-    # ---- 2. how to add the model to the engine: a small grid on the development sets
+    # ---- a proposal for weights.json: the weight of the correction and of the ezafe head inside the whole engine
     def run(w):
         d, k, n, g = dev_score(use(w, frozenset()), nat, items, cases)
-        ak, an = num(d["ambiguous words right"]); P, R, F = (float(x) for x in d["ezafe P/R/F"].split(" / "))
-        return ak / an, k / n, F, g
+        ak, an = num(d["ambiguous words right"]); P, R, F_ = (float(x) for x in d["ezafe P/R/F"].split(" / "))
+        return ak / an, k / n, F_, g, d["ezafe P/R/F"]
     res = []
-    r0 = dev_score(use(base, frozenset({"structure"})), nat, items, cases)
-    print("engine without the model: ambiguous", r0[0]["ambiguous words right"], "| human homographs", T.rate(r0[1], r0[2]), "| ezafe", r0[0]["ezafe P/R/F"], "|", r0[3], flush=True)
-    for ws in (0.0, 0.15, 0.3, 0.5, 0.75, 1.0):     # the model's score is a correction: the other weights stay as they are
+    for ws in (0.0, 1.0):                              # the gate already carries the scale
         x = run(profile(base, dict(base.reading, structure=ws), dict(base.ezafe, structure=0.0)))
-        res.append((x[0] + x[1], ws, x)); print(f"reading: structure weight {ws}: ambiguous {100 * x[0]:.2f} human {100 * x[1]:.2f} | {x[3]}", flush=True)
-    _, ws, _ = max(res)
-    rd = dict(base.reading, structure=ws)
-    ezr = []
-    for we in (0.0, 0.5, 1.0):
-        for kl in (1.0, 0.5, 0.0):
-            for b in (base.ezafe_bias, base.ezafe_bias * 0.5, 0.0):
-                if we == 0.0 and (kl != 1.0 or b != base.ezafe_bias): continue
-                ezw = dict(base.ezafe, structure=we); ezw["linear"] = ezw.get("linear", 1.0) * kl
-                x = run(profile(base, rd, ezw, ezafe_bias=b)); ezr.append((x[2], we, kl, b)); print(f"ezafe: structure {we} linear x{kl} bias {b:.2f}: F {x[2]:.2f} | {x[3]}", flush=True)
-    _, we, kl, b = max(ezr)
-    ezw = dict(base.ezafe, structure=we); ezw["linear"] = ezw.get("linear", 1.0) * kl
-    meta["fusion"] = {"reading": rd, "ezafe": ezw, "ezafe_bias": b, "proposal": "for weights.json, profile structure; the passes developer owns the final fit", "fitted_on": "HomoRich dev (running text, human homographs), golden dev"}
+        res.append((x[0] + x[1], -ws, x)); print(f"reading: structure weight {ws}: ambiguous {100 * x[0]:.2f} human homographs {100 * x[1]:.2f} | {x[3]}", flush=True)
+    ws = -max(res)[1]
+    rd = dict(base.reading, structure=ws); ezr = []
+    for we in (0.0, 0.3, 0.6, 1.0):
+        x = run(profile(base, rd, dict(base.ezafe, structure=we))); ezr.append((x[2], -we)); print(f"ezafe: structure weight {we}: P/R/F {x[4]} | {x[3]}", flush=True)
+    we = -max(ezr)[1]
+    meta["fusion"] = {"reading": rd, "ezafe": dict(base.ezafe, structure=we), "ezafe_bias": base.ezafe_bias,
+                      "note": "proposal for weights.json, profile structure; fitted on HomoRich dev and golden dev; the passes developer owns the final fit"}
     meta_path.write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
-    print("fusion", json.dumps(meta["fusion"], ensure_ascii=False))
+    print("fusion proposal", json.dumps(meta["fusion"], ensure_ascii=False))
 
-result = {"weights": a.weights, "shards": a.shards, "meta": {k: meta.get(k) for k in ("step", "reading_temperature", "prior_weight", "net_temperature", "net_prior_weight", "ezafe_temperature", "ezafe_bias", "fusion", "linear_weights")}}
+result = {"weights": a.weights, "shards": a.shards, "meta": {k: meta.get(k) for k in ("step", "gate", "gate_cv", "ezafe_temperature", "ezafe_bias", "fusion", "linear_weights")}}
 nat, items, cases = dev_sets()
 print("\n== development split (HomoRich dev, golden dev)")
 for nm, (w, off) in systems().items():

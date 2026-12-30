@@ -13,7 +13,7 @@ from model import Net, DEFAULT
 from pve.structure import features as F
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--scratch", default=os.environ.get("PVE_SCRATCH", "/tmp/claude-0/s/287057087961/scratchpad"))
+ap.add_argument("--scratch", default=os.environ["PVE_SCRATCH"])
 ap.add_argument("--out", required=True)
 ap.add_argument("--steps", type=int, default=20000)
 ap.add_argument("--bs", type=int, default=48)
@@ -57,7 +57,11 @@ cfg = dict(DEFAULT); cfg.update(vocab=len(D["vocab"]), n_rel=len(D["rels"]), n_r
 R_IDENT = torch.from_numpy(D["r_ident"].astype(np.int64)); R_LEX = D["r_lex"]
 net = Net(cfg)
 if args.init:
-    sd = torch.load(args.init, map_location="cpu", weights_only=False)["model"]; P("init", net.load_state_dict(sd, strict=False))
+    sd = torch.load(args.init, map_location="cpu", weights_only=False)["model"]; own = net.state_dict()
+    for k_, v_ in list(sd.items()):                  # a table that grew (new identity ids): keep the rows that exist
+        if k_ in own and v_.shape != own[k_].shape:
+            t_ = own[k_].clone(); n_ = min(len(v_), len(t_)); t_[:n_] = v_[:n_]; sd[k_] = t_
+    P("init", net.load_state_dict(sd, strict=False))
 P("params", sum(p.numel() for p in net.parameters()))
 
 # ---- HomoRich indices

@@ -12,10 +12,13 @@ them it still works, from the sentence alone. The candidates of a word are its s
                                   prior and the linear scorers, as a log-probability over the sounds of the word
                                   (all equal when it has nothing to add). It contains neither `lex` nor `word` nor
                                   `shape`, so weight 0 gives the engine without the model and nothing is counted
-                                  twice. Readings that sound the same get the same value.
+                                  twice. Readings that sound the same get the same value. The correction is
+                                  scaled by a gate fitted on the development split (meta["gate"]): it is 0 for
+                                  the kinds of word where it did not help there.
     With StructuralModel(path, totals=True), for evaluation only (do not fuse them):
     Reading.scores["structure_total"]  prior + linear scorers + correction, calibrated log-probability
     Reading.scores["structure_net"]    prior + the network alone (no linear scorer inside)
+    Reading.scores["structure_raw"]    the correction before the gate
     Word.ezafe_logit["structure"] calibrated log-odds that the word carries an ezafe
     Word.pos, Word.head, Word.deprel   UD tag, index of the head word in `sentence.words` (-1: root or unknown),
                                   UD relation
@@ -83,6 +86,7 @@ class StructuralModel:
         self.totals = totals
         self.corr_T = float(meta.get("correction_temperature", 1.0))
         self.lin_w = np.array(meta.get("linear_weights", [0.0] * F.N_EXT), np.float64)
+        self.gate: dict[str, float] = meta.get("gate", {})
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
         so.inter_op_num_threads = 1
@@ -110,6 +114,19 @@ class StructuralModel:
         if dummy:
             out[5], out[7] = out[5][:0], out[7][:0]
         return out
+
+    def bucket(self, token: str, cs: list[Candidate]) -> str:
+        """The kind of decision. The gate is looked up by K and P; W, S and G are kept for analysis.
+        K every sound was met in training, W the word scorer knows the word,
+        S every sound has a sense in the lexicon, G the sounds differ in grammar, P how far the prior already decides
+        (0: under 1.5 nats between the two most usual sounds, 1: under 4, 2: more)."""
+        k = all(self.known.get(token + "|" + c.phones, 0) > 0 for c in cs)
+        w = any(c.word is not None for c in cs)
+        s = all(any("a" <= ch.lower() <= "z" for ch in c.gloss) for c in cs)
+        g = len({(tuple(sorted(c.pos)), tuple(sorted((c.feats or {}).items()))) for c in cs}) > 1
+        lex = sorted((c.lex for c in cs), reverse=True)
+        p = 0 if lex[0] - lex[1] < 1.5 else 1 if lex[0] - lex[1] < 4.0 else 2
+        return f"K{int(k)}W{int(w)}S{int(s)}G{int(g)}P{p}"
 
     def logprobs(self, score: np.ndarray, lex: np.ndarray, net: bool = False, prior: bool = True) -> np.ndarray:  # totals, for evaluation
         """Raw scores of the sounds of one word -> calibrated log-probabilities."""
@@ -156,18 +173,20 @@ class StructuralModel:
             cs = cands[k : k + m]
             lex = np.array([c.lex for c in cs])
             corr = rs[k : k + m] - np.stack([F.ext_feats(c.word, c.shape) for c in cs]) @ self.lin_w
-            corr = corr / self.corr_T
+            raw = corr - _logsumexp(corr)
+            b = self.bucket(tokens[at], cs)
+            corr = corr * float(self.gate.get(b[:2] + b[-2:], 0.0 if self.gate else 1.0)) / self.corr_T
             corr = corr - _logsumexp(corr)
             lp = self.logprobs(rs[k : k + m], lex)
             ln = self.logprobs(rn[k : k + m], lex, net=True)
             k += m
             rl[at] = lp
-            for ids, v, vt, vn in zip(sounds, corr, lp, ln):
+            for ids, v, vt, vn, vr in zip(sounds, corr, lp, ln, raw):
                 for j in ids:
                     sc = words[at].readings[j].scores
                     sc["structure"] = float(v)
                     if self.totals:
-                        sc["structure_total"], sc["structure_net"] = float(vt), float(vn)
+                        sc["structure_total"], sc["structure_net"], sc["structure_raw"] = float(vt), float(vn), float(vr)
         for i, w in enumerate(words):
             kind = getattr(w.kind, "value", w.kind)
             w.pos = "PUNCT" if kind == "punct" else F.UPOS[int(pos[i].argmax())]

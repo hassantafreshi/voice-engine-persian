@@ -58,7 +58,7 @@ def work(job):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scratch", default=os.environ.get("PVE_SCRATCH", "/tmp/claude-0/s/287057087961/scratchpad"))
+    ap.add_argument("--scratch", default=os.environ["PVE_SCRATCH"])
     ap.add_argument("--passes-prep", required=True)
     ap.add_argument("--oof", nargs="+", required=True)
     ap.add_argument("--vocab", type=int, default=40000)

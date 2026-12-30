@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pytest
 
-WEIGHTS = os.environ.get("PVE_STRUCTURE_WEIGHTS", "/tmp/claude-0/s/287057087961/scratchpad/models/structure/current")
+WEIGHTS = os.environ.get("PVE_STRUCTURE_WEIGHTS", "")
 pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(WEIGHTS, "structure.onnx")), reason="structural weights not present")
 
 SENTENCES = [

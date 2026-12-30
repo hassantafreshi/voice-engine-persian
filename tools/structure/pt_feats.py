@@ -10,11 +10,14 @@ from __future__ import annotations
 import argparse, os, pickle, sys, time
 import numpy as np, torch
 ap = argparse.ArgumentParser()
-ap.add_argument("--scratch", default=os.environ.get("PVE_SCRATCH", "/tmp/claude-0/s/287057087961/scratchpad"))
+ap.add_argument("--scratch", default=os.environ["PVE_SCRATCH"])
 ap.add_argument("--model", default="e5-small")
 ap.add_argument("--train", type=int, default=30000)
 ap.add_argument("--dev", type=int, default=4000)
 ap.add_argument("--out", required=True)
+ap.add_argument("--reuse", default="", help="an earlier output: keep its word and sentence vectors, embed the reading descriptions again")
+ap.add_argument("--inherit", type=int, default=1, help="0: no glosses inherited from the lemma")
+ap.add_argument("--senses", default="", help="directory of *.jsonl with written glosses (word, readings: phones, gloss_en, gloss_fa, domain)")
 a = ap.parse_args()
 S = a.scratch
 MODELS = {"distilbert-fa": "HooshvareLab/distilbert-fa-zwnj-base", "e5-small": "intfloat/multilingual-e5-small"}
@@ -37,8 +40,16 @@ def embed(texts, word_lists=None):
     hs = model(**enc).last_hidden_state; m = enc["attention_mask"].unsqueeze(-1).float()
     return enc, hs.numpy(), ((hs * m).sum(1) / m.sum(1)).numpy()
 
+import glob, json, re
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "passes")]
+GL = None
+if a.senses:
+    from inherit import Glosses
+    from public import public_lexicon
+    GL = Glosses(a.senses, public_lexicon()); print("written glosses", len(GL.S), flush=True)
 g_ids, g_vec, s_vec = [], [], []; t0 = time.time()
-for i in range(0, len(sents), 32):
+OLD = np.load(a.reuse) if a.reuse else None
+for i in range(0, len(sents) if OLD is None else 0, 32):
     b = sents[i: i + 32]
     words = [[D["types"][t] for t in H["tok"][off[s]: off[s + 1]]] for s in b]
     if pre: words = [[pre.strip()] + w for w in words]
@@ -49,12 +60,20 @@ for i in range(0, len(sents), 32):
             sel = wid == H["g_tok"][g] + (1 if pre else 0)
             if sel.any(): g_ids.append(g); g_vec.append(hs[k][sel].mean(0)); s_vec.append(mean[k])
     if i % 3200 == 0: print(i, len(sents), "%.0fs" % (time.time() - t0), flush=True)
+if OLD is not None: g_ids = OLD["g"]; dev = OLD["dev"]; tr = OLD["train"]
 g_ids = np.array(g_ids)
 rids = np.unique(np.concatenate([D["csets"][c] for c in np.unique(H["g_cset"][g_ids])]))
-texts = []
+texts = []; r_sense = []; how = {}
 for r in rids:
     form, key, pos, reg, gloss, feats = D["readings"][r]
-    texts.append(("query: " if pre else "") + f"{form} ({' '.join(pos)}): {gloss}")
+    w, h = GL.gloss(form, key) if GL else ("", "")
+    if h == "inherited" and not a.inherit: w, h = "", ""
+    if h == "dictionary": w = ""                      # the description already holds the dictionary's sense
+    how[h or ("dictionary" if any("a" <= ch.lower() <= "z" for ch in gloss) else "none")] = how.get(h or ("dictionary" if any("a" <= ch.lower() <= "z" for ch in gloss) else "none"), 0) + 1
+    r_sense.append(bool(w) or any("a" <= ch.lower() <= "z" for ch in gloss))
+    texts.append(("query: " if pre else "") + f"{form} ({' '.join(pos)}): {w or gloss}")
+print("readings", len(rids), "with a sense", int(sum(r_sense)), how, flush=True)
 r_vec = np.concatenate([embed(texts[i: i + 64])[2] for i in range(0, len(texts), 64)])
-np.savez(a.out, g=g_ids, g_vec=np.stack(g_vec).astype(np.float16), s_vec=np.stack(s_vec).astype(np.float16), rids=rids, r_vec=r_vec.astype(np.float16), dev=dev, train=tr)
+np.savez(a.out, g=g_ids, g_vec=OLD["g_vec"] if OLD is not None else np.stack(g_vec).astype(np.float16), s_vec=OLD["s_vec"] if OLD is not None else np.stack(s_vec).astype(np.float16),
+         rids=rids, r_vec=r_vec.astype(np.float16), r_sense=np.array(r_sense), dev=dev, train=tr)
 print("written", a.out, len(g_ids), "groups", len(rids), "readings", "%.0fs" % (time.time() - t0))

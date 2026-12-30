@@ -14,7 +14,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("teacher"); ap.add_argument("out
 ap.add_argument("--pos-conf", type=float, default=0.7); ap.add_argument("--arc-conf", type=float, default=0.5)
 args = ap.parse_args()
 torch.set_num_threads(1)
-S = os.environ.get("PVE_SCRATCH", "/tmp/claude-0/s/287057087961/scratchpad")
+S = os.environ["PVE_SCRATCH"]
 D = pickle.load(open(S + "/work/structure/data.pkl", "rb")); H = D["hr"]
 c = torch.load(args.teacher, map_location="cpu", weights_only=False); net = Net(c["cfg"]); net.load_state_dict(c["model"]); net.eval()
 TC = torch.from_numpy(D["type_chars"].astype(np.int64)); TW = torch.from_numpy(D["type_wid"].astype(np.int64))
