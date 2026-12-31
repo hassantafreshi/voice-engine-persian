@@ -583,12 +583,6 @@ class Lexicon:
             for c in pool:
                 if c.sources.keys() <= _INVENTED:
                     c.weight = min(c.weight, 0.2 * attested)
-        if 0 < pool.judged < 2 and not any(c.groups & {"moein", "dehkhoda"} for c in pool if c.groups & {"own", "form"}):
-            # our own entry was unsure of itself, and both old dictionaries say the same against it
-            agreed = [c for c in pool if c.groups >= {"moein", "dehkhoda"}]
-            top = max((c.weight for c in pool), default=0.0)
-            for c in agreed if not any(c.groups & (_MODERN - {"own", "form"}) for c in pool) else ():
-                c.weight, c.groups, pool.judged = 3 * top / len(agreed), c.groups | {"form"}, 0.0
         today = [c for c in pool if c.groups & _LIVING and set(c.registers) != {LITERARY} and not (attested and c.sources.keys() <= _INVENTED)]
         if top := max((c.weight for c in today), default=0.0):
             for c in pool:

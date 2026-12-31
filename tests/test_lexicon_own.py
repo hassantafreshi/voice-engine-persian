@@ -518,11 +518,11 @@ def test_two_listed_parts_beat_a_bare_guess(lex):
         assert first(lex, word).phones == phones
 
 
-def test_two_old_dictionaries_correct_an_unsure_entry_only(tmp_path):
+def test_old_dictionaries_do_not_overrule_our_own_entry(tmp_path):
+    """Measured on 22 words that we were unsure of: the old dictionaries had another, older word nearly every time."""
     old = "پنگ\tpang||0.3\nکروم\tkarum||0.3\n"
     lexicon = _private(tmp_path, own="پنگ\tpeng|PROPN|1.5||Peng\nکروم\tkorom|NOUN|6||chrome\n", wiktionary="", cc0="", geonames="", moein=old, dehkhoda=old)
-    assert first(lexicon, "پنگ").phones == "pang" and first(lexicon, "کروم").phones == "korom"
-    assert first(Lexicon(tmp_path, shards=("own", "moein")), "پنگ").phones == "peng"
+    assert first(lexicon, "پنگ").phones == "peng" and first(lexicon, "کروم").phones == "korom"
 
 
 @pytest.mark.parametrize("word, phones", [("بندهای", "bande?i"), ("تیرهای", "tire?i"), ("خانهای", "xAne?i")])
