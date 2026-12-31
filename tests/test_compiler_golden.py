@@ -36,10 +36,11 @@ def errors(c, text, phones):
         return [f"{len(tokens)} words instead of {len(want)}"]
     out = []
     for t, x in zip(tokens, want):
-        bare = re.sub(r"-y?e$", "", x)
+        either = x.endswith("e?")                                # «maryam-e? ?ahmadi»: said with and without
+        bare = re.sub(r"-y?e\??$", "", x)
         if t.form != "و" and not any(same_sound(t, t.word.reading, p) for p in bare.split("|")):
             out.append(f"{t.form}: {t.word.reading.phones} for {bare}")
-        if (bare != x) != bool(t.word.ezafe.value):
+        if not either and (bare != x) != bool(t.word.ezafe.value):
             out.append(f"{t.form}: ezafe")
     return out
 

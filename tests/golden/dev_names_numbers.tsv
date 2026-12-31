@@ -1,13 +1,13 @@
-# sentence<TAB>phones, one item per spoken word, ezafe as -e or -ye<TAB>topic. Written and read by hand for this project; development set.
+# sentence<TAB>phones, one item per spoken word, ezafe as -e or -ye (-e?: with and without are both right)<TAB>topic. Written and read by hand for this project; development set.
 آقای معین فردا به شیراز می‌رود.	?AqA-ye mo?in fardA be SirAz miravad	name
 دکتر رضایی بیمار را معاینه کرد.	doktor rezAyi bimAr rA mo?Ayene kard	name
-مریم احمدی مدیر شرکت شد.	maryam ?ahmadi modir-e Serkat Sod	name
+مریم احمدی مدیر شرکت شد.	maryam-e? ?ahmadi modir-e Serkat Sod	name
 رضا کریمی در مشهد زندگی می‌کند.	rezA karimi dar maShad zendegi mikonad	name
 سارا محمدی برنده جایزه شد.	sArA mohammadi barande-ye jAyeze Sod	name
 محمدرضا شجریان آواز می‌خواند.	mohammadrezA SajariyAn ?AvAz mixAnad|mixAnd	name
 شهر اصفهان پل‌های زیبایی دارد.	Sahr-e ?esfahAn polhA-ye zibAyi dArad	name
 استان فارس در جنوب ایران است.	?ostAn-e fArs dar jonub-e ?irAn ?ast	name
-خانم سحر موسوی معلم ریاضی است.	xAnom-e sahar musavi mo?allem-e riyAzi ?ast	name
+خانم سحر موسوی معلم ریاضی است.	xAnom-e sahar-e? musavi mo?allem-e riyAzi ?ast	name
 مهندس کاظمی طرح پل را کشید.	mohandes kAzemi tarh-e pol rA keSid	name
 حافظ شیرازی شاعر بزرگ ایران است.	hAfez-e SirAzi SA?er-e bozorg-e ?irAn ?ast	name
 دریای خزر در شمال ایران است.	daryA-ye xazar dar SomAl-e ?irAn ?ast	name

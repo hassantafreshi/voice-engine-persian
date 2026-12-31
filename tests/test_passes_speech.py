@@ -68,6 +68,25 @@ SAID = [
     ("به مادرم کتاب رو آوردم.", "ro ?Avord"),
     ("اخبار ایران رو چک می‌کردم.", "ro Cek"),
     ("تو اشاره کردی که دیر می‌رسی.", "to ?eSAre"),
+    ("اگه رو میزم کتاب باشه جا نمی‌شه.", "ru mizam"),
+    ("ما و رو پرونده‌های قدیمی کار کردیم.", "ru parvande"),
+    ("یه روند رو به رشدی دیده می‌شه.", "ru be roSdi"),
+    ("بچه‌ها رو بردم مدرسه.", "ro bordam"),
+    ("موتورت رو سر راه نذار.", "ro sar"),
+    ("سهم ما تو تمام این سالها کم بوده.", "tu tamAm"),
+    ("کار تو همه رو خوشحال کرد.", "to hame"),
+    ("حرف تو همه‌ی ما رو ناراحت کرد.", "to hame"),
+    ("آزمایش دی ان ای گرفتن.", "di ?en ?ey"),
+    ("ای کاش بیای.", "?ey kAS"),
+    ("قراره بیان ببینن خونه رو.", "biyAn bebinan"),
+    ("بیان مسئله سخت است.", "bayAne mas"),
+    ("وقتی مشتری‌ها روش کلیک بکنن صفحه باز می‌شه.", "ruS kelik"),
+    ("کیف پولش رو گم کرد.", "kife pul"),
+    ("خیلی کیف کردم.", "keyf"),
+    ("همیشه شارژر تو کیفت داری.", "tu kif"),
+    ("تو اتاقت رو تمیز کن.", "to ?otAq"),
+    ("یکی از این رو بردار.", "ro bardAr"),
+    ("دست بردار نیست.", "bardAr"),
     ("دستم رو از پنجره بیرون آوردم.", "ro ?az"),
     ("برادرم کمکشون کرد خونه پیدا کنن.", "kard"),
     # دور، بعد
@@ -146,3 +165,18 @@ def test_spoken_spelling():
     text = "کتاب توی کیف است."
     assert restyled(text, ["ketAb", "tuye", "kif", "?ast"], ["کتاب", "توی", "کیف", "است"], random.Random(1)) == ("کتاب تو کیف است.", {1: "tu"})
     assert restyled(text, ["ketAb"], ["کتاب", "توی"], random.Random(1)) is None
+
+
+NAMES = [                                   # a Persian first name before the family name takes the ezafe, after a consonant
+    ("حسن روحانی رئیس‌جمهور بود.", "hasane rowhAni"), ("محمود دولت‌آبادی نویسنده است.", "mahmude dowlat"),
+    ("محمد حسن گنجی آمد.", "mohammad hasane ganji"), ("شهرام ناظری خواند.", "SahrAme nAzeri"), ("آقای حسن روحانی گفت.", "hasane rowhAni"),
+    ("سعید راضی بود.", "sa?id rAzi"), ("محمود عصبانی شد.", "mahmud ?asabAni"), ("مریم فارسی حرف می‌زنه.", "maryam fArsi"),
+    ("احمد تهران رفت.", "?ahmad tehrAn"), ("حسن آقا آمد.", "hasan ?AqA"), ("حسن و حسین رفتند.", "hasan va"), ("مریم زهرا را دید.", "maryam zahrA"),
+    ("علی دایی گل زد.", "?ali dAyi"), ("محمدرضا شجریان خواند.", "mohammadrezA Saj"),
+    ("جان کندی کشته شد.", "jAn kenedi"), ("دیوید کامرون رفت.", "deyvid kAmeron"),
+]
+
+
+@pytest.mark.parametrize("text, part", NAMES)
+def test_first_and_family_name(c, text, part):
+    assert part in c.phones(c.compile(text))

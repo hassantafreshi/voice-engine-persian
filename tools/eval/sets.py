@@ -221,7 +221,7 @@ def homorich_items(split: str, src: str = "human") -> list[Item]:
 class Golden:
     text: str
     phones: list[str]                 # one per spoken word, without ezafe; "a|b": both are right
-    ezafe: list[bool]
+    ezafe: list[bool | None]          # None: both are right, written «maryam-e?»
     topic: str
     where: str
 
@@ -234,8 +234,8 @@ def golden(pattern: str = "*.tsv") -> list[Golden]:
                 continue
             f = line.split("\t")
             ws = f[1].split()
-            ez = [bool(re.search(r"-y?e$", w)) for w in ws]
-            out.append(Golden(f[0], [re.sub(r"-y?e$", "", w) for w in ws], ez, f[2] if len(f) > 2 else "", f"{p.name}:{n}"))
+            ez = [None if w.endswith("?") else bool(re.search(r"-y?e$", w)) for w in ws]
+            out.append(Golden(f[0], [re.sub(r"-y?e\??$", "", w) for w in ws], ez, f[2] if len(f) > 2 else "", f"{p.name}:{n}"))
     return out
 
 

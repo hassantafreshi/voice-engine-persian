@@ -245,6 +245,8 @@ def golden(engine: Engine, cases: list[T.Golden], log: list | None = None) -> di
         d[0] += not errs; d[1] += 1; d[3] += len(c.phones); d[2] += len(c.phones) - sum(e.startswith("word") for e in errs)
         if len(toks) == len(c.phones):
             for t, z in zip(toks, c.ezafe):
+                if z is None:
+                    continue
                 e = bool(t.word.ezafe.value)
                 d[4] += z and e; d[5] += e and not z; d[6] += z and not e
         if errs and log is not None:
@@ -266,7 +268,7 @@ def compare(toks, c: T.Golden) -> list[str]:
         same = any(same_sound(t, t.word.reading, q) for q in p.split("|"))
         if t.form != "و" and not same:
             errs.append(f"word {t.form}: {got} for {p} (p={t.word.p:.2f})")
-        if bool(t.word.ezafe.value) != z:
+        if z is not None and bool(t.word.ezafe.value) != z:
             errs.append(f"ezafe {'missing' if z else 'spurious'} on {t.form} (p={t.word.ezafe_p:.2f})")
     return errs
 
