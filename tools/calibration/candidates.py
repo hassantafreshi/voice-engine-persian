@@ -185,6 +185,8 @@ class Heard:
                 h.asked = s.key
             if (s.lex > PLAUSIBLE and len(h.plausible) < MOST) or mine:
                 h.plausible.append((s.key, best.phones))
+                also = {loose(r.phones): r.phones for r in map(t.word.readings.__getitem__, s.readings)}      # free variants that the lexicon lists
+                h.plausible += [(s.key, p) for k, p in also.items() if k != loose(best.phones)]
             elif len(h.rare) < MOST:
                 h.rare.append((s.key, best.phones))
         return h

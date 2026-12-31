@@ -1,22 +1,26 @@
-"""The report on the test half. It runs once, and only numbers leave it.
+"""The report on the test half. It runs once, and only numbers leave it. Three steps, on a frozen engine ($PVE_SRC):
 
-    PVE_ASR=... PVE_MODELS=... python tools/calibration/final.py --manifest M --work DIR --gold gold.jsonl --voices mana,parisa
+    python tools/calibration/final.py sheet --manifest M --work DIR --read read.json --commit HASH    # DIR/test_sheet.txt: the texts, nothing of the engine
+    python tools/calibration/final.py seal  --manifest M --work DIR --read read.json --key key.txt    # the key (key.py) is complete; from now on it stands
+    python tools/calibration/final.py run   --manifest M --work DIR --read read.json --key key.txt --gold gold.jsonl --voices mana,parisa
 
-The error of the instrument is taken from the development half (`run.py measure` first). Nothing of the test is
-written to disk but the report, whose every string must be one of `LABELS`.
+Two answers that do not depend on one another: "key", the engine's reading against the key, and "text", against the
+recordings, corrected for the error of the instrument on the development half (`run.py measure` first). The sheet and
+the key stay outside the repository; every string of the report must be one of `LABELS`.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
-import random
+import os
 from pathlib import Path
 
 import run                                              # sets sys.path              # noqa: F401
 import collect
 import compare
 import corpus
+import key
 import truth
 from acoustic import Listener
 from candidates import CLASSES
@@ -27,6 +31,7 @@ VOICES = ("mana", "parisa", "reza_ibrahim", "pokka")
 LABELS = frozenset({
     "all", *compare.STYLES, *CLASSES, *compare.GROUPS, *compare.LINKS, compare.UNKNOWN, *compare.KINDS, "recordings", "instrument", "text", "reductions", "used", "dropped",
     "speakers", "words", "minutes", "left out", "known speaker", "text seen before", "n", "looked at", "decided", "different", "raw", "raw interval", "true", "true interval",
+    "key", "cannot be told", *key.VERDICTS,
     "alike", "false alarm", "false alarm interval", "found", "found interval", "impossible ezafe heard", "word", "An>un", "verb ending",
     *(f"{what} {v}" for what in ("voice", "heard", "total") for v in VOICES)})
 
@@ -67,22 +72,39 @@ def _either(a: dict, b: dict) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("step", choices=("sheet", "seal", "run"))
     p.add_argument("--manifest", type=Path, required=True)
     p.add_argument("--work", type=Path, required=True)
-    p.add_argument("--gold", type=Path, required=True)
-    p.add_argument("--read", type=Path, help="JSON object whose values are texts read during development")
+    p.add_argument("--read", type=Path, required=True, help="JSON object whose values are texts read during development")
+    p.add_argument("--commit", default="", help="sheet: the commit that $PVE_SRC was taken from")
+    p.add_argument("--key", type=Path)
+    p.add_argument("--gold", type=Path, help="run: the key of the development half")
     p.add_argument("--voices", default="")
-    p.add_argument("--spoken", type=int, default=0, help="let each voice speak this many of the sentences only, chosen at random")
+    p.add_argument("--spoken", type=int, default=0, help="let each voice speak this many of the sentences only (they are in random order)")
     a = p.parse_args()
-    if any(p and p.resolve().is_relative_to(run.HERE.parents[1]) for p in (a.work, a.gold, a.read)):
-        raise SystemExit("--work, --gold and --read must lie outside the repository")
+    if any(p and p.resolve().is_relative_to(run.HERE.parents[1]) for p in (a.work, a.gold, a.read, a.key)):
+        raise SystemExit("--work, --gold, --read and --key must lie outside the repository")
+    if {"sheet": not a.commit, "seal": not a.key, "run": not (a.key and a.gold)}[a.step]:
+        raise SystemExit(f"{a.step}: an option is missing")
+    if not os.environ.get("PVE_SRC"):
+        raise SystemExit("set PVE_SRC to the src folder of the frozen engine")
+    engine = corpus.fingerprint(Path(os.environ["PVE_SRC"]) / "pve", run.HERE)
+    exam = corpus.Exam(a.manifest, a.work / "exam.seal.json", json.loads(a.read.read_text("utf-8")).values(), engine, a.commit)
+    texts = [s.text for s in exam.segments]
+    if a.step == "sheet":
+        (a.work / "test_sheet.txt").write_text(key.sheet(texts), "utf-8")
+        print(len(texts), "sentences, left out:", exam.left_out)
+        return
+    typed = a.key.read_bytes()
+    entries = key.parse(typed.decode("utf-8"), texts)
+    if a.step == "seal":
+        exam.seal_key(typed)
+        return
+    exam.start(typed)
     from pve.compiler import Compiler
     errors = truth.errors(run.load(a)["human"], truth.load(a.gold))
     compiler, ear = Compiler.load(), Listener()
-    read = json.loads(a.read.read_text("utf-8")).values() if a.read else ()
-    exam = corpus.Exam(a.manifest, a.work / "exam.seal.json", read)
-    random.Random(1).shuffle(exam.segments)
-    tick = lambda what: lambda n: print(what, n + 1, "of", len(exam.segments), flush=True) if n % 50 == 49 else None        # noqa: E731
+    tick = lambda what: lambda n: print(what, n + 1, "of", len(texts), flush=True) if n % 50 == 49 else None        # noqa: E731
     rows = {"human": collect.human(exam.segments, compiler, ear, tick=tick("human"))}
     if a.voices:
         import voices
@@ -90,6 +112,7 @@ def main() -> None:
             rows[v] = collect.engine(rows["human"][: a.spoken or None], voices.voice(v), ear, voices.key, tick(v))
     d = tables(rows, errors)
     d["recordings"]["left out"] = exam.left_out
+    d["key"] = key.table((j for n, (r, k) in enumerate(zip(rows["human"], entries)) for j in key.judge(n, r, k)), len(texts))
     exam.publish(d, a.work / "report_test.json", LABELS)
     print(run.text(d))
 
