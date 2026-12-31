@@ -309,6 +309,9 @@ def write_sources(data: Path, rows: str) -> None:
     for name in ("cc0.tsv", "verbs.tsv"):
         if name in files:
             files[name]["counted"] = f"HomoRich, {note}"
+    listed = data / "sources.json"
+    if listed.exists():                                      # the weights of the structural model are built elsewhere
+        files |= {k: v for k, v in json.loads(listed.read_text("utf-8")).items() if k.endswith("/")}
     (data / "sources.json").write_text(json.dumps(files, ensure_ascii=False, indent=1) + "\n", "utf-8")
 
 

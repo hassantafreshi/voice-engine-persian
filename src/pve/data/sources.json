@@ -60,5 +60,10 @@
   "licence": "project data",
   "on_by_default": true,
   "words": 3563
+ },
+ "structure/": {
+  "origin": "encoder.onnx, pieces.npy and sentencepiece.bpe.model: intfloat/multilingual-e5-small, cut to the word pieces of Persian text and reduced to int8; structure.onnx, ezafe.onnx and glosses.npz: trained for this project on HomoRich (CC0) and our own sentences, with the meanings of the published word lists; built by tools/structure/product.py",
+  "licence": "MIT (encoder); CC BY-SA 4.0 (glosses.npz and the meanings listed in meta.json); project licence (the rest)",
+  "credit": "multilingual-e5-small, Copyright (c) Microsoft Corporation, MIT licence; meanings partly from Wiktionary, by its contributors, CC BY-SA 4.0"
  }
 }

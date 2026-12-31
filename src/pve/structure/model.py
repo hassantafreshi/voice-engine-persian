@@ -82,7 +82,7 @@ class StructuralModel:
                 return SenseModel(path, threads, totals)
             except Exception as e:  # noqa: BLE001 - the errors of onnxruntime share no narrower class
                 # the model is optional: without its package, or with a missing or damaged file, the engine runs as without it
-                hint = ' (install it with: pip install "pve[structure]")' if isinstance(e, ImportError) else ""
+                hint = ' (install it with: pip install sentencepiece)' if isinstance(e, ImportError) else ""
                 warnings.warn(f"structural model in {path} not loaded, the engine runs without it: {e}{hint}", RuntimeWarning, stacklevel=2)
                 return None
         return super().__new__(cls)
