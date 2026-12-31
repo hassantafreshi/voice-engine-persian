@@ -136,15 +136,17 @@ _TAIL: dict[str, list[tuple[str, str, dict[str, str], float, str, bool]]] = {
 _TAIL[W] = [t for t in _TAIL[C] if t[0] != "ی"] + [t for t in _TAIL[A] if t[0] in ("ی", "یی", "یم", "یش", "یت", "رو")]
 
 _PL = {"Number": "Plur"}
+_IYYAT = {"Derived": "یت"}
 # class -> letters, phones, class afterwards, feats, weight, register
 _MID: dict[str, list[tuple[str, str, str, dict[str, str], float, str]]] = {
     C: [("ها", "hA", A, _PL, 0.15, ""), ("ا", "A", A, _PL, 0.003, COLLOQUIAL), ("ان", "An", C, _PL, 0.01, ""),
         ("ات", "At", C, _PL, 0.006, ""), ("یات", "iyyAt", C, _PL, 0.0005, ""), ("یجات", "ijAt", C, _PL, 0.0001, ""),
-        ("ین", "in", C, _PL, 0.0008, ""), ("یون", "iyun", C, _PL, 0.0003, "")],
+        ("ین", "in", C, _PL, 0.0008, ""), ("یون", "iyun", C, _PL, 0.0003, ""), ("یت", "iyyat", C, _IYYAT, 0.01, "")],
     A: [("ها", "hA", A, _PL, 0.15, ""), ("یان", "yAn", C, _PL, 0.02, "")],
     E: [("ها", "hA", A, _PL, 0.15, ""), ("ا", "hA", A, _PL, 0.004, COLLOQUIAL), ("جات", "jAt", C, _PL, 0.002, "")],
     I: [("ها", "hA", A, _PL, 0.15, ""), ("ا", "yA", A, _PL, 0.004, COLLOQUIAL), ("ان", "yAn", C, _PL, 0.01, ""),
-        ("ات", "yAt", C, _PL, 0.003, ""), ("جات", "jAt", C, _PL, 0.001, ""), ("ون", "yun", C, _PL, 0.0005, "")],
+        ("ات", "yAt", C, _PL, 0.003, ""), ("جات", "jAt", C, _PL, 0.001, ""), ("ون", "yun", C, _PL, 0.0005, ""),
+        ("ت", "yyat", C, _IYYAT, 0.05, "")],                      # «محدودیت», «رسمیت»: the quality of being so
 }
 _MID[W] = _MID[C][:1] + _MID[A][1:]
 _DEGREE = [("ترین", "tarin", C, {"Degree": "Sup"}, 0.02, ""), ("تر", "tar", C, {"Degree": "Cmp"}, 0.02, "")]
@@ -245,7 +247,7 @@ def analyse(word: str, stems: Stems) -> list[Analysis]:
                 if end.need == 0 and not at_zwnj or end.need > 0 and end.need not in cuts:
                     continue
                 ph = st.phones[:-1] + end.phones[1:] if end.phones[:1] == "<" else st.phones + end.phones
-                if false_plural(word, ph):
+                if false_plural(word, ph) or st.pos != "ADJ" and ("Derived", "یت") in end.feats:      # «بازیت» is your game
                     continue
                 out.append(_made(st, ph, end))
             if st.pos == "NUM":
@@ -291,7 +293,7 @@ def _made(st: Analysis, ph: str, end: End, more: dict[str, str] | None = None, k
     pos = st.pos
     if feats.get("Degree"):
         pos = "ADJ"
-    elif pos == "VERB" and st.feats.get("VerbForm") == "Part":
+    elif feats.get("Derived") == "یت" or pos == "VERB" and st.feats.get("VerbForm") == "Part":
         pos = "NOUN"
     elif pos in ("ADJ", "VERB") and feats.get("Number") and not st.feats.get("Number") and ph.endswith("An"):
         pos = "NOUN"                                              # «بزرگان», «سازندگان»: people, no quality and no action

@@ -12,7 +12,7 @@
 =که	ke SCONJ 99.9 that
 =از	?az ADP 100 from
 =را	rA PART 100 object_marker
-=رو	ro PART 78c object_marker | ru NOUN 20 face,surface | row VERB 0.6l go! | rav VERB 0.3l go!
+=رو	ro PART 78c object_marker | ru NOUN 20 face,surface | row VERB 0.6l go! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | rav VERB 0.3l go! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 =و	va CCONJ 88 and | ?o CCONJ 12 and
 =در	dar ADP 99 in,door | dorr NOUN 0.1l pearl
 =با	bA ADP 100 with
@@ -44,13 +44,13 @@
 =نیستند	nistand VERB 100 are_not VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Polarity=Neg
 =نیستن	nistan VERB 100c are_not VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Polarity=Neg
 =نیس	nis VERB 100c is_not VerbForm=Fin,Person=3,Number=Sing,Tense=Pres,Polarity=Neg
-=ام	?am AUX 80 am Clitic=1Sing | ?om NOUN 20 mother_of,ordinal_suffix
+=ام	?am AUX 80 am Clitic=1Sing,VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Ind | ?om NOUN 20 mother_of,ordinal_suffix
 =ات	?at PRON 100 your Clitic=2Sing
 =اش	?aS PRON 95 his,her Clitic=3Sing | ?AS NOUN 5 soup
 =ای	?ey INTJ 60 o! | ?i PART 40 indefinite_suffix,are
-=ایم	?im AUX 100 are Clitic=1Plur
-=اید	?id AUX 100 are Clitic=2Plur
-=اند	?and AUX 100 are Clitic=3Plur
+=ایم	?im AUX 100 are Clitic=1Plur,VerbForm=Fin,Person=1,Number=Plur,Tense=Pres,Mood=Ind
+=اید	?id AUX 100 are Clitic=2Plur,VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Ind
+=اند	?and AUX 100 are Clitic=3Plur,VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Ind
 =مان	mAn PRON 100 our Clitic=1Plur
 =تان	tAn PRON 100 your Clitic=2Plur
 =شان	SAn PRON 70 their Clitic=3Plur | Sa?n NOUN 30 dignity
@@ -60,7 +60,6 @@
 =ها	hA PART 100 plural_suffix
 =های	hA PART 100 plural_suffix Ezafe=ye
 =هایی	hAyi PART 100 plural_suffix
-=می	mi PART 97 verbal_prefix | mey NOUN 2 wine | me NOUN 1 May
 =نمی	nemi PART 93 verbal_prefix | nami NOUN 7 moisture
 =تر	tar ADJ 100 wet,comparative_suffix
 =ترین	tarin PART 100 superlative_suffix
@@ -95,11 +94,11 @@
 =همدیگه	hamdige PRON 100c each_other
 =کی	key ADV 45 when | ki PRON 55c who
 =که‌ای	ke?i PRON 100 who_are_you
-=کیه	kiye PRON 100c who_is_it
+=کیه	kiye PRON 100c who_is_it Clitic=3Sing,CliticRole=Cop
 =کیست	kist PRON 97 who_is | kist NOUN 3 cyst
 =چه	Ce PRON 100 what
 =چی	Ci PRON 100c what
-=چیه	Ciye PRON 100c what_is_it
+=چیه	Ciye PRON 100c what_is_it Clitic=3Sing,CliticRole=Cop
 =چیست	Cist PRON 100 what_is
 =چیو	Ciyo PRON 100c what
 =چرا	CerA ADV 99.5 why | CarA NOUN 0.5 grazing
@@ -116,56 +115,56 @@
 =همه	hame PRON 100 all
 =برای	barA ADP 100 for Ezafe=ye
 =برا	barA ADP 100c for
-=برایم	barAyam ADP 100 for_me
-=برایت	barAyat ADP 100 for_you
-=برایش	barAyaS ADP 100 for_him
-=برایمان	barAyemAn ADP 100 for_us
-=برایتان	barAyetAn ADP 100 for_you
-=برایشان	barAyeSAn ADP 100 for_them
-=برام	barAm ADP 100c for_me
-=برات	barAt ADP 100c for_you
-=براش	barAS ADP 100c for_him
-=برامون	barAmun ADP 100c for_us
-=براتون	barAtun ADP 100c for_you
-=براشون	barASun ADP 100c for_them
+=برایم	barAyam ADP 100 for_me Clitic=1Sing,CliticRole=Poss
+=برایت	barAyat ADP 100 for_you Clitic=2Sing,CliticRole=Poss
+=برایش	barAyaS ADP 100 for_him Clitic=3Sing,CliticRole=Poss
+=برایمان	barAyemAn ADP 100 for_us Clitic=1Plur,CliticRole=Poss
+=برایتان	barAyetAn ADP 100 for_you Clitic=2Plur,CliticRole=Poss
+=برایشان	barAyeSAn ADP 100 for_them Clitic=3Plur,CliticRole=Poss
+=برام	barAm ADP 100c for_me Clitic=1Sing,CliticRole=Poss
+=برات	barAt ADP 100c for_you Clitic=2Sing,CliticRole=Poss
+=براش	barAS ADP 100c for_him Clitic=3Sing,CliticRole=Poss
+=برامون	barAmun ADP 100c for_us Clitic=1Plur,CliticRole=Poss
+=براتون	barAtun ADP 100c for_you Clitic=2Plur,CliticRole=Poss
+=براشون	barASun ADP 100c for_them Clitic=3Plur,CliticRole=Poss
 =واسه	vAse ADP 100c for
-=واسم	vAsam ADP 100c for_me
-=واست	vAsat ADP 100c for_you
-=واسش	vAsaS ADP 100c for_him
-=واسمون	vAsamun ADP 100c for_us
-=بهم	beham ADP 90c to_me | beham ADV 10 together
+=واسم	vAsam ADP 100c for_me Clitic=1Sing,CliticRole=Poss
+=واست	vAsat ADP 100c for_you Clitic=2Sing,CliticRole=Poss
+=واسش	vAsaS ADP 100c for_him Clitic=3Sing,CliticRole=Poss
+=واسمون	vAsamun ADP 100c for_us Clitic=1Plur,CliticRole=Poss
+=بهم	beham ADP 90c to_me Clitic=1Sing,CliticRole=Poss | beham ADV 10 together Clitic=1Sing,CliticRole=Poss
 =به‌هم	beham ADV 100 together
-=بهت	behet ADP 85c to_you | boht NOUN 15 astonishment
-=بهش	beheS ADP 100c to_him
-=بهمون	behemun ADP 100c to_us
-=بهتون	behetun ADP 100c to_you
-=بهشون	beheSun ADP 100c to_them
-=بدان	bedAn ADP 40 to_that | bedAn VERB 40 know! | badAn NOUN 20 bad_people
-=بدین	bedin ADP 60 to_this | bedin VERB 40c give!
-=ازم	?azam ADP 100c from_me
-=ازت	?azat ADP 100c from_you
-=ازش	?azaS ADP 100c from_him
-=ازمون	?azamun ADP 100c from_us
-=ازتون	?azatun ADP 100c from_you
-=ازشون	?azaSun ADP 100c from_them
-=باهام	bAhAm ADP 100c with_me
-=باهات	bAhAt ADP 100c with_you
-=باهاش	bAhAS ADP 100c with_him
-=باهامون	bAhAmun ADP 100c with_us
-=باهاتون	bAhAtun ADP 100c with_you
-=باهاشون	bAhASun ADP 100c with_them
-=توش	tuS ADP 97c in_it | tuS NOUN 3 provisions
+=بهت	behet ADP 85c to_you Clitic=2Sing,CliticRole=Poss | boht NOUN 15 astonishment
+=بهش	beheS ADP 100c to_him Clitic=3Sing,CliticRole=Poss
+=بهمون	behemun ADP 100c to_us Clitic=1Plur,CliticRole=Poss
+=بهتون	behetun ADP 100c to_you Clitic=2Plur,CliticRole=Poss
+=بهشون	beheSun ADP 100c to_them Clitic=3Plur,CliticRole=Poss
+=بدان	bedAn ADP 40 to_that | bedAn VERB 40 know! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | badAn NOUN 20 bad_people
+=بدین	bedin ADP 60 to_this | bedin VERB 40c give! VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Sub
+=ازم	?azam ADP 100c from_me Clitic=1Sing,CliticRole=Poss
+=ازت	?azat ADP 100c from_you Clitic=2Sing,CliticRole=Poss
+=ازش	?azaS ADP 100c from_him Clitic=3Sing,CliticRole=Poss
+=ازمون	?azamun ADP 100c from_us Clitic=1Plur,CliticRole=Poss
+=ازتون	?azatun ADP 100c from_you Clitic=2Plur,CliticRole=Poss
+=ازشون	?azaSun ADP 100c from_them Clitic=3Plur,CliticRole=Poss
+=باهام	bAhAm ADP 100c with_me Clitic=1Sing,CliticRole=Poss
+=باهات	bAhAt ADP 100c with_you Clitic=2Sing,CliticRole=Poss
+=باهاش	bAhAS ADP 100c with_him Clitic=3Sing,CliticRole=Poss
+=باهامون	bAhAmun ADP 100c with_us Clitic=1Plur,CliticRole=Poss
+=باهاتون	bAhAtun ADP 100c with_you Clitic=2Plur,CliticRole=Poss
+=باهاشون	bAhASun ADP 100c with_them Clitic=3Plur,CliticRole=Poss
+=توش	tuS ADP 97c in_it Clitic=3Sing,CliticRole=Poss | tuS NOUN 3 provisions Clitic=3Sing,CliticRole=Poss
 =توی	tu ADP 100 in Ezafe=ye
-=رویش	ruyaS ADP 80 on_it | ruyeS NOUN 20 growth
+=رویش	ruyaS ADP 80 on_it Clitic=3Sing,CliticRole=Poss | ruyeS NOUN 20 growth
 =بر	bar ADP 98.5 on | bar NOUN 1 fruit,side
 =روی	ru ADP 96 on,face Ezafe=ye | ruy NOUN 3 zinc,face | ravi NOUN 0.5 rhyme_letter
 =زیر	zir ADP 100 under
 =بین	beyn ADP 99 between
-=بدون	bedun ADP 97 without | bedun VERB 3c know!
+=بدون	bedun ADP 97 without | bedun VERB 3c know! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 =غیر	qeyr ADP 100 other_than
 =غیره	qeyre NOUN 100 etcetera
 =مثل	mesl ADP 96 like | masal NOUN 4 proverb
-=مانند	mAnand ADP 97 like | mAnand VERB 3 stay
+=مانند	mAnand ADP 97 like | mAnand VERB 3 stay VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Ind
 =مگر	magar SCONJ 100 unless
 =مگه	mage SCONJ 100c unless
 =اگر	?agar SCONJ 100 if
@@ -177,17 +176,16 @@
 =لیکن	liken CCONJ 100l but
 =زیرا	zirA SCONJ 100 because
 =پس	pas ADV 99.9 then
-=نه	na INTJ 88 no | noh NUM 12 nine | neh VERB 0.1l put!
+=نه	na INTJ 88 no | noh NUM 12 nine | neh VERB 0.1l put! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 =بله	bale INTJ 100 yes
 =آره	?Are INTJ 100c yes
 =اره	?arre NOUN 40 saw | ?Are INTJ 60c yes
-=خیر	xeyr INTJ 99 no,good | xayyer ADJ 1 charitable
 =لطفا	lotfan ADV 100 please
 =باید	bAyad AUX 100 must
 =نباید	nabAyad AUX 100 must_not
 =می‌باید	mibAyad AUX 100 must
-=بایست	bAyest AUX 80 must | be?ist VERB 20 stand!
-=بایستی	bAyesti AUX 95 must | be?isti VERB 5 stand
+=بایست	bAyest AUX 80 must | be?ist VERB 20 stand! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
+=بایستی	bAyesti AUX 95 must | be?isti VERB 5 stand VerbForm=Fin,Person=2,Number=Sing,Tense=Pres,Mood=Sub
 =می‌بایست	mibAyest AUX 100 must
 =می‌بایستی	mibAyesti AUX 100 must
 =شاید	SAyad ADV 100 maybe
@@ -231,8 +229,8 @@
 =شش	SeS NUM 97 six | SoS NOUN 3 lung
 =شیش	SiS NUM 90c six | SiS NOUN 10c glass
 =هفت	haft NUM 100 seven
-=هشت	haSt NUM 99.9 eight | heSt VERB 0.1l left
-=ده	dah NUM 90 ten | deh NOUN 10 village | deh VERB 0.1l give!
+=هشت	haSt NUM 99.9 eight | heSt VERB 0.1l left VerbForm=Fin,Person=3,Number=Sing,Tense=Past,Mood=Ind
+=ده	dah NUM 90 ten | deh NOUN 10 village | deh VERB 0.1l give! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 =یازده	yAzdah NUM 100 eleven
 =دوازده	davAzdah NUM 100 twelve
 =سیزده	sizdah NUM 100 thirteen
@@ -252,7 +250,7 @@
 =شصت	Sast NUM 100 sixty
 =هفتاد	haftAd NUM 100 seventy
 =هشتاد	haStAd NUM 100 eighty
-=نود	navad NUM 99 ninety | nabovad VERB 1l is_not
+=نود	navad NUM 99 ninety | nabovad VERB 1l is_not VerbForm=Fin,Person=3,Number=Sing,Tense=Pres,Mood=Ind,Polarity=Neg
 =صد	sad NUM 100 hundred
 =دویست	devist NUM 100 two_hundred
 =سیصد	sisad NUM 100 three_hundred
@@ -277,24 +275,24 @@
 =ششم	SeSom ADJ 100 sixth
 =هفتم	haftom ADJ 100 seventh
 =هشتم	haStom ADJ 100 eighth
-=نهم	nohom ADJ 99 ninth | naham VERB 1l put
-=دهم	dahom ADJ 80 tenth | daham VERB 18 give | deham VERB 2c give
+=نهم	nohom ADJ 99 ninth | naham VERB 1l put VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Ind
+=دهم	dahom ADJ 80 tenth | daham VERB 18 give VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Ind | deham VERB 2c give VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Ind
 =سی‌ام	si?om ADJ 100 thirtieth
 # --- irregular and colloquial verb forms -----------------------------------------------------------
-=پاشو	pASo VERB 97c get_up! | pASo NOUN 3c his_foot
-=پاشید	pASid VERB 100 sprinkled,get_up!
-=وایسا	vAysA VERB 100c wait!
-=وایستا	vAystA VERB 100c wait!
-=واستا	vAstA VERB 100c wait!
-=وایسید	vAysid VERB 100c wait!
-=وایسم	vAysam VERB 100c stand
-=وایسه	vAyse VERB 100c stand
-=وایساد	vAysAd VERB 100c stood
-=وایساده	vAysAde VERB 100c standing
-=وایستاده	vAystAde VERB 100c standing
-=وایمیستم	vAymistam VERB 100c stand
-=وایمیسته	vAymiste VERB 100c stands
-=وایمیسه	vAymise VERB 100c stands
+=پاشو	pASo VERB 97c get_up! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | pASo NOUN 3c his_foot Clitic=3Sing,CliticRole=Poss
+=پاشید	pASid VERB 100 sprinkled,get_up! VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Sub
+=وایسا	vAysA VERB 100c wait! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
+=وایستا	vAystA VERB 100c wait! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
+=واستا	vAstA VERB 100c wait! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
+=وایسید	vAysid VERB 100c wait! VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Sub
+=وایسم	vAysam VERB 100c stand VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Sub
+=وایسه	vAyse VERB 100c stand VerbForm=Fin,Person=3,Number=Sing,Tense=Pres,Mood=Sub
+=وایساد	vAysAd VERB 100c stood VerbForm=Fin,Person=3,Number=Sing,Tense=Past,Mood=Ind
+=وایساده	vAysAde VERB 100c standing VerbForm=Part,Tense=Past
+=وایستاده	vAystAde VERB 100c standing VerbForm=Part,Tense=Past
+=وایمیستم	vAymistam VERB 100c stand VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Ind
+=وایمیسته	vAymiste VERB 100c stands VerbForm=Fin,Person=3,Number=Sing,Tense=Pres,Mood=Ind
+=وایمیسه	vAymise VERB 100c stands VerbForm=Fin,Person=3,Number=Sing,Tense=Pres,Mood=Ind
 =خواهم	xAham AUX 100 will VerbForm=Fin,Person=1,Number=Sing,Tense=Fut
 =خواهی	xAhi AUX 100 will VerbForm=Fin,Person=2,Number=Sing,Tense=Fut
 =خواهد	xAhad AUX 100 will VerbForm=Fin,Person=3,Number=Sing,Tense=Fut
@@ -310,19 +308,19 @@
 =میشد	miSod VERB 100 became VerbForm=Fin,Person=3,Number=Sing,Tense=Past
 =بگم	begam VERB 97c say VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Sub | beygom NOUN 1 lady
 =بیگم	beygom NOUN 100 lady
-=بدم	bedam VERB 60c give VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Sub | badam ADJ 38 I_am_bad | bedam VERB 2 blow!
+=بدم	bedam VERB 60c give VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Sub | badam ADJ 38 I_am_bad Clitic=1Sing,CliticRole=Cop | bedam VERB 2 blow! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 =بدی	badi NOUN 60 evil | bedi VERB 40c give VerbForm=Fin,Person=2,Number=Sing,Tense=Pres,Mood=Sub
-=بده	bede VERB 93 give! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | bade ADJ 5c it_is_bad | bedeh VERB 2l give! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
+=بده	bede VERB 93 give! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | bade ADJ 5c it_is_bad Clitic=3Sing,CliticRole=Cop | bedeh VERB 2l give! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 =بدن	badan NOUN 90 body | bedan VERB 10c give VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Sub
-=بدید	bedid VERB 60c give VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Sub | badid VERB 40 are_bad
+=بدید	bedid VERB 60c give VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Sub | badid VERB 40 are_bad Clitic=2Plur,CliticRole=Cop
 =بشم	beSam VERB 100c become VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Sub
 =بشی	beSi VERB 100c become VerbForm=Fin,Person=2,Number=Sing,Tense=Pres,Mood=Sub
 =بشه	beSe VERB 100c become VerbForm=Fin,Person=3,Number=Sing,Tense=Pres,Mood=Sub
-=بشین	beSin VERB 100c sit!,become
+=بشین	beSin VERB 100c sit!,become VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 =بشن	beSan VERB 100c become VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Sub
 =شه	Se VERB 60c become VerbForm=Fin,Person=3,Number=Sing,Tense=Pres,Mood=Sub | Sah NOUN 40l king
 =بره	bere VERB 90c go VerbForm=Fin,Person=3,Number=Sing,Tense=Pres,Mood=Sub | barre NOUN 10 lamb
-=برم	beram VERB 90c go VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Sub | baram VERB 6l carry VerbForm=Fin,Person=1,Number=Sing,Tense=Pres | baram ADP 2 my_side | boram VERB 1l cut VerbForm=Fin,Person=1,Number=Sing,Tense=Pres
+=برم	beram VERB 90c go VerbForm=Fin,Person=1,Number=Sing,Tense=Pres,Mood=Sub | baram VERB 6l carry VerbForm=Fin,Person=1,Number=Sing,Tense=Pres | baram ADP 2 my_side Clitic=1Sing,CliticRole=Poss | boram VERB 1l cut VerbForm=Fin,Person=1,Number=Sing,Tense=Pres
 =بری	beri VERB 88c go VerbForm=Fin,Person=2,Number=Sing,Tense=Pres,Mood=Sub | bari ADJ 9 free_of | bori VERB 2l cut VerbForm=Fin,Person=2,Number=Sing,Tense=Pres | bari VERB 1l carry VerbForm=Fin,Person=2,Number=Sing,Tense=Pres
 =بریم	berim VERB 97c go VerbForm=Fin,Person=1,Number=Plur,Tense=Pres,Mood=Sub | barim VERB 2l carry VerbForm=Fin,Person=1,Number=Plur,Tense=Pres | borim VERB 1l cut VerbForm=Fin,Person=1,Number=Plur,Tense=Pres
 =برین	berin VERB 95c go VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Sub | barin ADJ 5l highest
@@ -336,19 +334,17 @@
 شکر	Sekar NOUN 65 sugar | Sokr NOUN 33 thanks | Sakar NOUN 0.5l sugar
 ملک	melk NOUN 50 property | malek NOUN 25 king | malak NOUN 12 angel | molk NOUN 12 kingdom
 مهر	mehr NOUN 85 month_of_Mehr,love | mohr NOUN 15 stamp,seal | mahr NOUN 0.3l dowry
-سر	sar NOUN 97 head | ser NOUN 1.2 numb,Sir | serr NOUN 1 secret | sor NOUN 0.8 slippery
 سحر	sahar NOUN 80 dawn | sehr NOUN 20 magic
 مرد	mard NOUN 93 man
-مردم	mardom NOUN 99 people | mardam NOUN 0.2 my_man | mardom NOUN 0.1l pupil_of_the_eye
+مردم	mardom NOUN 99 people | mardam NOUN 0.2 my_man Clitic=1Sing,CliticRole=Poss | mardom NOUN 0.1l pupil_of_the_eye
 کرد	kord NOUN 0.6 Kurd
 کردی	kordi NOUN 10 Kurdish
 کردها	kordhA NOUN 95 Kurds
 کردان	kordAn NOUN 95 Kurds
-کره	kore NOUN 72 Korea,sphere | kare NOUN 24 butter | korre NOUN 4 foal
 کره‌ای	kore?i ADJ 85 Korean | kare?i ADJ 15 buttery
 گرم	garm ADJ 70 warm | geram NOUN 30 gram
 گرمی	garmi NOUN 85 warmth | gerami ADJ 15 of_grams
-گرمه	garme ADJ 80c it_is_warm | gerame NOUN 20c it_is_grams
+گرمه	garme ADJ 80c it_is_warm Clitic=3Sing,CliticRole=Cop | gerame NOUN 20c it_is_grams Clitic=3Sing,CliticRole=Cop
 تن	tan NOUN 80 body | ton NOUN 20 tonne
 تنی	tani ADJ 60 bodily | toni ADJ 40 of_tonnes
 چک	Cek NOUN 88 cheque,check | Cak NOUN 7 slap | Cok NOUN 0.1 joke
@@ -358,7 +354,6 @@
 نفس	nafs NOUN 48 self | nafas NOUN 52 breath
 قدر	qadr NOUN 97 amount,worth | qadar NOUN 2.5 fate | qeder ADJ 0.5c tough
 قدری	qadri ADV 97 a_little | qaderi ADJ 1 fatalist
-علم	?elm NOUN 97 science | ?alam NOUN 3 banner
 علمی	?elmi ADJ 99.5 scientific | ?alami ADJ 0.2 of_a_banner
 عمر	?omr NOUN 93 life | ?omar PROPN 7 Omar
 معین	mo?ayyan ADJ 75 definite | mo?in PROPN 25 Moein
@@ -403,16 +398,15 @@
 نقد	naqd NOUN 99 cash,criticism
 نم	nam NOUN 99 moisture
 نشسته	neSaste VERB 93 sitting VerbForm=Part,Tense=Past | naSoste VERB 7 unwashed VerbForm=Part,Tense=Past,Polarity=Neg
-بعد	ba?d ADV 98.5 after | bo?d NOUN 1.5 dimension
 بعدی	ba?di ADJ 96 next | bo?di ADJ 4 dimensional
 بعدها	ba?dhA ADV 100 later
 دور	dur ADJ 62 far | dowr NOUN 38 around,turn
 دوری	duri NOUN 88 distance | dowri NOUN 6 plate | dowri ADJ 6 periodic
 دوران	dowrAn NOUN 99 era | davarAn NOUN 1 rotation
-دوره	dowre NOUN 98 period | dure ADJ 2c it_is_far
+دوره	dowre NOUN 98 period | dure ADJ 2c it_is_far Clitic=3Sing,CliticRole=Cop
 دوره‌ای	dowre?i ADJ 100 periodic
 سری	seri NOUN 60 series | sari NOUN 25 a_time | serri ADJ 14 secret | sori NOUN 0.3 numbness
-سرم	saram NOUN 75 my_head | serom NOUN 25 serum
+سرم	saram NOUN 75 my_head Clitic=1Sing,CliticRole=Poss | serom NOUN 25 serum
 سرو	sarv NOUN 40 cypress | serv NOUN 58 serving | saro NOUN 2c the_head
 سرور	sorur NOUN 45 joy | sarvar NOUN 25 master | server NOUN 30 server
 سمت	samt NOUN 93 direction | semat NOUN 7 position
@@ -474,7 +468,7 @@
 ور	var NOUN 95 side | verr NOUN 5c chatter
 وسطی	vostA ADJ 40 middle | vasati ADJ 60c the_middle_one
 پرس	pors NOUN 55 portion | peres NOUN 45 press
-پرش	pareS NOUN 85 jump | poraS NOUN 5 full_of_it | paraS NOUN 10 its_feather
+پرش	pareS NOUN 85 jump | poraS NOUN 5 full_of_it Clitic=3Sing,CliticRole=Poss | paraS NOUN 10 its_feather
 پلاس	pelAs NOUN 60 plus | palAs NOUN 40 sackcloth
 پهن	pahn ADJ 97 wide | pehen NOUN 3 dung
 پی	pey NOUN 95 foundation,after | pi NOUN 5 pi,fat
@@ -537,7 +531,7 @@
 تست	test NOUN 88 test | tost NOUN 12 toast
 تند	tond ADJ 99 fast,spicy
 تنگ	tang ADJ 90 narrow | tong NOUN 9 jug
-تکه	tekke NOUN 88 piece | take ADJ 2c it_is_single
+تکه	tekke NOUN 88 piece | take ADJ 2c it_is_single Clitic=3Sing,CliticRole=Cop
 جدا	jodA ADJ 88 separate | jeddan ADV 12 seriously
 جست	jast NOUN 10 leap
 جنب	janb NOUN 70 beside | jonob ADJ 15 ritually_impure
@@ -585,7 +579,7 @@
 نمونه	nemune NOUN 98 sample | namune NOUN 2l sample
 هری	hari PROPN 90 Harry | horri NOUN 8c with_a_thud
 پیش	piS ADP 99.8 before,near
-پیشم	piSam ADP 100 near_me
+پیشم	piSam ADP 100 near_me Clitic=1Sing,CliticRole=Poss
 # --- homographs outside the HomoRich list -----------------------------------------------------------
 میل	meyl NOUN 88 inclination | mil NOUN 12 rod,mile
 میله	mile NOUN 100 bar
@@ -676,7 +670,7 @@
 روزه	ruze NOUN 100 fast
 روزی	ruzi NOUN 100 one_day
 روزنه	rowzane NOUN 100 opening
-روش	raveS NOUN 98 method | ruS ADP 2c on_it
+روش	raveS NOUN 98 method | ruS ADP 2c on_it Clitic=3Sing,CliticRole=Poss
 روی‌هم	ruyeham ADV 100 altogether
 رضا	rezA PROPN 100 Reza
 زمان	zamAn NOUN 100 time
@@ -765,7 +759,6 @@
 فلک	falak NOUN 100 heavens
 فلکه	falake NOUN 100 roundabout
 فلج	falaj ADJ 100 paralysed
-قبل	qabl ADV 99 before | qebal NOUN 1 regard
 قتل	qatl NOUN 100 murder
 قد	qadd NOUN 100 height
 قدس	qods PROPN 100 Quds
@@ -1034,7 +1027,7 @@
 بیت	beyt NOUN 93 verse | bit NOUN 7 bit
 پدر	pedar NOUN 100 father
 پسر	pesar NOUN 100 boy,son
-پسرم	pesaram NOUN 100 my_son
+پسرم	pesaram NOUN 100 my_son Clitic=1Sing,CliticRole=Poss
 پرده	parde NOUN 98 curtain
 پرتو	partow NOUN 97 ray | parto NOUN 1c off
 پرچم	parCam NOUN 100 flag
@@ -1177,7 +1170,7 @@
 شورا	SowrA NOUN 75 council | SurA NOUN 25 council
 بهره‌وری	bahrevari NOUN 100 productivity
 بهره‌ور	bahrevar ADJ 100 productive
-کتم	katm NOUN 95 concealing | kotam NOUN 5 my_coat
+کتم	katm NOUN 95 concealing | kotam NOUN 5 my_coat Clitic=1Sing,CliticRole=Poss
 کتاب‌فروشی	ketAbforuSi NOUN 100 bookshop
 کتابفروشی	ketAbforuSi NOUN 100 bookshop
 به‌روز	beruz ADJ 100 up_to_date
@@ -1189,10 +1182,10 @@
 سه‌بعدی	sebo?di ADJ 100 three_dimensional
 دوبعدی	dobo?di ADJ 100 two_dimensional
 خاطرات	xAterAt NOUN 100 memories
-نهی	nahy NOUN 97 prohibition | nahi VERB 1l you_put
+نهی	nahy NOUN 97 prohibition | nahi VERB 1l you_put VerbForm=Fin,Person=2,Number=Sing,Tense=Pres,Mood=Ind
 کمپینگ	kamping NOUN 100 camping
 هدیه	hedye NOUN 92 gift | hediye NOUN 8 gift
-مهمه	mohemme ADJ 100c it_is_important
+مهمه	mohemme ADJ 100c it_is_important Clitic=3Sing,CliticRole=Cop
 متفاوت	motefAvet ADJ 97 different | motafAvet ADJ 3l different
 متنوع	motenavve? ADJ 100 varied
 متوجه	motevajjeh ADJ 100 aware
@@ -1254,7 +1247,7 @@
 فرآیند	farAyand NOUN 97 process | ferAyand NOUN 3 process
 فرایند	farAyand NOUN 97 process | ferAyand NOUN 3 process
 ایام	?ayyAm NOUN 85 days | ?eyyAm NOUN 15 days
-بستان	bostAn NOUN 65 garden | bestAn VERB 35 take!
+بستان	bostAn NOUN 65 garden | bestAn VERB 35 take! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 اندروید	?andro?id PROPN 100 Android
 مدنظر	maddenazar ADJ 100 in_view
 شکوه	Sokuh NOUN 90 glory | Sekve NOUN 10 complaint
@@ -1369,7 +1362,6 @@
 اینستاگرام	?instAgerAm PROPN 100 Instagram
 واتساپ	vAtsAp PROPN 100 WhatsApp
 یوتیوب	yutiyub PROPN 100 YouTube
-رویت	ro?yat NOUN 97 sighting
 وب‌سایت	vebsAyt NOUN 100 website
 وبسایت	vebsAyt NOUN 100 website
 سایت	sAyt NOUN 100 site
@@ -1391,7 +1383,7 @@
 پروردگار	parvardegAr NOUN 100 Lord
 کهکشان	kahkeSAn NOUN 100 galaxy
 آذربایجان	?AzarbAyjAn PROPN 100 Azerbaijan
-برانگیخت	barangixt VERB 100 aroused
+برانگیخت	barangixt VERB 100 aroused VerbForm=Fin,Person=3,Number=Sing,Tense=Past,Mood=Ind
 پیشنهاد	piSnahAd NOUN 70 suggestion | piSnehAd NOUN 30 suggestion
 اژدها	?eZdehA NOUN 70 dragon | ?aZdahA NOUN 30 dragon
 افشا	?efSA NOUN 100 disclosure
@@ -1771,7 +1763,7 @@
 چوب‌بری	Cubbori NOUN 100 sawmill
 جیب‌بری	jibbori NOUN 100 pickpocketing
 جیب‌بر	jibbor NOUN 100 pickpocket
-برین	barin ADJ 40 supreme,_of_heaven | berin VERB 60c go!_(plural)
+برین	barin ADJ 40 supreme,_of_heaven | berin VERB 60c go!_(plural) VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Sub
 # --- brands ----------------------------------------------------------------------------------------------
 ورساچه	versACe PROPN 100 Versace
 # --- found by an audit of the 20,000 most frequent words of the Persian Wikipedia ---------------------------
@@ -1781,7 +1773,7 @@
 =وو	vu PROPN 100 Wu,_Woo_(East_Asian_surname)
 =یگان	yegAn NOUN 92 military_unit | yagAn NOUN 8l units,_ones_(arithmetic)
 =بوش	buS PROPN 80 Bush_(surname) | boS PROPN 18 Bosch
-=برت	bert PROPN 60 Bert,_Burt | beret PROPN 30 Brett | barat NOUN 10l your_side,_around_you
+=برت	bert PROPN 60 Bert,_Burt | beret PROPN 30 Brett | barat NOUN 10l your_side,_around_you Clitic=2Sing,CliticRole=Poss
 =مش	maS PROPN 65 Mash,_short_for_Mashhadi | meS NOUN 35 mesh;_highlights_in_hair
 =حلی	halli NOUN 50 a_solution | helli PROPN 50 Hilli,_from_Hillah
 =اوژن	?oZen PROPN 100 Eugene_(French)
@@ -1792,7 +1784,7 @@
 =هزاره	hezAre NOUN 75 millennium | hazAre PROPN 25 Hazara_(people)
 =اسپری	?esperey NOUN 80 spray | ?espri NOUN 20 spray VariantOf=?esperey
 =المان	?elemAn NOUN 85 element | ?AlmAn PROPN 15 Germany
-=یادمان	yAdmAn NOUN 80 memorial | yAdemAn NOUN 20 our_memory
+=یادمان	yAdmAn NOUN 80 memorial | yAdemAn NOUN 20 our_memory Clitic=1Plur,CliticRole=Poss
 =دوگانگی	dogAnegi NOUN 70 duality | dugAnegi NOUN 30 duality VariantOf=dogAnegi
 =ولش	velS PROPN 60 Welsh,_Welch | veleS ADJ 40c leave_it,_let_go_of_it
 =رسی	rosi ADJ 85 of_clay | resi VERB 15l you_arrive VerbForm=Fin,Person=2,Number=Sing,Mood=Sub
@@ -1917,7 +1909,6 @@
 =حاتم	hAtam PROPN 100 Hatam_(name)
 =امویان	?omaviyAn PROPN 100 the_Umayyads
 =مسکو	mosko PROPN 100 Moscow
-=کشتی	keSti NOUN 57 ship | koSti NOUN 32 wrestling | kaSti NOUN 6 ship VariantOf=keSti | koSti VERB 5 you_killed VerbForm=Fin,Tense=Past,Mood=Ind,Person=2,Number=Sing,Polarity=Pos
 =المان‌های	?elemAnhA NOUN 100 elements Ezafe=ye
 =همجنس‌گرایی	hamjensgerAyi NOUN 88 homosexuality | hamjensgarAyi NOUN 12 homosexuality VariantOf=hamjensgerAyi
 =همجنسگرایی	hamjensgerAyi NOUN 88 homosexuality | hamjensgarAyi NOUN 12 homosexuality VariantOf=hamjensgerAyi
@@ -1984,7 +1975,7 @@
 =برندسازی	berandsAzi NOUN 100 branding
 =کنفدراسیون‌ها	konfederAsiyonhA NOUN 100 confederations
 =حسام	hesAm PROPN 98 Hesam_(man's_name);_sword | hosAm PROPN 2l sword VariantOf=hesAm
-=بدوی	badavi ADJ 97 Bedouin,_primitive | bedavi VERB 3 (that)_you_run Person=2,Number=Sing,Mood=Sub
+=بدوی	badavi ADJ 97 Bedouin,_primitive | bedavi VERB 3 (that)_you_run Person=2,Number=Sing,Mood=Sub,VerbForm=Fin,Tense=Pres
 =لوور	luvr PROPN 100 Louvre
 =سدیم	sodiyom NOUN 100 sodium
 =نوامبر	novAmbr PROPN 75 November | novambr PROPN 25 November VariantOf=novAmbr
@@ -2013,6 +2004,31 @@
 =بتل	batel PROPN 100 Battle_(in_names,_games)
 =ماهیت	mAhiyyat NOUN 100 nature,_essence
 =موروثی	mowrusi ADJ 95 hereditary | murusi ADJ 5 hereditary VariantOf=mowrusi
+=بخوان	bexAn VERB 65 read!_(command) VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | bexAn VERB 35c that_they_want VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Sub
+=نخوان	naxAn VERB 60 do_not_read! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp,Polarity=Neg | naxAn VERB 40c that_they_do_not_want VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Sub,Polarity=Neg
+=کشتی	keSti NOUN 55 ship | koSti NOUN 31 wrestling | kaSti NOUN 6 ship VariantOf=keSti | koSti VERB 8 you_killed VerbForm=Fin,Tense=Past,Mood=Ind,Person=2,Number=Sing,Polarity=Pos
+=کره	kore NOUN 72 Korea,sphere | kare NOUN 18 butter | korre NOUN 10 foal
+سر	sar NOUN 86 head | serr NOUN 11 secret | ser NOUN 1.2 numb,Sir | sor NOUN 0.8 slippery
+بعد	ba?d ADV 96 after | bo?d NOUN 4 dimension
+علم	?elm NOUN 95 science | ?alam NOUN 5 banner
+=قبل	qabl ADV 97 before | qebal NOUN 3 regard
+=خیر	xeyr INTJ 97 no,good | xayyer ADJ 3 charitable
+=می	mi PART 95 verbal_prefix | mey NOUN 4 wine | me NOUN 1 May
+=رویم	ravim VERB 90 we_go VerbForm=Fin,Tense=Pres,Mood=Ind,Person=1,Number=Plur,Polarity=Pos | ruyam ADP 10 on_me Clitic=1Sing,CliticRole=Poss
+=رویت	ro?yat NOUN 73 sighting | ruyat ADP 27 on_you,your_face Clitic=2Sing,CliticRole=Poss
+=رویمان	ruyemAn ADP 100 on_us,our_faces Clitic=1Plur,CliticRole=Poss
+=رویتان	ruyetAn ADP 100 on_you,your_faces Clitic=2Plur,CliticRole=Poss
+=رویشان	ruyeSAn ADP 100 on_them,their_faces Clitic=3Plur,CliticRole=Poss
+=روت	rut ADP 100c on_you,your_face Clitic=2Sing,CliticRole=Poss
+=رومون	rumun ADP 100c on_us,our_faces Clitic=1Plur,CliticRole=Poss
+=روتون	rutun ADP 100c on_you,your_faces Clitic=2Plur,CliticRole=Poss
+=روشون	ruSun ADP 100c on_them,their_faces Clitic=3Plur,CliticRole=Poss
+=بگذره	begzare VERB 60c that_it_passes VerbForm=Fin,Tense=Pres,Mood=Sub,Person=3,Number=Sing | begozare VERB 30c that_it_passes VerbForm=Fin,Tense=Pres,Mood=Sub,Person=3,Number=Sing,VariantOf=begzare | bogzare VERB 10c that_it_passes VerbForm=Fin,Tense=Pres,Mood=Sub,Person=3,Number=Sing,VariantOf=begzare
+=وایسین	vAysin VERB 100c wait!_(plural) VerbForm=Fin,Tense=Pres,Mood=Sub,Person=2,Number=Plur
+=خوای	xAy VERB 100c you_want_(after_mi) VerbForm=Fin,Tense=Pres,Mood=Ind,Person=2,Number=Sing
+=خواید	xAyd VERB 100c you_want_(after_mi) VerbForm=Fin,Tense=Pres,Mood=Ind,Person=2,Number=Plur
+=بسا	basA ADV 100 many_a,_perhaps
+=حر	hor PROPN 80 free;_Hurr_(name) | harr NOUN 20 heat
 =نیوجرسی	niyujersi PROPN 100 New_Jersey
 =آلفا	?AlfA NOUN 100 alpha
 =تایم	tAym NOUN 100 time_(Time_magazine,_half-time)

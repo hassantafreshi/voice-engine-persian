@@ -64,6 +64,10 @@ class Cand:
     liaison: bool = False                    # loses its glottal stop after a word: «(حجت) الاسلام»
     feats: dict[str, str] = field(default_factory=dict)
     feats_w: float = -1.0
+    cut: dict[str, float] = field(default_factory=dict)      # from the likeliest analysis that cuts the word into two
+    cut_w: float = -1.0
+    built: Analysis | None = None            # the likeliest stem with an ending that sounds so
+    copula: Analysis | None = None           # the word as "it is …" («آبه», «کتابه»), where that is likely enough
 
     @property
     def best_phones(self) -> str:
@@ -226,12 +230,26 @@ class Pool:
                 or a.feats.get("Clitic") == "2Sing" and old.count > 10 * a.weight                       # «مراقبت» is no "your"
                 or a.register == COLLOQUIAL and old.count > 100 * a.weight and a.pos not in ("PRON", "DET", "ADV"))      # «متحده» no "is united"
             c = self.add(a.phones, a.pos, a.weight, "morph", a.source, a.register, None if own else a.feats)
+            if a.cut and a.weight > c.cut_w:
+                c.cut, c.cut_w = a.cut, a.weight
+            if a.source == "morph:noun" and (c.built is None or a.weight > c.built.weight):
+                c.built = a
             if not own and a.weight >= c.feats_w:
                 c.lemma = a.lemma
             if a.sense and not c.sense and (not own or a.feats.get("Number") == "Plur" or a.feats.get("Ye")):       # «بازیکنان» is listed, unexplained
                 c.sense = "-i form of: " + a.sense if own and a.feats.get("Ye") else a.sense
             if "VariantOf" in a.feats and not c.variant_of:
                 c.variant_of = a.feats["VariantOf"]
+
+    def spoken_is(self, analyses: Iterable[Analysis]) -> None:
+        """«آبه» is a word of its own and also "it is water". A spelling keeps the second meaning beside the first
+        unless the word is much more frequent than its stem lets one expect of a sentence («خانه» is no "he is a khan")."""
+        for a in analyses:
+            c = self.cands.get((self._heard(self.key(a.phones)), ""))
+            if c is None or c.copula is not None and c.copula.weight >= a.weight:
+                continue
+            if c.feats.get("CliticRole") == "Cop|Def" or a.weight > max(0.05, 0.3 * (c.weight - c.morph)):
+                c.copula = a
 
     def settle_finite(self) -> None:
         """A dictionary or the corpus says "miravad" without saying which form it is. If the generator knows the

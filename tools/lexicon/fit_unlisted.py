@@ -2,106 +2,197 @@
 
     python tools/lexicon/fit_unlisted.py [--data src/pve/data]
 
-Gold, two kinds that count the same: the words of own.tsv (names and loan words, frequent today), read by a lexicon without
-own.tsv and with a guesser that has not seen the word (five folds); and the words that only wiktionary.tsv has (Arabic and
-literary words), read by a lexicon without it. For every word that has to be weighed the candidates compete in one softmax.
-Prints the weights; paste them.
+Every word with a known reading is hidden in turn, in all its spellings, from the published shards and the hand-written file,
+and read with a guesser that has not seen it (five folds). Four kinds of words, each with its own say:
+
+    parts   its letters fall into listed parts, and it is said as they are («کمرشکن», «غیررسمی», «مقصودمان»)
+    other   its letters fall into listed parts by chance («کامران»)
+    own     the words of own.tsv: names and loan words, frequent today
+    old     the words that only wiktionary.tsv has: Arabic and literary words
+
+For each word that has to be weighed the candidates compete in one softmax. One half of the words is fitted, on the other half
+the accuracy is measured. Prints the weights; paste them.
 """
 from __future__ import annotations
 
 import argparse
 import sys
 import tempfile
+import zlib
+from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from scipy.optimize import minimize  # type: ignore[import-untyped]
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools" / "lexicon")]
-from train_guess import OWN_WEIGHT, fold_of, train, words
+from train_guess import OWN_WEIGHT, train, words
 
-from pve.lexicon import SHARDS, Lexicon
+from pve.lexicon import SHARDS, Lexicon, compounds, nouns
 from pve.lexicon import lexicon as module
 from pve.lexicon.guess import RuleGuesser
-from pve.lexicon.pool import loose
+from pve.lexicon.pool import NAMES, loose
+from pve.lexicon.spelling import ZWNJ
 
-NAMES = list(module._UNLISTED)
-LOCAL = ("own", "moein", "dehkhoda", "names")          # published weights are made from published data
+FEATURES = list(module._UNLISTED)
+LOCAL = ("moein", "dehkhoda", "names")                 # published weights are made from published data
+SAY = {"parts": 2.5, "other": 0.4, "own": 0.8, "old": 0.5}
 FOLDS = 5
 
 
 def key(phones: str) -> str:
-    return loose(phones).replace("ow", "o")
+    return loose(phones).replace("ow", "o").replace("?", "")
 
 
-class Recorder(Lexicon):
+def bare(word: str) -> str:
+    return word.replace(ZWNJ, "").replace("آ", "ا").replace("ئ", "ی")
+
+
+def fold_of(word: str) -> int:
+    return zlib.crc32(word.replace(ZWNJ, "")[:5].encode()) % FOLDS
+
+
+class Veil:
+    """A shard in which one word cannot be found. The gazetteer is left open: it is no list of words but evidence to be weighed."""
+
+    def __init__(self, shard, lex: Hiding) -> None:
+        self.shard, self.lex, self.info = shard, lex, shard.info
+
+    def get(self, word: str):
+        return [] if bare(word) == self.lex.hidden and self.info.name not in NAMES else self.shard.get(word)
+
+    def __contains__(self, word: str) -> bool:
+        return bool(self.get(word))
+
+
+class Hiding(Lexicon):
+    hidden = ""
     seen = None
+
+    def __init__(self, *a, **kw) -> None:
+        super().__init__(*a, **kw)
+        self.shards = [Veil(s, self) for s in self.shards]                 # type: ignore[misc]
 
     def _signs(self, *a):
         self.seen = super()._signs(*a)
         return self.seen
 
+    def ask(self, word: str):
+        self.hidden, self.seen = bare(word), None
+        spellings = {word, word.replace(ZWNJ, "")}
+        tables: tuple[dict[str, Any], ...] = (self.curated, self.glosses, self.related)
+        gone = [(t, w, t.pop(w)) for t in tables for w in spellings if w in t]
+        closed = spellings & self.closed
+        self.closed -= closed
+        try:
+            return self._known_uncached(word)
+        finally:
+            self.closed |= closed
+            self.hidden = ""
+            for t, w, x in gone:
+                t[w] = x
 
-def collect(lex: Recorder, golds: list[tuple[str, set[str]]], data: list, weighed: list[int]) -> None:
-    for word, gold in golds:
-        lex.seen = None
-        lex._known_uncached(word)
-        if lex.seen:
-            weighed[0] += 1
-            y = np.array([key(c.best_phones) in gold for c, _ in lex.seen])
-            if y.any():
-                data.append((np.array([[f.get(n, 0.0) for n in NAMES] for _, f in lex.seen]), y))
+
+def golds(data: Path, lex: Lexicon) -> dict[str, dict[str, set[str]]]:
+    """kind -> word -> the sounds that count as right."""
+    own, wiki, cc0 = ({w: [e for e in es if e.weight > 0] for w, es in words(data / f"{n}.tsv")} for n in ("own", "wiktionary", "cc0"))
+    out: dict[str, dict[str, set[str]]] = {k: {} for k in SAY}
+    for w, es in own.items():
+        real = [e for e in es if e.weight >= 3 and "Part" not in e.feats]
+        if real:
+            best = max(real, key=lambda e: e.weight).phones
+            out["own"][w] = {key(e.phones) for e in es if e.phones == best or e.feats.get("VariantOf") == best}
+    out["old"] = {w: {key(e.phones) for e in es} for w, es in wiki.items() if es and w not in own and w not in cc0 and w not in lex.curated}
+    frequent = dict(out["own"])
+    for w, es in cc0.items():
+        best_entry = max(es, key=lambda e: e.weight, default=None)
+        if w not in frequent and best_entry and best_entry.weight >= max(3, 0.7 * sum(e.weight for e in es)):
+            frequent[w] = {key(e.phones) for e in wiki[w]} if wiki.get(w) else {key(best_entry.phones)}
+    listed = own.keys() | wiki.keys() | cc0.keys() | lex.curated.keys()
+    for w, right in frequent.items():
+        if len(w) > 4 and w not in lex.curated and not lex.verbs.analyse(w):
+            sums = _sums(w, lex, listed)
+            if sums:
+                out["parts" if right & sums else "other"][w] = right
+    return out
+
+
+def _sums(word: str, lex: Lexicon, listed: set[str]) -> set[str]:
+    """What the word would sound like as the sum of two listed parts; empty if it cannot be cut into such parts."""
+    out: set[str] = set()
+
+    def said(part: str) -> set[str]:
+        return {a.phones for a in lex._base(part)} if part in listed else set()
+
+    for k in range(2, len(word)):
+        a, b = word[:k].rstrip(ZWNJ), word[k:].lstrip(ZWNJ)
+        if word[k - 1] == ZWNJ or len(a) < 2 or not b:
+            continue
+        if a in listed:
+            out |= {key(x.phones) for x in nouns.analyse(word, lambda s, a=a: lex._base(s) if s == a else ())}      # type: ignore[misc]
+        first = {p for let, p, _ in compounds.PREFIXES if let == a} | (said(a) if len(a) > 2 else set())
+        last = {x.phones for x in lex._suffixoids.get(b, ())} | {p for let, p, _ in compounds.SUFFIXES if let == b and len(b) > 2}
+        last |= said(b) if len(b) > 2 else set()
+        out |= {key(x + link + y) for x in first for y in last for link in ("", "e", "o")}
+    return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=ROOT / "src" / "pve" / "data")
-    ap.add_argument("--own-weight", type=int, default=OWN_WEIGHT, help="how often the guesser sees the own words")
     a = ap.parse_args()
-    cc0, own = list(words(a.data / "cc0.tsv")), list(words(a.data / "own.tsv"))
     shards = [n for n, s in SHARDS.items() if s.default and n not in LOCAL]
-    golds: dict[int, list] = {k: [] for k in range(FOLDS)}
-    for word, entries in own:
-        real = [e for e in entries if e.weight >= 3 and "Part" not in e.feats]
-        if real:
-            best = max(real, key=lambda e: e.weight).phones
-            golds[fold_of(word, FOLDS)].append((word, {key(e.phones) for e in entries if e.phones == best or e.feats.get("VariantOf") == best}))
-    modern: list = []
-    literary: list = []
-    n_modern, n_literary = [0], [0]
+    gold = golds(a.data, Lexicon(a.data, shards=shards))
+    cc0, own = list(words(a.data / "cc0.tsv")), list(words(a.data / "own.tsv"))
+    data: dict[str, list] = defaultdict(list)
+    weighed: Counter[str] = Counter()
+    tried: Counter[str] = Counter()
+    first: Counter[str] = Counter()
+    flagged: Counter[str] = Counter()
     with tempfile.TemporaryDirectory() as d:
-        path = Path(d) / "guess.tsv"
         for k in range(FOLDS):
-            train(cc0 + [r for r in own if fold_of(r[0], FOLDS) != k] * a.own_weight, path)
-            collect(Recorder(a.data, shards=shards, guesser=RuleGuesser(path)), golds[k], modern, n_modern)
-        train(cc0 + own * a.own_weight, path)
-        lex = Recorder(a.data, shards=[n for n in SHARDS if n in ("own", "cc0", "geonames")], guesser=RuleGuesser(path))
-        known = {w for w, _ in cc0} | {w for w, _ in own} | set(lex.curated)
-        rest = [(w, {key(e.phones) for e in es}) for w, es in words(a.data / "wiktionary.tsv") if w not in known]
-        collect(lex, rest, literary, n_literary)
-    kinds = [(modern, n_modern[0]), (literary, n_literary[0])]
+            path = Path(d) / f"{k}.tsv"
+            train([r for r in cc0 + own * OWN_WEIGHT if fold_of(r[0]) != k], path)
+            lex = Hiding(a.data, shards=shards, guesser=RuleGuesser(path))
+            for kind, wanted in gold.items():
+                for w, right in wanted.items():
+                    if fold_of(w) != k:
+                        continue
+                    known = lex.ask(w)
+                    if zlib.crc32(w.encode()) % 2 == 0:
+                        good = key(known.readings[0].phones) in right
+                        tried[kind] += 1
+                        first[kind] += good
+                        flagged[kind] += not good and "W-GUESS" in known.flags
+                    elif lex.seen:
+                        weighed[kind] += 1
+                        y = np.array([key(c.best_phones) in right for c, _ in lex.seen])
+                        if y.any():
+                            data[kind].append((np.array([[f.get(n, 0.0) for n in FEATURES] for _, f in lex.seen]), y))
 
     def loss(t: np.ndarray) -> tuple[float, np.ndarray]:
         total, grad = 0.0, np.zeros(len(t))
-        for data, _ in kinds:
-            for x, y in data:
+        for kind, rows in data.items():
+            say = SAY[kind] / weighed[kind]
+            for x, y in rows:
                 s = x @ t
                 p = np.exp(s - s.max())
                 p /= p.sum()
                 q = p * y
-                total -= np.log(q.sum()) / len(data)
-                grad -= (q / q.sum() - p) @ x / len(data)
-        return total + 0.004 * t @ t, grad + 0.008 * t
+                total -= say * np.log(q.sum())
+                grad -= say * (q / q.sum() - p) @ x
+        return total + 0.0005 * t @ t, grad + 0.001 * t
 
-    def first(t: np.ndarray) -> str:
-        return " / ".join(f"{sum(bool(y[(x @ t).argmax()]) for x, y in data) / n:.1%}" for data, n in kinds)
-
-    now = np.array([module._UNLISTED[n] for n in NAMES])
-    fit = minimize(loss, now, jac=True, method="L-BFGS-B")
-    print(f"own / Wiktionary: {n_modern[0]} / {n_literary[0]} words weighed; right one among the candidates "
-          f"{len(modern) / n_modern[0]:.1%} / {len(literary) / n_literary[0]:.1%}; first {first(now)} -> {first(fit.x)}")
-    print({n: round(float(v), 2) for n, v in zip(NAMES, fit.x)})
+    now = np.array([module._UNLISTED[n] for n in FEATURES])
+    fit = minimize(loss, now, jac=True, method="L-BFGS-B", options={"maxiter": 400})
+    for kind, rows in data.items():
+        a0, a1 = (sum(bool(y[(x @ t).argmax()]) for x, y in rows) / weighed[kind] for t in (now, fit.x))
+        n = tried[kind]
+        print(f"{kind:6} fitted on {weighed[kind]:5} words, first of the weighed {a0:.1%} -> {a1:.1%}; other half, with the weights in "
+              f"the file: {n:5} words, first {first[kind] / n:.1%}, of the wrong ones flagged {flagged[kind] / max(1, n - first[kind]):.0%}")
+    print({n: round(float(v), 2) for n, v in zip(FEATURES, fit.x, strict=True)})
 
 
 if __name__ == "__main__":

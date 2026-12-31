@@ -8,7 +8,7 @@ written form in every possible way and returns all analyses, so «ببرم» giv
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .spelling import ZWNJ
@@ -24,6 +24,7 @@ class Analysis:
     register: str = ""
     source: str = "morph:verb"
     sense: str = ""
+    cut: dict[str, float] = field(default_factory=dict)      # how good the cut into two words is (compounds.py), for `_UNLISTED`
 
 
 @dataclass(slots=True, frozen=True)

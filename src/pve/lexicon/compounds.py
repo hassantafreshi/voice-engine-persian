@@ -22,7 +22,7 @@ SUFFIXES = (
     ("گاه", "gAh", "NOUN"), ("ستان", "estAn", "NOUN"), ("دان", "dAn", "NOUN"), ("زار", "zAr", "NOUN"), ("کده", "kade", "NOUN"),
     ("مند", "mand", "ADJ"), ("ناک", "nAk", "ADJ"), ("گر", "gar", "NOUN"), ("کار", "kAr", "NOUN"), ("چی", "Ci", "NOUN"),
     ("بان", "bAn", "NOUN"), ("وار", "vAr", "ADJ"), ("انه", "Ane", "ADJ"), ("ین", "in", "ADJ"), ("ینه", "ine", "ADJ"),
-    ("ور", "var", "ADJ"), ("سار", "sAr", "NOUN"), ("فام", "fAm", "ADJ"), ("گون", "gun", "ADJ"), ("گونه", "gune", "ADJ"),
+    ("ور", "var", "ADJ"), ("سار", "sAr", "NOUN"), ("فام", "fAm", "ADJ"), ("گون", "gun", "ADJ"), ("گونه", "gune", "ADJ"), ("گانه", "gAne", "ADJ"), ("گار", "egAr", "NOUN"),
     ("شناس", "SenAs", "NOUN"), ("شناسی", "SenAsi", "NOUN"), ("نامه", "nAme", "NOUN"), ("خانه", "xAne", "NOUN"),
     ("ایسم", "ism", "NOUN"), ("یسم", "ism", "NOUN"), ("یست", "ist", "NOUN"), ("چه", "Ce", "NOUN"), ("ک", "ak", "NOUN"),
     ("یت", "iyyat", "NOUN"), ("پور", "pur", "PROPN"), ("زاده", "zAde", "PROPN"), ("نژاد", "neZAd", "PROPN"),
@@ -47,6 +47,17 @@ def _shared(options: list[Analysis], n: int) -> list[tuple[Analysis, float]]:
     return [(a, a.weight / total) for a in top]
 
 
+def _cut(first: int, last: int, share: float, *weights: float, kind: str = "") -> dict[str, float]:
+    """What speaks for a border: long parts, frequent parts, and no doubt about how the parts are read."""
+    short, rare = min(first, last), min(weights)
+    out = {"share": max(-5.0, math.log(max(share, 1e-3))), "rare": min(5.0, max(0.0, math.log(30.0 / max(rare, 0.01))))}
+    if short < 4:
+        out["short" if short < 3 else "three"] = 1.0
+    if kind:
+        out[kind] = 1.0
+    return out
+
+
 def _glue(a: str, b: str, tight: bool = False) -> str:
     """Join two readings. A glottal stop between a consonant and a vowel stays in a loose compound
     (xoS?axlAq) and goes in a tight one (?exterA?Amiz keeps it only after a vowel)."""
@@ -66,16 +77,16 @@ def derived(word: str, find: Find) -> list[Analysis]:
         head = word[: -len(let)]
         zw = head.endswith(ZWNJ)
         head = head.rstrip(ZWNJ)
-        if not zw and (len(head) < 3 or let in ("ک", "ین")) and let not in ("گاه", "ستان", "نامه", "خانه", "مند", "ناک"):
+        if not zw and (len(head) < 3 or let in ("ک", "ین")) and let not in ("گاه", "ستان", "نامه", "خانه", "مند", "ناک", "کده", "بان"):
             continue
         for st, share in _shared(find(head), 3):
-            if st.pos in ("VERB", "PRON", "NUM") and not zw:
+            if st.pos in ("VERB", "PRON", "NUM") and not zw and (let, st.pos) != ("گانه", "NUM"):
                 continue
             p = ph[1:] if let == "ستان" and st.phones[-1:] in tuple("aeoAiu") else ph
             if let == "یت" and st.phones[-1:] == "i":
                 p = "yat"
             out.append(Analysis(_glue(st.phones, p, True), pos, word, {"Derived": let}, share * 0.02 * st.weight ** 0.5 * (1 if zw else 0.3),
-                                st.register, "morph:derived"))
+                                st.register, "morph:derived", cut=_cut(len(head), 9, share, st.weight, kind="suffix" if len(let) > 2 else "")))
     for let, ph, pos in PREFIXES:
         if not word.startswith(let) or len(word) - len(let) < 3:
             continue
@@ -88,7 +99,8 @@ def derived(word: str, find: Find) -> list[Analysis]:
             if st.pos == "VERB" and st.feats.get("VerbForm") == "Fin":
                 continue
             out.append(Analysis(_glue(ph, st.phones), pos, word, {**st.feats, "Derived": let + "-"},
-                                share * 0.02 * st.weight ** 0.5 * (1 if zw else 0.3), st.register, "morph:derived"))
+                                share * 0.02 * st.weight ** 0.5 * (1 if zw else 0.3), st.register, "morph:derived",
+                                cut=_cut(9, len(rest), share, st.weight, kind="prefix3" if len(let) > 2 else "prefix")))
     return out
 
 
@@ -97,13 +109,22 @@ _CUT = frozenset(re.split(" ", "شیشه چوب آهن سنگ کاغذ فلز پ
                  "کیف سر میوه یونجه علف درخت ام‌دی‌اف"))
 
 
+# What is killed (کشتن), not pulled (کشیدن): «نسل‌کشی» naslkoSi, but «نقشه‌کش» naqSekeS, «زحمت‌کش» zahmatkeS.
+_KILLED = frozenset(re.split(" ", "نسل آدم مردم انسان خود دیگر برادر خواهر پدر مادر فرزند پسر دختر زن مرد شوهر همسر بچه کودک نوزاد یهودی مسلمان شیعه دشمن گاو گوسفند خر اسب "
+                    "سگ گربه گرگ شیر ببر پلنگ خرس مار موش اژدها دیو غول مگس حشره آفت پشه سوسک ساس شپش کک مورچه ماهی نهنگ میکروب باکتری ویروس قارچ علف انگل "
+                    "اسپرم جلبک هیولا زامبی خوک شتر فیل قهرمان وقت مهمان شاه"))
+# second half -> what the first half has to be, the stem and its verb if it is, the stem and its verb if not
+_STEMS = {"بر": (_CUT, ("bor", "بریدن"), ("bar", "بردن")), "کش": (_KILLED, ("koS", "کشتن"), ("keS", "کشیدن"))}
+
+
 def _agent(first: str, last: str) -> list[tuple[Analysis, float]]:
-    """«بر» as the second half of a compound is a verb stem, never the preposition."""
-    if last not in ("بر", "بری"):
+    """«بر» and «کش» as the second half of a compound are verb stems, never the preposition; the first half tells which."""
+    if last.removesuffix("ی") not in _STEMS:
         return []
-    ye, pos = ("i", "NOUN") if last == "بری" else ("", "NOUN")
-    bor = 0.95 if first in _CUT else 0.05
-    return [(Analysis("bor" + ye, pos, "بریدن", {}, 3.0), bor), (Analysis("bar" + ye, pos, "بردن", {}, 3.0), 1 - bor)]
+    ye = "i" if last[-1] == "ی" else ""
+    firsts, this, other = _STEMS[last.removesuffix("ی")]
+    p = 0.95 if first in firsts else 0.05
+    return [(Analysis(ph + ye, "NOUN", verb, {"Suffixoid": "1"}, 3.0), q) for (ph, verb), q in ((this, p), (other, 1 - p))]
 
 
 def by_zwnj(word: str, find: Find, tail: Find) -> list[Analysis]:
@@ -183,21 +204,27 @@ def periphrastic(word: str, read: Callable[[str], Iterable[Reading]]) -> list[An
     return out
 
 
+# Written alone these end in no vowel («غیر» qeyr), as a first half they do; and -estAn is no setAn "take!", -emAn no mAn.
+_LINKED = frozenset(let for let, ph, _ in PREFIXES if ph[-1] == "e")
+_ENDINGS = frozenset(("ستان", "مان", "تان", "شان", "ست"))
+
+
 def by_split(word: str, find: Find, tail: Find) -> list[Analysis]:
     """«دانشنامه»: two known words written as one. The last resort before guessing."""
     out: list[Analysis] = []
     for k in range(2, len(word) - 1):
-        if word[k - 1] == ZWNJ or word[k] == ZWNJ:
+        if word[k - 1] == ZWNJ or word[k] == ZWNJ or word[:k] in _LINKED or word[k:] in _ENDINGS:
             continue
         for x, p in _shared(find(word[:k]), 2):
-            for y, q in _shared(tail(word[k:]), 2):
+            for y, q in _agent(word[:k], word[k:]) or _shared(tail(word[k:]), 2):
                 if x.weight < 1 or y.weight < 0.3 or min(k, len(word) - k) < 3 and x.weight * y.weight < 400:
                     continue
                 a = _pair(word, x, y, "", 0.0005 * p * q * min(k, len(word) - k))
                 a.source = "morph:split"
+                a.cut = _cut(k, len(word) - k, p * q, x.weight, 30.0 if "Suffixoid" in y.feats else y.weight, kind="stem" if "Suffixoid" in y.feats else "")
                 out.append(a)
     out.sort(key=lambda a: -a.weight)
-    return out[:4]
+    return out[:6]
 
 
 def _pair(word: str, x: Analysis, y: Analysis, link: str, k: float) -> Analysis:

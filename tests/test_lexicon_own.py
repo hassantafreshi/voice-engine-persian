@@ -404,3 +404,57 @@ def test_the_main_reading_comes_before_its_variant(lex, word, phones):
 @pytest.mark.parametrize("word", ["ارثیه_ای", "هوایت_ای", "زیباست_ای", "ابزارهای_ای_اف_ال", "عصای_ای_تی_سی", "_", "_ای", "کتاب_", "_کتاب", "کتاب__ها"])
 def test_no_place_of_the_half_space_crashes(lex, word):
     assert isinstance(lex.readings(z(word)), list)
+
+
+# ------------------------------------------------------------------------------- words that nobody lists, forms and their grammar
+@pytest.mark.parametrize("word, phones", [
+    ("کمرشکن", "kamarSekan"), ("قندشکن", "qandSekan"), ("غیردیجیتال", "qeyredijitAl"), ("مقصودمان", "maqsudemAn"), ("ضدویروس", "zeddevirus"),
+    ("آدم_کشی", "?AdamkoSi"), ("نفت_کش", "naftkeS"), ("کاغذ_بر", "kAqazbor"), ("گردو_شکن", "gerduSekan"),
+])
+def test_known_parts_beat_a_guess(lex, word, phones):
+    assert loose(lex.readings(word.replace("_", "\u200c"))[0].phones) == loose(phones)
+
+
+def test_a_loan_word_is_reported_as_a_guess(lex):
+    for word in ("بلاکچین", "فریلنسر"):
+        assert "W-GUESS" in lex._known(word).flags
+
+
+@pytest.mark.parametrize("person, words", [
+    ("1Sing", "برایم رویم زیرم برام بهم ازم"), ("2Sing", "برایت رویت زیرت روت برات بهت ازت"), ("3Sing", "برایش رویش روش زیرش براش بهش ازش"),
+    ("1Plur", "برایمان رویمان زیرمان رومون برامون"), ("2Plur", "برایتان رویتان زیرتان روتون براتون"),
+    ("3Plur", "برایشان رویشان زیرشان روشون براشون"),
+])
+def test_prepositions_with_a_pronoun(lex, person, words):
+    for word in words.split():
+        rs = [r for r in lex.readings(word) if r.pos == "ADP" and r.feats.get("Clitic") == person]
+        assert rs and rs[0].feats["CliticRole"].startswith("Poss"), word
+
+
+def test_it_is(lex):
+    for word, share in (("آبه", 0.1), ("کتابه", 0.1), ("خوبه", 1.1)):
+        found = [r for r in lex.readings(word) if (r.feats.get("Clitic"), r.feats.get("CliticRole")) == ("3Sing", "Cop")]
+        assert len(found) == 1 and math.exp(found[0].scores["lex"]) < share, word
+    assert not any("Clitic" in r.feats for r in lex.readings("خانه"))
+
+
+def test_every_personal_form_has_its_person(lex):
+    words = "بخوان نخوان برو بیا بنویس بشین پاشو شوی گردم نامند برانگیخت به_دست_آورد رسانده_اند بگذره اند ام بروند نرویم"
+    for word in words.split():
+        r = next(r for r in lex.readings(word.replace("_", "\u200c")) if r.pos in ("VERB", "AUX"))
+        assert r.feats.get("Person") and r.feats.get("Number") and r.feats.get("Mood"), word
+    imperative = lex.readings("بخوان")[0]
+    assert (imperative.feats["Mood"], imperative.feats["Person"], imperative.feats["Number"]) == ("Imp", "2", "Sing")
+
+
+def test_another_word_is_no_variant(lex):
+    on_him = next(r for r in lex.readings("برش") if r.phones == "bareS")
+    assert "VariantOf" not in on_him.feats and on_him.feats["Clitic"] == "3Sing"
+    butter = next(r for r in lex.readings("کره_ها".replace("_", "\u200c")) if r.phones == "karehA")
+    assert "VariantOf" not in butter.feats
+
+
+@pytest.mark.parametrize("word, second", [("کره", "korre"), ("کره_اش", "korre?aS"), ("سر", "serr"), ("کشتی", "koSti")])
+def test_well_known_second_words_stay_within_reach(lex, word, second):
+    rs = lex.readings(word.replace("_", "\u200c"))
+    assert rs[0].scores["lex"] - max(r.scores["lex"] for r in rs if r.phones == second) < 2.2
