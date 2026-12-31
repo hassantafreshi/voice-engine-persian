@@ -3,8 +3,9 @@
 The conventions are those of its training labels (github.com/mallahyari/tiny-ava, PersianPhonemeMapper.kt): one token
 per phone, `<sp>` between words but not after a mark, no glottal stop at the start of a word, the vowel /o/ alone for
 "ow", a stress id for every token: 1 on one vowel of every word, 2 on the vowel of an ezafe. Its labels put the 1 on the
-last vowel always; the true place is given here, which made the prefix of a verb 0.8 to 1.2 semitones higher and cost
-no accuracy (tools/synth/measure.py stress). A word without stress of its own keeps the label the model was trained with.
+last vowel always; the true place is given here, which made the prefix of a verb 1.1 semitones higher with parisa and
+hardly changed it (0.2) with mana (tools/synth/measure.py stress, about 20 verbs). A word
+without stress of its own keeps the label the model was trained with.
 
 The voice sometimes says the usual reading of a frequent word whatever the phones say. `Variant` is the cure that was
 found by trying (tools/synth/calibrate.py): the same phones with the stress id elsewhere, or with a word gap of length

@@ -4,7 +4,7 @@
 
 A voice trained on read text says the usual reading of a frequent spelling when it is told a rarer one, because the
 phones resemble the usual word. First whole endings are tried (-aS, -at ...: an open class), then single words. A form
-is chosen on two carrier sentences (FRAMES) and kept only when it is also better on two others (ACCEPT); an ending is
+is chosen on some carrier sentences (FRAMES) and kept only when it is also better on two others (ACCEPT); an ending is
 chosen, kept and reported on different words as well. The last lines say what the table does on sentences that decided
 nothing (HELD_OUT). With several recognisers in PVE_VERIFIER the first one decides and the others report.
 """
@@ -42,7 +42,8 @@ ENOUGH = 1.0                                       # nats: a form must win by th
 def generic(kind: str, ending: str) -> list:
     v = ENDINGS[ending]
     if kind == "piper":
-        return [Form(cut=(v + 1,)), Form(cut=(v,)), Form(cut=(v - 1,)), Form(cut=(v, v + 1)), Form(cut=(v - 1, v + 1)), Form(bare=True)]
+        return [Form(cut=(v + 1,)), Form(cut=(v,)), Form(cut=(v - 1,)), Form(cut=(v, v + 1)), Form(cut=(v - 1, v + 1)), Form(bare=True),
+                Form(seam=","), Form(cut=(v - 1,), seam=","), Form(cut=(v - 1, v + 1), seam=",")]
     out = [Variant(None, c) for c in ((v + 1,), (v,), (v - 1,), (v, v + 1), (v - 1, v + 1))]
     return out + [Variant(((v, 2),)), Variant(((v, 1),)), Variant(((v, 1),), (v + 1,)), Variant(((v, 1),), (v,)), Variant((), (v,)), Variant(())]
 
@@ -73,10 +74,11 @@ def endings(b: Bench, items: list, n: int) -> dict:
         if base >= 0.95:
             print(f"-{e}: {100 * base:.0f} % as asked, nothing to do", flush=True)
             continue
-        found = max(generic(b.voice.kind, e), key=lambda f: rate(f, choose, FRAMES))
+        clear = lambda f, xs=choose: float(np.mean([min(max(m, -3.0), 3.0) for x in xs for m in b.margins(x, f, FRAMES)]))
+        found = max(generic(b.voice.kind, e), key=clear)             # by how clearly it is said: the rates of good forms are alike
         before, after = rate(None, test, ACCEPT), rate(found, test, ACCEPT)
         print(f"-{e}: {100 * base:.0f} %; on other words and sentences {100 * before:.0f} -> {100 * after:.0f} % with {found.json()}", flush=True)
-        if after > before + 0.03:
+        if after > before + 0.05:                                     # less can be chance with so few words
             out["~" + e] = found
     return out
 

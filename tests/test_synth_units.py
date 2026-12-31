@@ -42,7 +42,7 @@ NONE: dict = {}
 def test_the_measuring_sentences_are_kept_apart(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "tools" / "synth"))
     import common
-    assert len({*common.FRAMES, *common.ACCEPT, *common.HELD_OUT}) == 6
+    assert len({*common.FRAMES, *common.ACCEPT, *common.HELD_OUT}) == len(common.FRAMES + common.ACCEPT + common.HELD_OUT)
     source = (Path(__file__).parents[1] / "tools" / "synth" / "calibrate.py").read_text("utf-8")
     deciding = source[source.index("def endings") : source.index("def report")]
     assert "HELD_OUT" not in deciding and {common.part(w) for w in ("dustaS", "pAyaS", "ketAbat", "mAdaram", "dastet")} <= {0, 1, 2}
@@ -140,7 +140,7 @@ def test_stress(phones, feats, pos, want):
 def test_lines_from_the_compiler(compiler):
     text = "علی سوار کشتی شد. آیا خانه‌ی ما را دیدی؟"
     a, b = lines(compiler.compile(text), grammar=compiler.grammar)
-    assert [w.said for w in a.words] == ["?ali", "savAre", "kaSti", "Sod"]
+    assert [w.said for w in a.words] == ["?ali", "savAre", "keSti", "Sod"]
     assert (a.words[1].phones, a.words[1].ezafe) == ("savAr", "e")
     assert (a.contour, b.contour) == ("statement", "yes-no question")
     assert text[b.words[1].start : b.words[1].end] == "خانه‌ی" and b.words[1].ezafe == "ye"
@@ -334,3 +334,9 @@ def test_checked_voice_tries_other_forms_and_remembers():
     assert v.said == [{}, {0: 1}, {0: 2}] and c.last.verdict.tries == 3 and c.last.verdict.worst == 5
     c.render(phrase, Prosody())
     assert v.said[3:] == [{0: 2}]
+
+
+def test_a_silent_comma_never_parts_an_ezafe():
+    seam = {"~aS": phones_piper.Form(seam=",")}
+    written = lambda text: "".join(phones_piper.symbols(read_notation(text)[0].words, ".", seam).symbols)
+    assert "," in written("dustaS rA d'idam .") and "," not in written("?At'aS-e j'ang .")

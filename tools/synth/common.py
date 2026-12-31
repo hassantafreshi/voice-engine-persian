@@ -24,9 +24,10 @@ from pve.synth.listen import Listener
 from pve.synth.style import Prosody
 
 # Three sets of sentences with nothing in common. calibrate.py decides with the first two; HELD_OUT decides nothing, ever.
-FRAMES = ("?al'i g'oft {} x'ub ?ast .", "?'in kalam'e , {} , ?'ast .")                 # for choosing a form
+# Each has the word before a full word or a pause and before «را», where the voices are at their weakest.
+FRAMES = ("?al'i g'oft {} x'ub ?ast .", "?'in kalam'e , {} , ?'ast .", "k'asi {} rA nad'id .")      # for choosing a form
 ACCEPT = ("m'an {} rA ?az ?ab'i d'idam .", "?'u g'oft , {} , va r'aft .")               # for keeping the choice or not
-HELD_OUT = ("hAl'A {} rA d'obAre beg'u .", "mA d'ar in j'A {} rA nev'eStim .")         # for reporting only
+HELD_OUT = ("diS'ab {} rA be mehm'An neS'An d'Ad .", "be n'azar-e ?'u {} moh'em b'ud .")       # for reporting only
 NEUTRAL = Prosody()
 
 

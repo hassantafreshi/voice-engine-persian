@@ -3,8 +3,8 @@
 What espeak-ng 1.52 writes for Persian was read off its output once and is a fixed table (30 000 symbols checked against
 the counts published with the voices): /q/ is "q1", /u/ and "ow" are long "uː" "oː", an /e/ that ends a word is "eː".
 Every symbol is one id, with the blank id after each, between ^ and $. The stress mark stands before the last vowel of
-every word, as in the labels: giving the true place of verb stress made the prefix WEAKER on this voice (prefix 1.4
-instead of 2.6 semitones above the last vowel, one point more phone errors; tools/synth/measure.py stress).
+every word, as in the labels: with the mark on the true place of verb stress the prefix came out no higher
+(tools/synth/measure.py stress: 2.5 semitones above the rest of the verb either way, about 20 verbs).
 """
 from __future__ import annotations
 
@@ -25,7 +25,8 @@ class Form:
     stress: int | None = None        # place of the stress mark; None = the last vowel
     bare: bool = False               # no stress mark at all
     cut: tuple[int, ...] = ()        # silent word gaps before these phones
-    seam: str = ""                   # "," = a silent comma before the next word, so that no ezafe is heard
+    seam: str = ""                   # "," = a silent comma before the next word (never after an ezafe): no ezafe is heard, and
+                                     # the clitic -aS stays -aS before «را», which otherwise draws it to -eS
     hold: float = 1.0                # length of the last phone
     seed: int = 0                    # another draw of the noise (for the whole phrase)
 
@@ -75,7 +76,7 @@ def symbols(words: Sequence[Spoken], end: str = ".", variants: Mapping[str, Form
             s.add(SYMBOL[c], n, i)
         if f.hold != 1.0:
             s.hold[len(s.symbols) - 1] = f.hold
-        if n + 1 < len(words) and (w.brk or f.seam or _open(w, words[n + 1])):
+        if n + 1 < len(words) and (w.brk or f.seam and not w.ezafe or _open(w, words[n + 1])):
             if not w.brk:
                 s.silent.append(len(s.symbols))
             s.add(",")
