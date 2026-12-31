@@ -21,8 +21,8 @@
 =یا	yA CCONJ 100 or
 =هم	ham ADV 100 also
 =نیز	niz ADV 100 also
-=این	?in DET 100 this
-=آن	?An DET 99.9 that
+=این	?in DET 100 this AltPOS=PRON
+=آن	?An DET 99.9 that AltPOS=PRON
 =اون	?un DET 100 that
 =ان	?an NOUN 20 excrement | ?en NOUN 20 letter_N | ?An DET 60 that
 =است	?ast AUX 100 is VerbForm=Fin,Person=3,Number=Sing,Tense=Pres
@@ -96,7 +96,7 @@
 =که‌ای	ke?i PRON 100 who_are_you
 =کیه	kiye PRON 100c who_is_it Clitic=3Sing,CliticRole=Cop
 =کیست	kist PRON 97 who_is | kist NOUN 3 cyst
-=چه	Ce PRON 100 what
+=چه	Ce PRON 100 what AltPOS=DET
 =چی	Ci PRON 100c what
 =چیه	Ciye PRON 100c what_is_it Clitic=3Sing,CliticRole=Cop
 =چیست	Cist PRON 100 what_is
@@ -107,12 +107,12 @@
 =چطوری	Cetowri ADV 100c how
 =چون	Con SCONJ 97 because | Cun SCONJ 3l like,because
 =چو	Co SCONJ 95l when,like | Cow NOUN 5 rumour
-=چند	Cand DET 100 how_many,several
+=چند	Cand DET 100 how_many,several AltPOS=ADJ
 =چقدر	Ceqadr ADV 97 how_much | Ceqad ADV 3c how_much
 =چقد	Ceqad ADV 100c how_much
 =هر	har DET 100 every
-=هیچ	hiC DET 100 no,none
-=همه	hame PRON 100 all
+=هیچ	hiC DET 100 no,none AltPOS=PRON
+=همه	hame PRON 100 all AltPOS=DET
 =برای	barA ADP 100 for Ezafe=ye
 =برا	barA ADP 100c for
 =برایم	barAyam ADP 100 for_me Clitic=1Sing,CliticRole=Poss
@@ -157,13 +157,13 @@
 =توی	tu ADP 100 in Ezafe=ye
 =رویش	ruyaS ADP 80 on_it Clitic=3Sing,CliticRole=Poss | ruyeS NOUN 20 growth
 =بر	bar ADP 98.5 on | bar NOUN 1 fruit,side
-=روی	ru ADP 96 on,face Ezafe=ye | ruy NOUN 3 zinc,face | ravi NOUN 0.5 rhyme_letter
-=زیر	zir ADP 100 under
+=روی	ru ADP 96 on,face Ezafe=ye,AltPOS=NOUN | ruy NOUN 3 zinc,face | ravi NOUN 0.5 rhyme_letter
+=زیر	zir ADP 100 under AltPOS=NOUN/ADV
 =بین	beyn ADP 99 between
 =بدون	bedun ADP 97 without | bedun VERB 3c know! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp
 =غیر	qeyr ADP 100 other_than
 =غیره	qeyre NOUN 100 etcetera
-=مثل	mesl ADP 96 like | masal NOUN 4 proverb
+=مثل	mesl ADP 96 like AltPOS=NOUN | masal NOUN 4 proverb
 =مانند	mAnand ADP 97 like | mAnand VERB 3 stay VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Ind
 =مگر	magar SCONJ 100 unless
 =مگه	mage SCONJ 100c unless
@@ -189,15 +189,15 @@
 =می‌بایست	mibAyest AUX 100 must
 =می‌بایستی	mibAyesti AUX 100 must
 =شاید	SAyad ADV 100 maybe
-=دیگر	digar DET 100 other
+=دیگر	digar DET 100 other AltPOS=ADJ/ADV
 =دیگه	dige DET 100c other
 =دگر	degar DET 100l other
-=همین	hamin DET 100 this_same
-=همان	hamAn DET 100 that_same
+=همین	hamin DET 100 this_same AltPOS=PRON
+=همان	hamAn DET 100 that_same AltPOS=PRON
 =همون	hamun DET 100c that_same
 =همونو	hamuno DET 100c that_same
 =همینو	hamino DET 100c this_same
-=چنین	Cenin DET 100 such
+=چنین	Cenin DET 100 such AltPOS=ADV
 =چنان	CenAn DET 100 such
 =همچنین	hamCenin ADV 100 also
 =همچنان	hamCenAn ADV 100 still
@@ -268,7 +268,7 @@
 =تریلیون	terilyun NUM 100 trillion
 =نیم	nim NUM 100 half
 =صفر	sefr NUM 97 zero | safar NOUN 3 month_of_Safar
-=اول	?avval ADJ 100 first
+=اول	?avval ADJ 100 first AltPOS=ADV
 =اولین	?avvalin ADJ 100 first
 =چهارم	CahArom ADJ 100 fourth
 =پنجم	panjom ADJ 100 fifth
@@ -374,7 +374,7 @@
 صرف	sarf NOUN 80 spending | serf ADV 20 mere
 صرفا	serfan ADV 100 merely
 ترک	tark NOUN 68 leaving | tork NOUN 22 Turk | tarak NOUN 10 crack | terk NOUN 0.1 saddle_strap
-ترکی	torki ADJ 97 Turkish | taraki NOUN 0.5 a_crack
+ترکی	torki ADJ 97 Turkish AltPOS=NOUN | taraki NOUN 0.5 a_crack
 ترک‌ها	torkhA NOUN 75 Turks | tarakhA NOUN 25 cracks
 ترکان	torkAn NOUN 97 Turks
 جرم	jorm NOUN 88 crime | jerm NOUN 12 mass
@@ -400,7 +400,7 @@
 نشسته	neSaste VERB 93 sitting VerbForm=Part,Tense=Past | naSoste VERB 7 unwashed VerbForm=Part,Tense=Past,Polarity=Neg
 بعدی	ba?di ADJ 96 next | bo?di ADJ 4 dimensional
 بعدها	ba?dhA ADV 100 later
-دور	dur ADJ 62 far | dowr NOUN 38 around,turn
+دور	dur ADJ 62 far AltPOS=NOUN/ADV | dowr NOUN 38 around,turn
 دوری	duri NOUN 88 distance | dowri NOUN 6 plate | dowri ADJ 6 periodic
 دوران	dowrAn NOUN 99 era | davarAn NOUN 1 rotation
 دوره	dowre NOUN 98 period | dure ADJ 2c it_is_far Clitic=3Sing,CliticRole=Cop
@@ -479,7 +479,7 @@
 کرات	korAt NOUN 60 spheres | karrAt NOUN 40 times
 کش	keS NOUN 70 elastic | koS NOUN 0.5 -killer | kaS NOUN 0.5l bosom
 کشت	keSt NOUN 55 cultivation
-کل	koll NOUN 97 whole | kal NOUN 2 bald,quarrel | kel NOUN 1 ululation
+کل	koll NOUN 97 whole AltPOS=ADJ | kal NOUN 2 bald,quarrel | kel NOUN 1 ululation
 کلا	kollan ADV 100c totally
 کلفت	koloft ADJ 65 thick | kolfat NOUN 35 maid
 کمی	kami ADV 97 a_little | kammi ADJ 3 quantitative
@@ -525,14 +525,14 @@
 برده	barde NOUN 45 slave
 برس	beres VERB 45 arrive! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | boros NOUN 55 brush
 برنج	berenj NOUN 98 rice,brass
-برنده	barande NOUN 88 winner | borrande ADJ 12 sharp
+برنده	barande NOUN 88 winner AltPOS=ADJ | borrande ADJ 12 sharp
 بنا	banA NOUN 80 building,basis | bannA NOUN 18 mason
 بنابراین	banAbarin ADV 100 therefore
 تست	test NOUN 88 test | tost NOUN 12 toast
 تند	tond ADJ 99 fast,spicy
 تنگ	tang ADJ 90 narrow | tong NOUN 9 jug
 تکه	tekke NOUN 88 piece | take ADJ 2c it_is_single Clitic=3Sing,CliticRole=Cop
-جدا	jodA ADJ 88 separate | jeddan ADV 12 seriously
+جدا	jodA ADJ 88 separate AltPOS=ADV | jeddan ADV 12 seriously
 جست	jast NOUN 10 leap
 جنب	janb NOUN 70 beside | jonob ADJ 15 ritually_impure
 جنگ	jang NOUN 98.5 war | jong NOUN 1.5 anthology
@@ -578,7 +578,7 @@
 میدان	meydAn NOUN 100 square
 نمونه	nemune NOUN 98 sample | namune NOUN 2l sample
 هری	hari PROPN 90 Harry | horri NOUN 8c with_a_thud
-پیش	piS ADP 99.8 before,near
+پیش	piS ADP 99.8 before,near AltPOS=ADV/ADJ
 پیشم	piSam ADP 100 near_me Clitic=1Sing,CliticRole=Poss
 # --- homographs outside the HomoRich list -----------------------------------------------------------
 میل	meyl NOUN 88 inclination | mil NOUN 12 rod,mile
@@ -612,7 +612,7 @@
 گزینه	gozine NOUN 100 option
 رسته	raste NOUN 80 guild | roste VERB 12 grown VerbForm=Part,Tense=Past
 رفته	rafte VERB 99.7 gone VerbForm=Part,Tense=Past | rofte VERB 0.3 swept VerbForm=Part,Tense=Past
-خوش	xoS ADJ 100 good
+خوش	xoS ADJ 100 good AltPOS=ADV
 خبره	xobre NOUN 72 expert | xebre NOUN 28 expert
 خبر	xabar NOUN 100 news
 ارزش	?arzeS NOUN 98 value | ?arzaS NOUN 2 its_currency
@@ -693,7 +693,7 @@
 سن	senn NOUN 85 age | sen NOUN 15 stage
 سنگ	sang NOUN 100 stone
 سواری	savAri NOUN 100 riding
-سوار	savAr ADJ 100 mounted
+سوار	savAr ADJ 100 mounted AltPOS=NOUN
 سور	sur NOUN 100 feast
 سوره	sure NOUN 100 sura
 سوری	suri ADJ 100 Syrian
@@ -791,10 +791,10 @@
 کلم	kalam NOUN 100 cabbage
 کلمه	kaleme NOUN 100 word
 کلید	kelid NOUN 100 key
-کم	kam ADJ 100 little
+کم	kam ADJ 100 little AltPOS=ADV
 کمد	komod NOUN 100 wardrobe
 کمک	komak NOUN 100 help
-کنار	kenAr NOUN 100 beside
+کنار	kenAr NOUN 100 beside AltPOS=ADP
 کوک	kuk NOUN 100 tuning
 کوی	kuy NOUN 100 quarter
 گراز	gorAz NOUN 100 boar
@@ -840,7 +840,7 @@
 محور	mehvar NOUN 100 axis
 مدرک	madrak NOUN 100 document
 مدرس	modarres NOUN 97 teacher | madras NOUN 1 school
-مدعی	modda?i NOUN 97 claimant | modda?A NOUN 3 claim
+مدعی	modda?i NOUN 97 claimant AltPOS=ADJ | modda?A NOUN 3 claim
 مدیر	modir NOUN 100 manager
 مذهب	mazhab NOUN 97 religion | mozahhab ADJ 3 gilded
 مردمی	mardomi ADJ 99 popular
@@ -935,7 +935,7 @@
 هنگ	hang NOUN 72 regiment
 یخ	yax NOUN 100 ice
 آب	?Ab NOUN 100 water
-آخر	?Axar ADJ 99 last | ?Axer ADJ 1 last
+آخر	?Axar ADJ 99 last AltPOS=NOUN/ADV | ?Axer ADJ 1 last
 آخرت	?Axerat NOUN 100 hereafter
 آدم	?Adam NOUN 100 human
 آذر	?Azar NOUN 100 month_of_Azar
@@ -972,7 +972,7 @@
 الف	?alef NOUN 88 letter_alef | ?alf NOUN 2l thousand
 القا	?elqA NOUN 100 inducing
 امر	?amr NOUN 97 matter,order
-امروز	?emruz ADV 100 today
+امروز	?emruz ADV 100 today AltPOS=NOUN
 امشب	?emSab ADV 100 tonight
 امسال	?emsAl ADV 100 this_year
 املاک	?amlAk NOUN 100 real_estate
@@ -988,7 +988,7 @@
 ایمن	?imen ADJ 100 safe
 بادام	bAdAm NOUN 100 almond
 بازار	bAzAr NOUN 100 market
-باز	bAz ADV 97 again,open
+باز	bAz ADV 97 again,open AltPOS=ADJ
 باطن	bAten NOUN 100 inside
 بال	bAl NOUN 98 wing
 بخش	baxS NOUN 99.3 part
@@ -1008,7 +1008,7 @@
 بغض	boqz NOUN 100 lump_in_the_throat
 بقا	baqA NOUN 100 survival
 بلا	balA NOUN 97 disaster | belA ADP 3 without
-بلند	boland ADJ 100 tall,loud
+بلند	boland ADJ 100 tall,loud AltPOS=ADV
 بلوک	boluk NOUN 60 block | belok NOUN 40 block
 بن	bon NOUN 80 root,voucher | ben NOUN 20 son_of
 بند	band NOUN 97 strap,clause
@@ -1019,7 +1019,7 @@
 بودجه	budje NOUN 100 budget
 بوم	bum NOUN 100 canvas,habitat
 بها	bahA NOUN 100 price
-بهتر	behtar ADJ 100 better
+بهتر	behtar ADJ 100 better AltPOS=ADV
 بهترین	behtarin ADJ 100 best
 به‌نام	benAm ADJ 60 famous | benAm ADP 40 named
 بنام	benAm ADJ 100 famous,named
@@ -1058,8 +1058,8 @@
 تله	tale NOUN 90 trap | tele NOUN 10 tele-
 تلف	talaf NOUN 97 waste
 تلفن	telefon NOUN 100 telephone
-تمام	tamAm ADJ 100 whole
-تنها	tanhA ADV 97 only,alone | tanhA NOUN 2 bodies
+تمام	tamAm ADJ 100 whole AltPOS=DET
+تنها	tanhA ADV 97 only,alone AltPOS=ADJ | tanhA NOUN 2 bodies AltPOS=ADJ
 تنه	tane NOUN 97 trunk
 توبه	towbe NOUN 100 repentance
 توپ	tup NOUN 100 ball
@@ -1078,7 +1078,7 @@
 جشن	jaSn NOUN 100 celebration
 جفت	joft NOUN 100 pair
 جگر	jegar NOUN 100 liver
-جلو	jelow ADV 97 front | jolow ADV 3l front
+جلو	jelow ADV 97 front AltPOS=NOUN | jolow ADV 3l front
 جلوی	jelow ADP 100 in_front_of Ezafe=ye
 جمع	jam? NOUN 100 plural,sum
 جمعه	jom?e NOUN 100 Friday
@@ -1089,11 +1089,11 @@
 جهان	jahAn NOUN 100 world
 جهت	jahat NOUN 99 direction | jehat NOUN 1l direction
 جهش	jaheS NOUN 100 leap,mutation
-جوان	javAn ADJ 100 young
+جوان	javAn ADJ 100 young AltPOS=NOUN
 جواز	javAz NOUN 100 permit
 جوی	juy NOUN 65 stream | javvi ADJ 35 atmospheric
 چادر	CAdor NOUN 100 tent,chador
-چپ	Cap ADJ 100 left
+چپ	Cap ADJ 100 left AltPOS=NOUN
 چرخ	Carx NOUN 98 wheel
 چرم	Carm NOUN 100 leather
 چمن	Caman NOUN 100 lawn
@@ -1139,7 +1139,7 @@
 جریان	jarayAn NOUN 75 flow | jaryAn NOUN 25 flow
 برجسته	barjaste ADJ 100 prominent
 هیجان	hayajAn NOUN 100 excitement
-الکترونیک	?elektronik NOUN 100 electronics
+الکترونیک	?elektronik NOUN 100 electronics AltPOS=ADJ
 عید	?eyd NOUN 100 feast
 دسترس	dastres NOUN 85 reach | dastras NOUN 15 reach
 طی	tey ADP 100 during
@@ -1152,9 +1152,9 @@
 شست‌وشو	SostoSu NOUN 70 washing | SosteSu NOUN 30 washing
 متاسف	mote?assef ADJ 100 sorry
 متاسفانه	mote?assefAne ADV 100 unfortunately
-قهرمان	qahremAn NOUN 100 hero
+قهرمان	qahremAn NOUN 100 hero AltPOS=ADJ
 کلمات	kalemAt NOUN 60 words | kalamAt NOUN 40 words
-مسئول	mas?ul NOUN 100 responsible
+مسئول	mas?ul NOUN 100 responsible AltPOS=ADJ
 همچون	hamCon ADP 80 like | hamCun ADP 20l like
 ابا	?ebA NOUN 80 refusal | ?abA PROPN 20 father_of
 زعفران	za?ferAn NOUN 85 saffron | za?farAn NOUN 15 saffron
@@ -1194,11 +1194,11 @@
 متعدد	mote?added ADJ 100 numerous
 متقابل	moteqAbel ADJ 100 mutual
 متناسب	motenAseb ADJ 100 proportionate
-متوسط	motevasset ADJ 100 medium
+متوسط	motevasset ADJ 100 medium AltPOS=NOUN
 متوقف	motevaqqef ADJ 100 stopped
 متعلق	mote?alleq ADJ 100 belonging
 متحد	mottahed ADJ 100 united
-متهم	mottaham NOUN 100 accused
+متهم	mottaham NOUN 100 accused AltPOS=ADJ
 پدربزرگ	pedarbozorg NOUN 100 grandfather
 مادربزرگ	mAdarbozorg NOUN 100 grandmother
 خطاب	xetAb NOUN 100 address
@@ -1215,7 +1215,7 @@
 موجود	mowjud ADJ 100 existing
 موجودات	mowjudAt NOUN 100 creatures
 روبه‌رو	ruberu ADJ 100 facing
-روبرو	ruberu ADJ 100 facing
+روبرو	ruberu ADJ 100 facing AltPOS=ADV
 موبایل	mobAyl NOUN 100 mobile
 علیه	?aleyh ADP 100 against
 دسر	deser NOUN 100 dessert
@@ -1238,7 +1238,7 @@
 استادیوم	?estAdiyom NOUN 100 stadium
 سخاوت	sexAvat NOUN 65 generosity | saxAvat NOUN 35 generosity
 انگلیس	?engelis PROPN 100 England
-انگلیسی	?engelisi ADJ 100 English
+انگلیسی	?engelisi ADJ 100 English AltPOS=NOUN
 انگلستان	?engelestAn PROPN 100 England
 بالاخره	belaxare ADV 100 finally
 شعار	So?Ar NOUN 65 slogan | Se?Ar NOUN 35 slogan
@@ -1262,7 +1262,7 @@
 تلاش	talAS NOUN 100 effort
 نگاه	negAh NOUN 100 look
 دانشگاه	dAneSgAh NOUN 100 university
-آنلاین	?AnlAyn ADJ 100 online
+آنلاین	?AnlAyn ADJ 100 online AltPOS=ADV
 آفلاین	?AflAyn ADJ 100 offline
 اینترنت	?internet NOUN 99 internet
 کامپیوتر	kAmpiyuter NOUN 100 computer
@@ -1388,7 +1388,7 @@
 اژدها	?eZdehA NOUN 70 dragon | ?aZdahA NOUN 30 dragon
 افشا	?efSA NOUN 100 disclosure
 آبله	?Abele NOUN 100 smallpox
-حداکثر	hadde?aksar NOUN 100 maximum
+حداکثر	hadde?aksar NOUN 100 maximum AltPOS=ADV
 حداقل	hadde?aqal NOUN 100 minimum
 خسارت	xesArat NOUN 95 damage | xasArat NOUN 5 damage
 سوءتفاهم	su?etafAhom NOUN 100 misunderstanding
@@ -1556,7 +1556,7 @@
 خداحافظ	xodAhAfez INTJ 100 goodbye
 خدافظ	xodAfez INTJ 100c goodbye
 درخشان	deraxSAn ADJ 100 shining
-خیلی	xeyli ADV 100 very
+خیلی	xeyli ADV 100 very AltPOS=DET
 شبکیه	Sabakiyye NOUN 100 retina
 # --- names and words of today's services
 بارسلونا	bArselonA PROPN 100 Barcelona
@@ -1711,7 +1711,7 @@
 احداث	?ehdAs NOUN 97 construction
 ثبات	sobAt NOUN 60 stability | sabAt NOUN 40 stability
 زایمان	zAyemAn NOUN 95 childbirth | zAymAn NOUN 5 childbirth
-اسپانیایی	?espAniyAyi ADJ 100 Spanish
+اسپانیایی	?espAniyAyi ADJ 100 Spanish AltPOS=NOUN
 لحظات	lahazAt NOUN 85 moments | lahzAt NOUN 15 moments
 رستم	rostam PROPN 97 Rostam
 درخت	deraxt NOUN 97 tree
@@ -1821,7 +1821,7 @@
 =سندز	sandz PROPN 100 Sands
 =کلرمون	kelermon PROPN 100 Clermont
 =کین	keyn PROPN 50 Kane_(surname) | kin NOUN 50l hatred,_revenge
-=پیر	pir ADJ 75 old;_spiritual_leader | piyer PROPN 25 Pierre
+=پیر	pir ADJ 75 old;_spiritual_leader AltPOS=NOUN | piyer PROPN 25 Pierre
 =دهی	dehi NOUN 75 -giving_(detached_suffix);_a_village | dahi VERB 25l you_give VerbForm=Fin,Person=2,Number=Sing,Mood=Sub
 =ایوان	?eyvAn NOUN 50 porch,_vaulted_hall | ?ivAn PROPN 50 Ivan
 =کری	keri PROPN 45 Kerry,_Carrey | kari NOUN 40 deafness;_Curry_(surname) | korri NOUN 15c boasting,_trash_talk
@@ -1903,7 +1903,7 @@
 =چشم‌انداز	CeSmandAz NOUN 100 view,_outlook,_perspective
 =ادعا	?edde?A NOUN 100 claim
 =استقرا	?esteqrA NOUN 100 induction_(logic)
-=محقق	mohaqqeq NOUN 99 researcher,_scholar | mohaqqaq ADJ 1l certain,_realised
+=محقق	mohaqqeq NOUN 99 researcher,_scholar AltPOS=ADJ | mohaqqaq ADJ 1l certain,_realised
 =ناصرالدین	nAseroddin PROPN 100 Naser_al-Din
 =حاتم	hAtam PROPN 100 Hatam_(name)
 =امویان	?omaviyAn PROPN 100 the_Umayyads
@@ -2006,9 +2006,9 @@
 =کشتی	keSti NOUN 54 ship | koSti NOUN 31 wrestling | kaSti NOUN 6 ship VariantOf=keSti | koSti VERB 8 you_killed VerbForm=Fin,Tense=Past,Mood=Ind,Person=2,Number=Sing,Polarity=Pos | keSti VERB 1 you_planted VerbForm=Fin,Tense=Past,Mood=Ind,Person=2,Number=Sing,Polarity=Pos
 =کره	kore NOUN 72 Korea,sphere | kare NOUN 18 butter | korre NOUN 10 foal
 سر	sar NOUN 86 head | serr NOUN 11 secret | ser NOUN 1.2 numb,Sir | sor NOUN 0.8 slippery
-بعد	ba?d ADV 96 after | bo?d NOUN 4 dimension
+بعد	ba?d ADV 96 after AltPOS=ADJ | bo?d NOUN 4 dimension
 علم	?elm NOUN 95 science | ?alam NOUN 5 banner
-=قبل	qabl ADV 97 before | qebal NOUN 3 regard
+=قبل	qabl ADV 97 before AltPOS=ADJ | qebal NOUN 3 regard
 =خیر	xeyr INTJ 97 no,good | xayyer ADJ 3 charitable
 =می	mi PART 95 verbal_prefix | mey NOUN 4 wine | me NOUN 1 May
 =رویم	ravim VERB 90 we_go VerbForm=Fin,Tense=Pres,Mood=Ind,Person=1,Number=Plur,Polarity=Pos | ruyam ADP 10 on_me Clitic=1Sing,CliticRole=Poss
@@ -2043,8 +2043,8 @@
 =ووک	vuk PROPN 100 Vuk
 =نووی	novi PROPN 60 Novi_(Sad) | navavi PROPN 40 Nawawi
 =فتحعلی‌شاه	fathaliSAh PROPN 100 Fath-Ali_Shah
-=زیادی	ziyAdi ADJ 100 many,_much Ye=i
-=بیشتری	biStari ADJ 100 more Ye=i
+=زیادی	ziyAdi ADJ 100 many,_much Ye=i,AltPOS=ADV
+=بیشتری	biStari ADJ 100 more Ye=i,AltPOS=DET
 =مختلفی	moxtalefi ADJ 100 various Ye=i
 =مجددی	mojaddadi ADJ 100 renewed,_another Ye=i
 =مدیدی	madidi ADJ 100 long_(time) Ye=i
@@ -2200,6 +2200,97 @@
 =یوتوبی‌اش	yutubiyaS ADJ 100 its_YouTube
 =ریمیل	rimel NOUN 100 mascara
 =فیزیوتراپیست	fiziyoterApist NOUN 100 physiotherapist
+=به‌خصوص	bexosus ADV 100 especially
+=به‌شدت	beSeddat ADV 100 severely
+=به‌خوبی	bexubi ADV 100 well
+=به‌علاوه	be?alAve ADV 100 in_addition
+=به‌سرعت	besor?at ADV 100 quickly
+=به‌تدریج	betadrij ADV 100 gradually
+=به‌ترتیب	betartib ADV 100 in_order
+=به‌زودی	bezudi ADV 100 soon
+=به‌این‌ترتیب	be?intartib ADV 100 in_this_way
+=به‌تازگی	betAzegi ADV 100 recently
+=به‌درستی	bedorosti ADV 100 rightly
+=نخستین‌بار	noxostinbAr ADV 100 the_first_time
+=اولین‌بار	?avvalinbAr ADV 100 the_first_time
+=هیچ‌وقت	hiCvaqt ADV 100 never
+=هیچگاه	hiCgAh ADV 100 never
+=همان‌جا	hamAnjA ADV 100 right_there
+=همانجا	hamAnjA ADV 100 right_there
+=این‌بار	?inbAr ADV 100 this_time
+=بااین‌حال	bA?inhAl ADV 100 nevertheless
+=همان‌گونه	hamAngune ADV 100 in_the_same_way
+=همانگونه	hamAngune ADV 100 in_the_same_way
+=ازجمله	?azjomle ADV 100 among_them
+=بشدت	beSeddat ADV 100 severely
+=بعلاوه	be?alAve ADV 100 in_addition
+=دائما	dA?eman ADV 100 constantly
+=پی‌درپی	peydarpey ADV 100 one_after_another
+=علاوه‌بر	?alAvebar ADP 100 in_addition_to
+=به‌جز	bejoz ADP 100 except
+=برحسب	barhasb ADP 100 according_to
+=هرگاه	hargAh SCONJ 100 whenever
+=زمانی‌که	zamAnike SCONJ 100 when
+=هنگامی‌که	hengAmike SCONJ 100 when
+=حالی‌که	hAlike SCONJ 100 while
+=طوری‌که	towrike SCONJ 100 so_that
+=زمانیکه	zamAnike SCONJ 100 when
+=هنگامیکه	hengAmike SCONJ 100 when
+=آن‌که	?Anke PRON 100 the_one_who
+=آنرا	?AnrA PRON 100 it_(object)
+=آن‌را	?AnrA PRON 100 it_(object)
+=هرکدام	harkodAm PRON 100 each
+=هریک	haryek PRON 100 each
+=هردو	hardo PRON 100 both
+=قتل‌عام	qatle?Am NOUN 100 massacre
+=نارضایتی	nArezAyati NOUN 100 discontent
+=زیرگونه	zirgune NOUN 100 subspecies
+=فراورده	farAvarde NOUN 100 product
+=ذی‌نفع	zinaf? NOUN 100 beneficiary
+=یکشنبه	yekSanbe NOUN 100 Sunday
+=پنجشنبه	panjSanbe NOUN 100 Thursday
+=تماشاگر	tamASAgar NOUN 100 spectator
+=نیمه‌شب	nimeSab NOUN 100 midnight
+=رشته‌کوه	reStekuh NOUN 100 mountain_range
+=عذرخواهی	?ozrxAhi NOUN 100 apology
+=ضدعفونی	zedde?ofuni ADJ 100 disinfected
+=منحصربه‌فرد	monhaserbefard ADJ 100 unique
+=گوشه‌گیر	guSegir ADJ 100 reclusive
+=دست‌ساز	dastsAz ADJ 100 handmade
+=دوره‌گرد	dowregard ADJ 100 itinerant
+=متن‌باز	matnbAz ADJ 100 open-source
+=طولانی‌مدت	tulAnimoddat ADJ 100 long-term
+=دنباله‌دار	donbAledAr ADJ 100 serial,_with_a_tail
+=تعیین‌کننده	ta?yinkonande ADJ 100 decisive
+=خیره‌کننده	xirekonande ADJ 100 dazzling
+=سرگرم‌کننده	sargarmkonande ADJ 100 entertaining
+=تک‌نفره	taknafare ADJ 100 for_one_person
+=ناتالی	nAtAli PROPN 100 Natalie
+=ایالات‌متحده	?iyAlAtemottahede PROPN 100 United_States
+=سخت‌افزار	saxtafzAr NOUN 100 hardware
+=قائم‌مقام	qA?emmaqAm NOUN 100 deputy
+=پس‌انداز	pasandAz NOUN 100 savings
+=برنامه‌ریز	barnAmeriz NOUN 100 planner
+=بمب‌افکن	bombafkan NOUN 100 bomber
+=یک‌سال	yeksAl NOUN 100 one_year
+=کودک‌آزاری	kudakAzAri NOUN 100 child_abuse
+=برادرزاده	barAdarzAde NOUN 100 nephew,_niece
+=تکاور	takAvar NOUN 100 commando
+=همونطور	hamuntowr ADV 100c just_so
+=همونطوری	hamuntowri ADV 100c just_like_that
+=همونطوریم	hamuntowriyam ADV 100c I_am_just_like_that
+=هرطور	hartowr ADV 100 however
+=هرطوری	hartowri ADV 100 however
+=همانطوری	hamAntowri ADV 100 just_like_that
+=طوریکه	towrike SCONJ 100 so_that
+=جوونا	javunA NOUN 95c young_people Number=Plur | jonA PROPN 5 Giovanna
+=به‌طورمثال	betowremesAl ADV 100 for_example
+=ادمایی	?AdamAyi NOUN 100c people
+=وانمیسته	vAnemiste VERB 100c he/she_does_not_stand VerbForm=Fin,Tense=Pres,Mood=Ind,Aspect=Imp,Polarity=Neg,Person=3,Number=Sing
+=وانمیستم	vAnemistam VERB 100c I_do_not_stand VerbForm=Fin,Tense=Pres,Mood=Ind,Aspect=Imp,Polarity=Neg,Person=1,Number=Sing
+=وانمیستی	vAnemisti VERB 100c you_do_not_stand VerbForm=Fin,Tense=Pres,Mood=Ind,Aspect=Imp,Polarity=Neg,Person=2,Number=Sing
+=وانمیستن	vAnemistan VERB 100c they_do_not_stand VerbForm=Fin,Tense=Pres,Mood=Ind,Aspect=Imp,Polarity=Neg,Person=3,Number=Plur
+=شوریشو	SuriSo NOUN 100c its_saltiness Clitic=3Sing,CliticRole=Poss
 =نیوجرسی	niyujersi PROPN 100 New_Jersey
 =آلفا	?AlfA NOUN 100 alpha
 =تایم	tAym NOUN 100 time_(Time_magazine,_half-time)
@@ -2373,7 +2464,6 @@
 !تاد	-ta?d,tayAd,ta?Ad
 !اشعاری	-?eS?Ari
 !ارغوانی	?arqavAni=?arqovAni
-!بشدت	-beSadat,beSadet
 !حیدریه	-heydareye
 !پراکنش	parAkaneS=parAkoneS,perAkoneS,parAkeneS,porAkoneS
 !الدین	?oddin=?addin

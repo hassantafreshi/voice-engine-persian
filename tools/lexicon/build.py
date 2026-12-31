@@ -1,6 +1,6 @@
 """Compile the dictionary shards into src/pve/data/.
 
-    python tools/lexicon/build.py --dicts DIR --homorich homorich.pkl --names zarlio-lexicon.jsonl --own DIR
+    python tools/lexicon/build.py --dicts DIR --homorich homorich.pkl --names NAMES.jsonl --own DIR
                                   [--shards cc0,wiktionary,...] [--with sokhan,aryanpour] [--out DIR]
 
 Rerunnable: give newer source files and the same command. One shard per licence; no shard looks at another.

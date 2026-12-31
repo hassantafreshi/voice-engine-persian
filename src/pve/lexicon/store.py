@@ -37,13 +37,13 @@ SHARDS = {s.name: s for s in (
                      "phoneme alphabet and to today's Tehran standard, merged, filtered. This file is offered under the same licence."),
     ShardInfo("cc0", "CC0-1.0", "HomoRich-G2P-Persian (aligned and cleaned), Wikidata names", 1.0, "corpus"),
     ShardInfo("moein", "public domain by the owner's decision; the digital copy is labelled CC0 by its uploader",
-              "Farhang-e Moein, vowel marks only", 1.0, "classical"),
+              "Farhang-e Moein, vowel marks only", 1.0, "classical", False),
     ShardInfo("dehkhoda", "public domain by the owner's decision; the digital copy's licence label is unverified",
-              "Loghatname-ye Dehkhoda, vowel marks only", 1.0, "classical"),
+              "Loghatname-ye Dehkhoda, vowel marks only", 1.0, "classical", False),
     ShardInfo("geonames", "CC BY 4.0", "GeoNames, places in Iran", 1.0, "names",
               credit="Place names from GeoNames (https://www.geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). "
                      "Changed: readings derived from the romanised names."),
-    ShardInfo("names", "project data", "Zarlio name list, machine-made romanisations", 1.0, "names"),
+    ShardInfo("names", "project data", "name list of the project, machine-made romanisations", 1.0, "names", False),
     ShardInfo("sokhan", "permission asserted by the owner", "Farhang-e Sokhan (no data yet)", 1.0, "modern", False),
     ShardInfo("aryanpour", "permission asserted by the owner", "Aryanpour (no data yet)", 1.0, "modern", False),
 )}

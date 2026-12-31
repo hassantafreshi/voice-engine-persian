@@ -28,7 +28,17 @@ from . import compounds, nouns
 from .guess import Guesser, RuleGuesser
 from .marks import compatible, geminate, split_marks
 from .overrides import Override, Overrides
-from .pool import FINITE, HEADWORDS, NAMES, Cand, Pool, is_finite, loose, strict
+from .pool import (
+    FINITE,
+    HEADWORDS,
+    NAMES,
+    PREVERBS,
+    Cand,
+    Pool,
+    is_finite,
+    loose,
+    strict,
+)
 from .spelling import ZWNJ, false_plural, fold, respell, respelled
 from .store import Entry, open_shards
 from .verbs import COLLOQUIAL, LITERARY, Analysis, Verbs
@@ -421,6 +431,10 @@ class Lexicon:
         pool.take(adverbs)
         pool.take(compounds.madda(key, find))
         pool.take(compounds.madda(key, self.verbs.analyse))
+        if not known and key[0] == "ا":
+            pool.take(compounds.madda(key, lambda s: [a for a in nouns.analyse(s, find) if a.weight > 1]))      # «ادمایی»
+        pool.take(compounds.joined_ke(key, lambda s: [*find(s), *nouns.analyse(s, find)]))
+        _mislabelled(key, pool)
         for k, c in list(pool.cands.items()):
             put = key.endswith("های") and c.best_phones.endswith("e?i") and "VerbForm" in c.feats and not c.usual      # «نهادهای»: no "you have put"
             if (put or false_plural(key, c.best_phones)) and not all(false_plural(key, x.best_phones) for x in pool):
@@ -446,6 +460,9 @@ class Lexicon:
                 pool.take(compounds.by_split(key, find, tail))
                 self._weigh(key, pool)
                 weighed = True
+        if any(not c.pos for c in pool):
+            pool.classify([*compounds.derived(key, head), *(compounds.by_zwnj(key, head, tail) if ZWNJ in key else ()),
+                           *nouns.analyse(key, self._unlisted_stem(key))], lambda a: compounds.word_class(key, a, find))
         return self._finish(key, pool, weighed)
 
     def _judged_stem(self, key: str) -> str:
@@ -456,6 +473,10 @@ class Lexicon:
     def _stem_decides(self, key: str, pool: Pool) -> None:
         """Where the stem was judged by hand, a label of the corpus on its plural or -i form has no say: «ادعاها» is
         ?edde?AhA, for «ادعا» is ?edde?A."""
+        if key[-1] in "متش" and any(c.morph > 0.05 and c.lemma == key[:-1] and c.feats.get("CliticRole", "").startswith("Poss") for c in pool):
+            for k, c in list(pool.cands.items()):                 # one label against a known stem: «سایزش» is no "sAyezaS"
+                if not c.morph and c.count <= 1 and c.groups == {"cc0"}:
+                    del pool.cands[k]
         stem = self._judged_stem(key)
         if not stem or key in self.glosses or not any(c.morph and c.lemma == stem for c in pool):
             return
@@ -490,8 +511,10 @@ class Lexicon:
             return True
         if "guess" in c.sources or c.lemma == key[:-1] + "ا" and key[-1] == "ن":
             return True
-        if "morph:verb" not in c.sources or c.register == COLLOQUIAL:
+        if "morph:verb" not in c.sources:
             return False
+        if c.register == COLLOQUIAL:                                # «میافته», «نمیافته», «بیافته»: the prefix and the ending of افتادن
+            return len(key) > 5 and c.lemma == "افتادن"
         # a rare verb is still a verb («نمیپوسند»), but four letters are easily cut into one, and most words into "do it to him!".
         # The limits come from the 1,199 words of the own dictionary and of Wiktionary that also cut into a verb form, read without
         # any shard. (An earlier limit was picked after a look at the errors on KaamelDict; that choice was thrown away.)
@@ -747,6 +770,7 @@ class Lexicon:
         pos, feats = c.best_pos, dict(c.feats)
         if not is_finite(feats):
             also = [p for p, w in c.pos.items() if p != pos and w > 0.05 * c.pos[pos]]
+            also += [p for p in feats.pop("AltPOS", "").split("/") if p and p not in (pos, *also)]      # curated.tsv: AltPOS=ADJ/ADV
             if c.groups & NAMES and "PROPN" not in (pos, *also):
                 also.append("PROPN")
             if also:
@@ -788,6 +812,21 @@ def _second_half(w: Word, before: Word | None) -> None:
         half.feats = {k: v for k, v in half.feats.items() if k != "VariantOf"}
         main.feats = {**main.feats, "VariantOf": half.phones}
         w.readings.sort(key=lambda r: -r.scores["lex"])
+
+
+def _mislabelled(key: str, pool: Pool) -> None:
+    """Two endings that the machine labels of the corpus get wrong as a class: «خسته‌ست» is xastast, no "xastest", and
+    «وانگذاشته» has its negation after the preverb: vAnagozASte."""
+    is_ = key.endswith("ه" + ZWNJ + "ست")
+    if not is_ and not any(key.startswith(p + "ن") for p in PREVERBS):
+        return
+    formed = {strict(c.best_phones) for c in pool if c.morph and (is_ or c.feats.get("Polarity") == "Neg" and c.lemma.startswith(PREVERBS))}
+    for k, c in list(pool.cands.items()):
+        said = strict(c.best_phones)
+        if c.morph or c.count > 5 or not c.groups <= {"cc0", *NAMES} or not formed:
+            continue
+        if not is_ or said.endswith("est") and said[:-3] + "ast" in formed:
+            del pool.cands[k]
 
 
 def _quality(key: str, c: Cand) -> tuple[str, dict[str, str], str] | None:

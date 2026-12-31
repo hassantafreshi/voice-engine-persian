@@ -236,6 +236,30 @@ def _pair(word: str, x: Analysis, y: Analysis, link: str, k: float) -> Analysis:
     return Analysis(_glue(x.phones + link, y.phones, tight), pos, word, feats, w, reg, "morph:compound")
 
 
+_ENDS_ADJ = frozenset(["شده", "نشده", "یافته", "نیافته", "دیده", "گرفته", "رفته", "تبار", "زبان", "پیکر", "پسند", "بخش", "نفره", "رتبه", "دار", "پذیر", "ناپذیر", "انگیز", "برانگیز", "آمیز", "پرور", "بنیان", "نهاد", "محور"])
+_ENDS_NOUN = frozenset(["نویس", "شناس", "دان", "نامه", "گذار", "انبار"])
+
+
+def word_class(word: str, a: Analysis, find: Find) -> str:
+    """The class that a formation gives the whole word; "" where it does not decide."""
+    if a.source not in ("morph:compound", "morph:derived"):
+        return a.pos
+    first, mark, last = word.rpartition(ZWNJ)
+    if "Ye" in a.feats and last != "ای":                            # «طرح‌ریزی», «پرخوری»: the -i makes the name of the action
+        return "NOUN" if a.source == "morph:compound" or a.feats.get("Derived") == "پر-" else a.pos
+    if a.source == "morph:compound" and mark:
+        if last in _ENDS_ADJ:
+            return "ADJ"
+        if last in _ENDS_NOUN:
+            return "NOUN"
+        head = max(find(first), key=lambda x: x.weight, default=None)
+        if head is not None and head.pos == "PROPN":                # «علی‌اکبر»
+            return "PROPN"
+        if head is not None and head.pos == "ADJ" and a.pos == "NOUN" and last[-1:] != "ی" and a.feats.get("VerbForm") != "Inf" and not last.endswith(("دن", "تن")):
+            return "NOUN" if first.endswith(("ترین", "نخستین", "اولین", "آخرین")) else "ADJ"    # «سنگین‌وزن», «کوتاه‌مدت»; «نخستین‌بار»
+    return a.pos if a.pos in ("NOUN", "ADJ", "PROPN") else ""
+
+
 def _arabic(letters: str, phones: str) -> bool:
     """Does a noun look Arabic? Only such words take the tanvin: «احتمالا», «قبلا», not «روزا», «دکترا»."""
     if re.search("[پچژگ]", letters) or phones[-1] in "aeoAu":
@@ -279,6 +303,14 @@ def tehrani(word: str, find: Find) -> list[Analysis]:
                 out.append(Analysis(st.phones[:j] + "u" + st.phones[j + 1 :], st.pos, st.lemma, dict(st.feats), st.weight * 0.1,
                                     COLLOQUIAL, "morph:spelling"))
     return out
+
+
+def joined_ke(word: str, find: Find) -> list[Analysis]:
+    """«کسیکه», «اونیکه», «وقتیکه»: a word in -i and the که of its clause."""
+    if not word.endswith("یکه") or len(word) < 5:
+        return []
+    return [Analysis(a.phones + "ke", a.pos, word, {}, a.weight * 0.05, a.register, "morph:spelling")
+            for a in sorted(find(word[:-2]), key=lambda a: -a.weight)[:2] if a.phones.endswith("i") and a.pos in ("NOUN", "PRON", "DET")]
 
 
 def madda(word: str, find: Find) -> list[Analysis]:

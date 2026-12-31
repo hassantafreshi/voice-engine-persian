@@ -587,3 +587,23 @@ def test_wrong_labels_of_the_corpus_are_corrected(word, phones):
 
 def test_you_planted():
     assert any(r.phones == "keSti" and r.pos == "VERB" for r in Lexicon().readings("کشتی"))
+
+
+@pytest.mark.parametrize(("word", "pos"), [("بی‌محل", "ADJ"), ("بی‌نتیجه", "ADJ"), ("سنگین‌وزن", "ADJ"), ("توصیف‌شده", "ADJ"), ("طرح‌ریزی", "NOUN"),
+                                           ("رمان‌نویس", "NOUN"), ("پژوهشگاه", "NOUN"), ("علی‌اکبر", "PROPN"), ("به‌شدت", "ADV")])
+def test_a_formation_gives_its_class_to_a_word_without_one(word, pos):
+    assert Lexicon().readings(word)[0].pos == pos
+
+
+def test_other_classes_of_frequent_words():
+    assert "ADJ" in Lexicon().readings("باز")[0].feats["AltPOS"].split("|")
+
+
+@pytest.mark.parametrize(("word", "phones"), [
+    ("میافته", "miyofte"), ("بیافته", "biyofte"), ("نمیافته", "nemiyofte"), ("میافتم", "miyoftam"), ("نیافتاد", "nayoftAd"),       # افتادن
+    ("بیابد", "biyAbad"), ("می‌یافت", "miyAft"),                                                                                # یافتن
+    ("همونطور", "hamuntowr"), ("هرطور", "hartowr"), ("اینطور", "?intowr"), ("گرونترین", "geruntarin"), ("مهربونتر", "mehrabuntar"),
+    ("پیشرفته‌ست", "piSraftast"), ("خسته‌ست", "xastast"), ("اونیکه", "?unike"), ("چیزیکه", "Cizike"), ("جوونا", "javunA"),
+    ("وانگذاشته", "vAnagozASte"), ("سایزش", "sAyzaS"), ("ادمایی", "?AdamAyi"), ("تایمتو", "tAymeto"), ("شوریشو", "SuriSo")])
+def test_spoken_words_written_joined(word, phones):
+    assert Lexicon().readings(word)[0].phones == phones

@@ -6,7 +6,7 @@ Such a pair stays apart when ONE source lists both, for a careful source has two
 """
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 from ..phonemes import canonical
@@ -252,6 +252,13 @@ class Pool:
                 c.sense = "-i form of: " + a.sense if own and a.feats.get("Ye") else a.sense
             if "VariantOf" in a.feats and not c.variant_of and not named:
                 c.variant_of = a.feats["VariantOf"]
+
+    def classify(self, analyses: Iterable[Analysis], class_of: Callable[[Analysis], str]) -> None:
+        """The corpus lists «بی‌محل» without a word class: it has the class of the formation that sounds the same."""
+        for a in sorted(analyses, key=lambda a: -a.weight):
+            c = self.cands.get((self._heard(self.key(a.phones)), ""))
+            if c is not None and not c.pos and (pos := class_of(a)):
+                c.pos[pos] = 0.01
 
     def spoken_is(self, analyses: Iterable[Analysis]) -> None:
         """«آبه» is a word of its own and also "it is water". A spelling keeps the second meaning beside the first
