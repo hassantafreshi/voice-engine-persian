@@ -234,7 +234,7 @@ class Lexicon:
     @property
     def guesser(self) -> Guesser:
         if self._guesser is None:
-            self._guesser = LetterGuesser.load(self.data / "letters.onnx", RuleGuesser(self.data / "guess.tsv"), self.titles)
+            self._guesser = LetterGuesser.load(self.data / "letters.onnx", RuleGuesser(), self.titles)
         return self._guesser
 
     # ----------------------------------------------------------------------------------- stems
@@ -459,6 +459,7 @@ class Lexicon:
                 pool.take(compounds.arabic_pair(key, find))
             if living < 0.002:
                 pool.take(compounds.derived(key, head))
+                pool.take(compounds.run_together(key, find))
                 if ZWNJ in key and not (key.endswith(tuple(ZWNJ + e for e in _OUR)) and any(c.feats.get("CliticRole") == "Poss" for c in pool)):
                     pool.take(compounds.by_zwnj(key, head, tail))
                 if max((c.weight for c in pool), default=0.0) < 0.02 or nouns.bound_stem(key):      # «غیرقانونی‌ها»: an ending on a derived word
@@ -533,6 +534,8 @@ class Lexicon:
         """Is there a rule behind the reading, and not only a way to cut the letters?"""
         if ZWNJ in key and c.sources.keys() - {"morph:split", *(f"lex:{n}" for n in NAMES)}:
             return True                                             # the writer showed the border
+        if "morph:joined" in c.sources:
+            return True
         if len(c.lemma) > 3 and "morph:noun" in c.sources and self._judged_stem(key) == c.lemma:
             return True
         if "guess" in c.sources or c.lemma == key[:-1] + "ا" and key[-1] == "ن":

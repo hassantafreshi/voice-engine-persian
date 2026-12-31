@@ -16,7 +16,7 @@ PUBLIC = ("own", "wiktionary", "cc0", "geonames")
 
 @pytest.fixture(scope="module")
 def rules() -> RuleGuesser:
-    return RuleGuesser(DATA / "guess.tsv")
+    return RuleGuesser()
 
 
 @pytest.fixture(scope="module")

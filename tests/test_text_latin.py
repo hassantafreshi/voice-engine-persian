@@ -31,7 +31,7 @@ def test_known_words(typed: str, sound: str) -> None:
     assert "W-LATIN" not in flags(typed)
 
 
-@pytest.mark.parametrize("typed", ["Zarvanix", "blorp", "Kowalczyk", "x", "Ünïted", "naïve", "Привет", "αβ"])
+@pytest.mark.parametrize("typed", ["Zarvanix", "blorp", "Kowalczyk", "x", "Ünïtarx", "naïve", "Привет", "αβ"])
 def test_an_unknown_word_is_said_and_flagged(typed: str) -> None:
     for w in words(typed):
         assert w.readings and is_valid(w.readings[0].phones)

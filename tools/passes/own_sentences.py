@@ -3,6 +3,7 @@
     $PVE_SCRATCH/data/own/senses/sentences_w*.jsonl     {"word", "phones", "text", "ezafe", maybe "occurrence"}
     $PVE_SCRATCH/data/own/train2/sentences_t*.jsonl     the same
     $PVE_SCRATCH/data/own/train3/final_*.jsonl          the same; the first two files are the verbs with two tenses
+    $PVE_SCRATCH/data/own/train4/final_*.jsonl          the same: small words of speech, most of them «تو» and «رو»
     $PVE_SCRATCH/data/own/own_homographs_[12].tsv       sentence, word, phones; the last one of a reading is a test item
 
 A sentence is left out when it shares five words in a row (a shorter one: all its words) with a sentence of a
@@ -159,7 +160,7 @@ def load() -> tuple[list[dict], Counter]:
     for name in ("own_homographs_1.tsv", "own_homographs_2.tsv"):
         if (folder / name).exists():
             rows += _split_tsv(_tsv(folder / name))[0]
-    for path in [*sorted(folder.glob("senses/sentences_w*.jsonl")), *sorted(folder.glob("train2/sentences_t*.jsonl")), *sorted(folder.glob("train3/final_*.jsonl"))]:
+    for path in [*sorted(folder.glob("senses/sentences_w*.jsonl")), *sorted(folder.glob("train2/sentences_t*.jsonl")), *sorted(folder.glob("train3/final_*.jsonl")), *sorted(folder.glob("train4/final_*.jsonl"))]:
         for n, line in enumerate(path.read_text("utf-8").splitlines(), 1):
             if line.strip():
                 try:

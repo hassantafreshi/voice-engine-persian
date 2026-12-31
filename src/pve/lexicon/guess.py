@@ -1,26 +1,20 @@
 """Readings for words no dictionary and no morphology knows.
 
-`RuleGuesser` writes the short vowels into the letters. Each letter becomes one chunk (its consonant with
-the vowel after it, or a vowel); the chunk is scored from the letters around it with statistics of the CC0
-word list (`data/guess.tsv`, made by tools/lexicon/train_guess.py), and only sequences that make Persian
-syllables (CV, CVC, CVCC) survive. The Arabic word patterns are a second, independent opinion: a word
-that has the letters of مفاعله or استفعال gets a bonus for being read that way.
+The guesser of the engine is `letters.LetterGuesser`. `RuleGuesser` stands behind it for what the model cannot read (letters of
+other scripts, very long strings): the Arabic word patterns, so that a word with the letters of مفاعله or استفعال is read that way,
+and at the very end something that can be said.
 
 Any other guesser with the same `guess` method can take its place or stand behind it (`NeuralGuesser`).
 """
 from __future__ import annotations
 
 import math
-import mmap
 import re
-from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol
 
-import numpy as np
-
 from ..phonemes import is_valid
-from .spelling import ZWNJ, _chunks, alignments, consistent, well_formed
+from .spelling import ZWNJ, _chunks, consistent, well_formed
 
 
 class Guesser(Protocol):
@@ -56,100 +50,12 @@ def by_pattern(word: str) -> list[str]:
     return out
 
 
-def contexts(word: str, i: int, prev: str) -> list[str]:
-    """Keys from the most specific to the least: letters around i, with the shape of the chunk before it."""
-    w = f"  ^{word}$   "
-    j = i + 3
-    before = "-" if i == 0 else "V" if prev[-1:] in tuple(V) else "C"
-    return [f"5{w[j - 2 : j + 4]}{before}{prev[-1:]}", f"4{w[j - 2 : j + 3]}{before}", f"3{w[j - 1 : j + 3]}{before}",
-            f"2{w[j - 1 : j + 2]}{before}", f"1{w[j]}{w[j + 1]}{before}", f"0{w[j]}"]
-
-
 class RuleGuesser:
-    BONUS = 1.5            # natural-log units for a reading that follows an Arabic pattern
-
-    def __init__(self, path: Path):
-        with path.open("rb") as f:
-            self._data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
-        self._ends = np.flatnonzero(np.frombuffer(self._data, dtype=np.uint8) == 10).astype(np.uint32)
-        self._row = lru_cache(maxsize=20_000)(self._read)
-        self._p = lru_cache(maxsize=50_000)(self._chunk_logp)
-
-    def _read(self, key: str) -> dict[str, int] | None:
-        k = key.encode() + b"\t"
-        lo, hi, n, data, ends = 0, len(self._ends), len(k), self._data, self._ends
-        while lo < hi:
-            mid = (lo + hi) >> 1
-            s = int(ends[mid - 1]) + 1 if mid else 0
-            if data[s : s + n] < k:
-                lo = mid + 1
-            else:
-                hi = mid
-        if lo == len(ends):
-            return None
-        s = int(ends[lo - 1]) + 1 if lo else 0
-        if data[s : s + n] != k:
-            return None
-        out = {}
-        for item in data[s + n : int(ends[lo])].decode().split(" "):
-            chunk, count = item.split(":")
-            out[chunk] = int(count)
-        return out
-
-    def _chunk_logp(self, keys: tuple[str, ...], options: tuple[str, ...]) -> dict[str, float]:
-        """Interpolated from the general to the specific context (Witten-Bell)."""
-        p = {c: 1.0 / len(options) for c in options}
-        for key in reversed(keys):
-            row = self._row(key)
-            if not row:
-                continue
-            total, kinds = sum(row.values()), len(row)
-            lam = total / (total + kinds)
-            for c in options:
-                p[c] = (1 - lam) * p[c] + lam * row.get(c, 0) / total
-        return {c: math.log(x) for c, x in p.items() if x > 1e-6}
-
-    def score(self, word: str, phones: str) -> float | None:
-        """Natural-log probability of a reading that somebody else proposes, before `guess` normalises; None: the letters do not fit."""
-        best = None
-        for al in alignments(word, phones, 6):
-            total, prev = 0.0, ""
-            for i, chunk in enumerate(al):
-                if word[i] == ZWNJ:
-                    continue
-                p = self._p(tuple(contexts(word, i, prev)), _chunks(word[i], i, word))
-                total += p.get(chunk, -12.0)
-                prev = chunk or prev
-            best = total if best is None or total > best else best
-        return best
+    """Without any statistics: the patterns that have the letters of the word, else something that can be said."""
 
     def guess(self, word: str, n: int = 5) -> list[tuple[str, float]]:
-        beam: list[tuple[float, str, str]] = [(0.0, "", "")]
-        for i, letter in enumerate(word):
-            if letter == ZWNJ:
-                continue
-            options = _chunks(letter, i, word)
-            grown: dict[str, tuple[float, str, str]] = {}
-            for score, ph, prev in beam:
-                for chunk, lp in self._p(tuple(contexts(word, i, prev)), options).items():
-                    new = ph + chunk
-                    if not _possible(new, chunk, ph, letter):
-                        continue
-                    s = score + lp
-                    if new not in grown or grown[new][0] < s:
-                        grown[new] = (s, new, chunk or prev)
-            beam = sorted(grown.values(), reverse=True)[:24]
-            if not beam:
-                return _spelled(word)
-        good = {ph: s for s, ph, _ in beam if well_formed(ph) and is_valid(ph)}
-        for ph in by_pattern(word):
-            if consistent(word, ph) and well_formed(ph):
-                good[ph] = good.get(ph, min(good.values(), default=0.0) - 1.0) + self.BONUS
-        if not good:
-            return _spelled(word)
-        best = sorted(good.items(), key=lambda x: -x[1])[:n]
-        total = best[0][1] + math.log(sum(math.exp(s - best[0][1]) for _, s in best))
-        return [(ph, s - total) for ph, s in best]
+        good = list(dict.fromkeys(p for p in by_pattern(word) if consistent(word, p) and well_formed(p) and is_valid(p)))[:n]
+        return [(p, -math.log(len(good))) for p in good] or _spelled(word)
 
 
 def _spelled(word: str) -> list[tuple[str, float]]:

@@ -117,12 +117,18 @@ _KILLED = frozenset(re.split(" ", "نسل آدم مردم انسان خود دی
 # second half -> what the first half has to be, the stem and its verb if it is, the stem and its verb if not
 _STEMS = {"بر": (_CUT, ("bor", "بریدن"), ("bar", "بردن")), "کش": (_KILLED, ("koS", "کشتن"), ("keS", "کشیدن"))}
 
+# stems that are another word when they stand alone: barley, jow; an inn, sorA
+_ONE_SOUND = {"جو": ("ju", "جستن"), "گرا": ("gerA", "گراییدن"), "سرا": ("sarA", "سرودن"), "گردان": ("gardAn", "گرداندن"), "ستیز": ("setiz", "ستیزیدن")}
+
 
 def _agent(first: str, last: str) -> list[tuple[Analysis, float]]:
-    """«بر» and «کش» as the second half of a compound are verb stems, never the preposition; the first half tells which."""
+    """«بر», «کش» and «جو» as the second half of a compound are verb stems, never the word that they are alone; for the first two
+    the first half tells which stem."""
+    ye = "i" if last[-1] == "ی" else ""
+    if (one := _ONE_SOUND.get(last.removesuffix("ی"))) is not None and len(first) > 2:
+        return [(Analysis(one[0] + ("?" if ye and one[0][-1] in "Au" else "") + ye, "NOUN", one[1], {"Suffixoid": "1"}, 3.0), 1.0)]
     if last.removesuffix("ی") not in _STEMS:
         return []
-    ye = "i" if last[-1] == "ی" else ""
     firsts, this, other = _STEMS[last.removesuffix("ی")]
     p = 0.95 if first in firsts else 0.05
     return [(Analysis(ph + ye, "NOUN", verb, {"Suffixoid": "1"}, 3.0), q) for (ph, verb), q in ((this, p), (other, 1 - p))]
@@ -144,7 +150,7 @@ def by_zwnj(word: str, find: Find, tail: Find) -> list[Analysis]:
                     pair.pos = "NOUN" if y.pos == "ADJ" else pair.pos
                     out.append(pair)
         for x, p in _shared(find(a), 4):
-            for y, q in _agent(a, b) or _shared(tail(b), 4):
+            for y, q in _agent(a, b) or _shared([t for t in tail(b) if t.phones != "beyn"], 4):      # who sees, never "between"
                 out.append(_pair(word, x, y, "", 0.02 * p * q))
     return out
 
@@ -223,6 +229,8 @@ _TIED = {"و": ("va", True), "از": ("?az", True), "در": ("dar", True), "هر
 def by_split(word: str, find: Find, tail: Find) -> list[Analysis]:
     """«دانشنامه»: two known words written as one. The last resort before guessing."""
     out: list[Analysis] = []
+    if word.endswith(("مون", "تون", "شون")) and len(word) > 6 and any(a.weight >= 1 and a.pos == "NOUN" for a in find(word[:-3])):
+        return []                                                    # «کانالمون» is our channel, no "kAnA + lemon"
     for k in range(2, len(word) - 1):
         if word[k - 1] == ZWNJ or word[k] == ZWNJ or word[:k] in _LINKED or word[k:] in _ENDINGS:
             continue
@@ -330,6 +338,19 @@ def joined_ke(word: str, find: Find) -> list[Analysis]:
         return []
     return [Analysis(a.phones + "ke", a.pos, word, {}, a.weight * 0.05, a.register, "morph:spelling")
             for a in sorted(find(word[:-2]), key=lambda a: -a.weight)[:2] if a.phones.endswith("i") and a.pos in ("NOUN", "PRON", "DET")]
+
+
+_SMALL = frozenset(["PRON", "ADV", "SCONJ", "CCONJ", "INTJ"])
+
+
+def run_together(word: str, find: Find) -> list[Analysis]:
+    """«شمامثلا», «حالاچرا»: two small words after each other without the space. Nouns and verbs are left to `by_split`."""
+    out = []
+    for k in range(3, len(word) - 2):
+        x, y = (max(find(w), key=lambda a: a.weight, default=None) for w in (word[:k], word[k:]))
+        if x and y and x.pos in _SMALL and y.pos in _SMALL and min(x.weight, y.weight) >= 1 and not x.feats.keys() | y.feats.keys():
+            out.append(Analysis(x.phones + y.phones, y.pos, word, {}, 0.01, COLLOQUIAL if COLLOQUIAL in (x.register, y.register) else "", "morph:joined"))
+    return out
 
 
 def madda(word: str, find: Find) -> list[Analysis]:

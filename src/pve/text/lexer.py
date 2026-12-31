@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 from ..ir import Kind
 from . import latin
+from .agents import one_word
 from .normalize import LETTERS, ZWNJ
 from .numbers import CARDINAL_WORDS, Said
 from .verbs import is_verb_form
@@ -144,7 +145,7 @@ _NOUN_ENDING = re.compile("(ارز|چین|کوین|استیک)(?:\u200c?(?:ها|
 
 def takes_mi(next_word: str, before: str = "") -> bool:
     """Can this word follow «می» as its verb («می روم»)? A word that no table of verbs has is taken for one («می چسبونیم»),
-    unless the word before «می» speaks for wine or for the month of May: «از می مست», «سی می تولد اوست»."""
+    unless the word before «می» speaks for wine, for the month of May or for Theresa May: «از می مست», «سی می تولد اوست»."""
     if next_word == "ده":                    # «چی می ده», but «سی می ده نفر آمدند»
         return not before[:1].isdigit() and before not in _WINE_AFTER | _NOUN_AFTER
     if len(next_word) < 2 or next_word in _NO_VERB or next_word in CARDINAL_WORDS or before in _WINE_AFTER:
@@ -153,14 +154,15 @@ def takes_mi(next_word: str, before: str = "") -> bool:
 
 
 def join_affixes(text: str, tokens: list[Token]) -> list[Token]:
-    """«می روم», «کتاب ها», «بزرگ ترین», «رفته ام» are one word each, typed without the half-space."""
+    """«می روم», «کتاب ها», «بزرگ ترین», «رفته ام», «موتور سوار» are one word each, typed without the half-space."""
     out: list[Token] = []
-    for t in tokens:
+    for t, after in zip(tokens, [*tokens, None][1:], strict=True):
         last = out[-1] if out else None
         if (
             last is not None and t.kind is Kind.WORD and last.kind is Kind.WORD
             and text[last.end : t.start] == " "
-            and _belong_together(last.norm, t.norm, out[-2].norm if len(out) > 1 and out[-2].kind in (Kind.WORD, Kind.NUMBER) else "")
+            and (_belong_together(last.norm, t.norm, out[-2].norm if len(out) > 1 and out[-2].kind in (Kind.WORD, Kind.NUMBER) else "")
+                 or one_word(last.norm, t.norm, after.norm if after is not None and after.kind is Kind.WORD else ""))
         ):
             out[-1] = Token(Kind.WORD, last.start, t.end, f"{last.norm}{ZWNJ}{t.norm}", "joined")
         else:

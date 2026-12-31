@@ -409,7 +409,6 @@
 سرو	sarv NOUN 40 cypress | serv NOUN 58 serving | saro NOUN 2c the_head
 سرور	sorur NOUN 45 joy | sarvar NOUN 25 master | server NOUN 30 server
 سمت	samt NOUN 93 direction | semat NOUN 7 position
-سنت	sonnat NOUN 92 tradition | sent NOUN 7 cent
 سند	sanad NOUN 97 document | send PROPN 3 Sindh
 سیر	sir ADJ 65 full,garlic | seyr NOUN 35 course
 شبه	Sebh NOUN 85 quasi | Sabah NOUN 0.5l jet
@@ -431,7 +430,6 @@
 فرق	farq NOUN 98 difference | feraq NOUN 2 sects
 فوت	fowt NOUN 60 death | fut NOUN 40 foot_(unit),puff
 فک	fakk NOUN 75 jaw | fok NOUN 25 seal_(animal)
-قدم	qadam NOUN 98.5 step | qedam NOUN 0.5l antiquity
 قطعه	qat?e NOUN 65 piece | qet?e NOUN 35 piece
 قل	qol NOUN 70 twin,say | qel NOUN 30 roll
 قمری	qamari ADJ 88 lunar | qomri NOUN 12 turtle_dove
@@ -713,7 +711,6 @@
 شمع	Sam? NOUN 100 candle
 شهری	Sahri ADJ 100 urban
 شهر	Sahr NOUN 100 city
-شهرت	Sohrat NOUN 100 fame
 صدا	sedA NOUN 100 sound
 صدر	sadr NOUN 100 top
 صلح	solh NOUN 100 peace
@@ -811,7 +808,6 @@
 گناه	gonAh NOUN 100 sin
 گندم	gandom NOUN 100 wheat
 گنده	gonde ADJ 97c huge
-گوشت	guSt NOUN 100 meat
 گوشه	guSe NOUN 100 corner
 گهر	gohar NOUN 100l jewel
 گوهر	gowhar NOUN 100 jewel
@@ -926,7 +922,6 @@
 وقفه	vaqfe NOUN 100 pause
 وکیل	vakil NOUN 100 lawyer
 وهم	vahm NOUN 100 illusion
-هدر	hadar NOUN 100 waste
 هزینه	hazine NOUN 100 cost
 هرم	heram NOUN 93 pyramid | horm NOUN 7 heat
 هند	hend PROPN 100 India
@@ -1169,7 +1164,6 @@
 شورا	SowrA NOUN 75 council | SurA NOUN 25 council
 بهره‌وری	bahrevari NOUN 100 productivity
 بهره‌ور	bahrevar ADJ 100 productive
-کتم	katm NOUN 95 concealing | kotam NOUN 5 my_coat Clitic=1Sing,CliticRole=Poss
 کتاب‌فروشی	ketAbforuSi NOUN 100 bookshop
 کتابفروشی	ketAbforuSi NOUN 100 bookshop
 به‌روز	beruz ADJ 100 up_to_date
@@ -2187,7 +2181,6 @@
 =هلیکوپتر	helikopter NOUN 100 helicopter
 =پروژه‌اش	poroZe?aS NOUN 100 his/her_project
 =کارتونی	kArtuni ADJ 100 cartoon-like
-=کامپیوترت	kAmpiyuterat NOUN 100 your_computer
 =کامپیوترتان	kAmpiyuteretAn NOUN 100 your_computer
 =کامپیوتریم	kAmpiyuteriyam NOUN 100 I_am_a_computer_person
 =کلوخشکنی	koluxSekani NOUN 100 breaking_clods
@@ -2380,6 +2373,194 @@
 =سوما	sevvoman ADV 60 thirdly | sumA PROPN 40 Soma
 =گروسی	garrusi PROPN 90 Garrusi | gerosi PROPN 10 Grossi
 =سر	sar NOUN 89 head | serr NOUN 10 secret | ser NOUN 0.7 numb,Sir | sor NOUN 0.3 slippery
+=نفرین	nefrin NOUN 92 curse | nafarin NOUN 8c they_are_..._persons
+=بزوس	bezos PROPN 100 name
+=الفرد	?alfered PROPN 100 name
+=کلاوس	kelAvs PROPN 100 name
+=اندری	?Andrey PROPN 100 name
+=جفری	jefri PROPN 100 name
+=انری	?Anri PROPN 100 name
+=یوگنی	yevgeni PROPN 100 name
+=ارتم	?Artem PROPN 100 name
+=آرتم	?Artem PROPN 100 name
+=هاینز	hAynz PROPN 100 name
+=سرهی	serhi PROPN 100 name
+=آنت	?Anet PROPN 100 name
+=سوتلانا	sevetlAnA PROPN 100 name
+=ارسن	?Arsen PROPN 100 name
+=میهای	mihAy PROPN 100 name
+=لایوش	lAyoS PROPN 100 name
+=هونگ	hong PROPN 100 name
+=کویچی	ko?iCi PROPN 100 name
+=کلوئی	kelo?i PROPN 100 name
+=یوهی	yohey PROPN 100 name
+=ژرمی	Zeremi PROPN 100 name
+=بورجا	borxA PROPN 100 name
+=خایمه	xAyme PROPN 100 name
+=لینکلن	linkoln PROPN 100 name
+=جرد	jared PROPN 100 name
+=پییر	piyer PROPN 100 name
+=انیا	?AnyA PROPN 100 name
+=نمانیا	nemAnyA PROPN 100 name
+=ارینا	?irinA PROPN 100 name
+=مک‌دانلد	makdonAld PROPN 100 name
+=مک‌نامارا	maknAmArA PROPN 100 name
+=مک‌کنزی	makkenzi PROPN 100 name
+=سرانو	serAno PROPN 100 name
+=نگرو	negro PROPN 100 name
+=چرنی	Cerni PROPN 100 name
+=یوهانسن	yohAnsen PROPN 100 name
+=لارشون	lArSon PROPN 100 name
+=آندرشون	?AnderSon PROPN 100 name
+=اندرشون	?anderSon PROPN 100 name
+=مالون	mAlon PROPN 100 name
+=نونس	nunes PROPN 100 name
+=الوز	?alvez PROPN 100 name
+=آلوز	?Alvez PROPN 100 name
+=گولد	gold PROPN 100 name
+=پروست	perust PROPN 100 name
+=پوپ	pop PROPN 100 name
+=بلومبرگ	belumberg PROPN 100 name
+=یورنته	yorente PROPN 100 name
+=لاسو	lAso PROPN 100 name
+=زلر	zeler PROPN 100 name
+=بودلر	bodler PROPN 100 name
+=منسن	manson PROPN 100 name
+=جف	jef PROPN 92 Jeff | jaff NOUN 8 dry
+=حالت	hAlat NOUN 96 state | hAlet NOUN 4c how_you_feel Clitic=2Sing,CliticRole=Poss
+=کارت	kArt NOUN 91 card | kAret NOUN 8c your_work Clitic=2Sing,CliticRole=Poss | kArat NOUN 1 your_work Clitic=2Sing,CliticRole=Poss
+=سنت	sonnat NOUN 91 tradition | sent NOUN 6.5 cent | sennet NOUN 2.5c your_age Clitic=2Sing,CliticRole=Poss
+=گوشت	guSt NOUN 99 meat | guSet NOUN 1c your_ear Clitic=2Sing,CliticRole=Poss
+=شهرت	Sohrat NOUN 98 fame | Sahret NOUN 2c your_town Clitic=2Sing,CliticRole=Poss
+=درست	dorost ADJ 99.5 right | darset NOUN 0.5c your_lesson Clitic=2Sing,CliticRole=Poss
+=قدم	qadam NOUN 98 step | qaddam NOUN 1.5 my_height Clitic=1Sing,CliticRole=Poss | qedam NOUN 0.5l antiquity
+=تبت	tabbat PROPN 80 Tibet | tabet NOUN 18c your_fever Clitic=2Sing,CliticRole=Poss | tabat NOUN 2 your_fever Clitic=2Sing,CliticRole=Poss
+=کولت	kolt PROPN 45 Colt | kolet PROPN 30 Colette | kulet NOUN 25c your_shoulders Clitic=2Sing,CliticRole=Poss
+=غیبت	qeybat NOUN 94 absence | qeybet NOUN 6c you,_vanished_(qeybet_zad) Clitic=2Sing,CliticRole=Poss
+=شرت	Sort NOUN 97 underpants,_shorts | Sarret NOUN 3c your_mischief Clitic=2Sing,CliticRole=Poss
+=بالشت	bAleSt NOUN 75 pillow | bAlaSt NOUN 10 pillow VariantOf=bAleSt | bAleSet NOUN 15c your_pillow Clitic=2Sing,CliticRole=Poss
+=دماغت	damAqat NOUN 55 your_nose Clitic=2Sing,CliticRole=Poss | damAqet NOUN 45c your_nose Clitic=2Sing,CliticRole=Poss,VariantOf=damAqat
+=دندونت	dandunat NOUN 45c your_tooth Clitic=2Sing,CliticRole=Poss | dandunet NOUN 55c your_tooth Clitic=2Sing,CliticRole=Poss,VariantOf=dandunat
+=کامپیوترت	kAmpiyuterat NOUN 60 your_computer Clitic=2Sing,CliticRole=Poss | kAmpiyuteret NOUN 40c your_computer Clitic=2Sing,CliticRole=Poss,VariantOf=kAmpiyuterat
+=پاداشت	pAdASat NOUN 65 your_reward Clitic=2Sing,CliticRole=Poss | pAdASet NOUN 35c your_reward Clitic=2Sing,CliticRole=Poss,VariantOf=pAdASat
+=موبایلت	mobAylat NOUN 55 your_mobile Clitic=2Sing,CliticRole=Poss | mobAylet NOUN 45c your_mobile Clitic=2Sing,CliticRole=Poss,VariantOf=mobAylat
+=موبایلم	mobAylam NOUN 100 my_mobile Clitic=1Sing,CliticRole=Poss
+=حرکتم	harekatam NOUN 100 my_movement Clitic=1Sing,CliticRole=Poss
+=سفرم	safaram NOUN 100 my_journey Clitic=1Sing,CliticRole=Poss
+=ایمیلم	?imeylam NOUN 100 my_email Clitic=1Sing,CliticRole=Poss
+=غرورش	qoruraS NOUN 85 his_pride Clitic=3Sing,CliticRole=Poss | qorureS NOUN 15c his_pride Clitic=3Sing,CliticRole=Poss,VariantOf=qoruraS
+=تیمم	tayammom NOUN 60 ablution_with_dust | timam NOUN 40 my_team Clitic=1Sing,CliticRole=Poss
+=کتم	katm NOUN 60 concealing | kotam NOUN 40 my_coat Clitic=1Sing,CliticRole=Poss
+=گله‌دار	galledAr NOUN 100 herdsman
+=ژنده‌پوش	ZendepuS ADJ 100 in_rags
+=پرده‌دار	pardedAr NOUN 100 chamberlain
+=عمده‌فروش	?omdeforuS NOUN 100 wholesaler
+=شبیه‌ساز	SabihsAz NOUN 100 simulator
+=مسافر‌کش	mosAferkeS NOUN 100 unlicensed_taxi
+=داشبورد	dASbord NOUN 80 dashboard | dASburd NOUN 20 dashboard VariantOf=dASbord
+=شکم\u200Cپرست	Sekamparast ADJ 100 glutton
+=هاست	host NOUN 100 host
+=هدر	hadar NOUN 85 waste | heder NOUN 15 header
+=کوچ	kuC NOUN 75 migration | koC NOUN 25 coach
+=پک	pok NOUN 45 puff | pak NOUN 55 pack
+=ترند	terend NOUN 100 trend
+=مرج	marj NOUN 85 meadow_chaos | merj NOUN 15 merge
+=ولت	volt NOUN 75 volt | vAlet NOUN 25 wallet
+=گیت	geyt NOUN 65 gate | git PROPN 35 Git
+=پیست	pist NOUN 90 track | peyst NOUN 10 paste
+=فیک	feyk ADJ 100 fake
+=کیس	keys NOUN 75 case | kis NOUN 25 cyst_or_bag
+=هش	haS NOUN 80 hash | hoS NOUN 20 careful
+=دیلی	deyli ADJ 90 daily | dili PROPN 10 Dili
+=بیبی	beybi NOUN 75 baby | bibi NOUN 25 lady
+=رل	rel NOUN 60 relationship | rol NOUN 40 role
+=هیتر	hiter NOUN 60 heater | heyter NOUN 40 hater
+=دبل	dabl ADJ 70 double | dubl ADJ 30 double VariantOf=dabl
+=اتک	?atak NOUN 100 attack
+=دیت	deyt NOUN 100 date
+=کتو	keto ADJ 100 keto
+=مرچ	merC NOUN 100 merch
+=پی‌ام	pi?em NOUN 100 message
+=کرنج	kerinj ADJ 60 cringe | koranj NOUN 40 rice
+=چنل	Canel NOUN 100 channel
+=لول	level NOUN 60 level | lul NOUN 40 hinge
+=پروکسی	porAksi NOUN 100 proxy
+=استک	?estak NOUN 60 stack | ?esteyk NOUN 40 steak
+=فریمورک	fereymvork NOUN 100 framework
+=فریم‌ورک	fereymvork NOUN 100 framework
+=مادربرد	mAderbord NOUN 100 motherboard
+=توکن	token NOUN 100 token
+=هیپ	hip NOUN 60 hip | hayp NOUN 40 hype
+=بگ	bag NOUN 60 bag | beg VERB 40 say
+=واو	vAv NOUN 70 letter | vAw INTJ 30 wow
+=لوریج	leverij NOUN 100 leverage
+=ذینفع	zinaf? NOUN 100 beneficiary
+=ذینفعان	zinaf?An NOUN 100 beneficiaries
+=ذیربط	zirabt ADJ 100 concerned
+=ذیصلاح	zisalAh ADJ 100 competent
+=مادیات	mAddiyyAt NOUN 100 material_things
+=محجبه	mohajjabe ADJ 100 veiled
+=مسترد	mostaradd ADJ 100 returned
+=مطامع	matAme? NOUN 100 greed
+=موطن	mowten NOUN 100 homeland
+=سفاک	saffAk ADJ 100 bloodthirsty
+=کذاب	kazzAb ADJ 100 liar
+=هتاک	hattAk ADJ 100 insulting
+=هتاکی	hattAki NOUN 100 insult
+=غنج	qanj NOUN 100 coquetry
+=شماتت	SemAtat NOUN 100 reproach
+=لفاظی	laffAzi NOUN 100 verbosity
+=تشتت	taSattot NOUN 100 dispersion
+=جزم	jazm NOUN 100 resolve
+=ضحی	zohA NOUN 100 forenoon
+=لجاج	lajAj NOUN 100 stubbornness
+=انفکاک	?enfekAk NOUN 100 separation
+=نفاخ	naffAx ADJ 100 flatulent
+=سلاخ	sallAx NOUN 100 butcher
+=گلایل	gelAyol NOUN 100 gladiolus
+=جبن	jobn NOUN 100 cowardice
+=مفسده	mafsade NOUN 100 corruption
+=حقنه	hoqne NOUN 100 enema
+=موخره	mo?axxare NOUN 100 epilogue
+=متکلف	motekallef ADJ 100 affected
+=متلون	motelavven ADJ 100 fickle
+=هزیمت	hazimat NOUN 100 rout
+=مشدد	moSaddad ADJ 100 geminated
+=مداقه	modAqqe NOUN 100 scrutiny
+=مچکرم	moCakkeram INTJ 100 thanks
+=سجل	sejell NOUN 100 identity_card
+=جربزه	jorboze NOUN 100 pluck
+=سهره	sohre NOUN 100 finch
+=فکت	fakt NOUN 100 fact
+=رنت	rent NOUN 100 rent
+=ناسره	nAsare ADJ 100 impure
+=حدت	heddat NOUN 100 sharpness
+=قتال	qetAl NOUN 60 fight | qattAl ADJ 40 deadly
+=مضحکه	mazhake NOUN 100 laughing_stock
+=موضوعیت	mowzu?iyyat NOUN 100 relevance
+=غلیان	qalayAn NOUN 100 boiling
+=کلاج	kelAj NOUN 100 clutch
+=سدوم	sodum PROPN 100 Sodom
+=برآ	barA NOUN 100 lift
+=اهمال‌کار	?ehmAlkAr ADJ 100 procrastinator
+=اهمال‌کاری	?ehmAlkAri NOUN 100 procrastination
+=کمال‌طلب	kamAltalab ADJ 100 perfectionist
+=برگشت‌پذیر	bargaStpazir ADJ 100 reversible
+=صلح‌جو	solhju ADJ 100 peaceable
+=حقیقت‌جو	haqiqatju ADJ 100 truth-seeking
+=نرمال‌ساز	normAlsAz NOUN 100 normalizer
+=شاهنامه‌خوان	SAhnAmexAn NOUN 100 Shahnameh_reciter
+=عمل‌گرا	?amalgerA ADJ 100 pragmatic
+=حمایت‌گرا	hemAyatgerA ADJ 100 protectionist
+=مخ‌زن	moxzan ADJ 100 smooth_talker
+=دل‌جو	delju ADJ 100 consoling
+=موقعیت‌یاب	mowqe?iyyatyAb NOUN 100 positioning_device
+=گنه‌کار	gonahkAr NOUN 100 sinner
+=گنهکار	gonahkAr NOUN 100 sinner
+=آق‌سرا	?AqsarA PROPN 100 Aksaray
+=مود	mud NOUN 85 mood | mod NOUN 15 mode
+=نویز	noyz NOUN 100 noise
+=دیتابیس	deytAbeys NOUN 100 database
 =نیوجرسی	niyujersi PROPN 100 New_Jersey
 =آلفا	?AlfA NOUN 100 alpha
 =تایم	tAym NOUN 100 time_(Time_magazine,_half-time)
@@ -2691,7 +2872,6 @@
 !مغولان	moqolAn=moqulAn
 !برزیلی	berezili=barazili
 !اختراع‌های	?exterA?hA=?extera?hA,?extarA?hA
-!نویز	no?iz=noyz
 !تورات	towrAt=turAt
 !آریا	?AriyA=?AryA
 !مرتبه	-morattabe
@@ -2890,7 +3070,6 @@
 ~بی‌حس	bihess ADJ numb, without feeling
 ~سیکل	sikl NOUN cycle; lower secondary school certificate
 ~آنتی	?Anti NOUN anti-
-~شبیه‌ساز	SabihsAz NOUN simulator
 ~زراعی	zerA?i ADJ agricultural
 ~سلمان	salmAn PROPN Salman, a man's name | sollamAn NOUN two ladders
 ~هنرستان	honarestAn NOUN technical school, art school
@@ -2912,7 +3091,6 @@
 ~علاقمند	?alAqemand ADJ interested, fond
 ~جهل	jahl NOUN ignorance
 ~ناپلئون	nApele?on PROPN Napoleon | nApol?on PROPN Napoleon | nApole?on PROPN Napoleon
-~نویز	noyz NOUN noise | no?iz NOUN noise | naviz NOUN noise
 ~کوپر	kuper PROPN Cooper, a name | koper PROPN Cooper, a name
 ~کتک	kotak NOUN a beating
 ~نوا	navA NOUN tune, melody | novA PROPN a name (Nova)
@@ -2953,7 +3131,6 @@
 ~روحانیون	ruhAniyun NOUN clergy | ruhAniyyun NOUN clergy | rowhAniyun NOUN clergy
 ~خواجه	xAje NOUN master, lord; eunuch
 ~انور	?anvar PROPN a man's name; brighter (Arabic)
-~هاست	hAst NOUN web host
 ~لنین	lenin PROPN Lenin
 ~قربان	qorbAn NOUN sacrifice; "sir"
 ~مه‌آلود	meh?Alud ADJ foggy | mehAlud ADJ foggy
@@ -3002,7 +3179,6 @@
 ~دنیس	denis PROPN Dennis, a name | deniz PROPN Dennis, a name
 ~هریس	heris PROPN Heris, a town | haris PROPN Harris, a name
 ~ریک	rik PROPN Rick, a name
-~جفری	jefri PROPN Geoffrey | jafri PROPN Geoffrey
 ~نصرالله	nasrollAh PROPN Nasrallah, a man's name
 ~بشار	baSSAr PROPN Bashar, a man's name | baSAr PROPN Bashar, a man's name
 ~گلدن	golden PROPN Golden (in names) | goldan PROPN Golden (in names)
@@ -3074,7 +3250,6 @@
 ~حمله	hamle NOUN attack / حمله
 ~فرزند	farzand NOUN child, offspring / فرزند
 ~بدست	bedast ADV in hand, obtained (به دست) / به‌دست
-~درست	dorost ADJ correct, right; whole / درست
 ~ویلیام	viliyAm PROPN William (name) / ویلیام
 ~حرفه	herfe NOUN profession, trade / حرفه
 ~پیام	payAm NOUN message; also male name Payam / پیام

@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import re
 from functools import lru_cache
+from pathlib import Path
 
 from ..ir import Kind
 from ..phonemes import VOWELS
 from .numbers import Said
 
+_FILE = Path(__file__).resolve().parent.parent / "data" / "latin.tsv"
 LETTER_NAMES = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
     "?ey bi si di ?i ?ef ji ?eC ?Ay jey key ?el ?em ?en ?o pi kiyu ?Ar ?es ti yu vi dabelyu ?iks vAy zed").split(),
     strict=True))
@@ -56,6 +58,8 @@ c++ sipelAspelAs; c# siSArp; a+ ?eypelAs; mp3 ?empiseri; mp4 ?empifor; 3d seri?d
 at&t ?eytiyandti; r&d ?Aranddi; q&a kiyuyandey; pdf pidi?ef; sms ?es?em?es; gps jipi?es; atm ?eyti?em; tv tivi; pc pisi;
 """
 WORDS: dict[str, str] = {e.split()[0]: e.split()[1] for e in _WORDS.replace("\n", " ").split(";") if e.strip()}
+if _FILE.exists():                               # more of them, sorted; without the file such a word gets the rough rule
+    WORDS = dict(line.split("\t") for line in _FILE.read_text("utf-8").splitlines() if line[0] != "#") | WORDS
 
 # Longest first; the second value is what a Persian reader of English or Finglish says for it.
 _GRAPHEMES: tuple[tuple[str, str], ...] = tuple(sorted({
@@ -145,7 +149,8 @@ def read(word: str) -> tuple[str, bool]:
 
 
 # English function words that are acronyms when typed in capitals: IT, IS, OR ...
-_LITTLE_WORDS = {"it", "is", "in", "on", "at", "to", "of", "or", "an", "by", "we", "he", "me", "my", "no", "the", "and", "for", "you", "yes"}
+_LITTLE_WORDS = {"it", "is", "in", "on", "at", "to", "of", "or", "an", "by", "we", "he", "me", "my", "no", "the", "and", "for", "you", "yes",
+                 "as", "us", "so", "who", "if", "be", "up", "can", "act", "add"}
 
 
 _MAX_GREEK = 4  # letters used as signs; a longer run is a Greek word

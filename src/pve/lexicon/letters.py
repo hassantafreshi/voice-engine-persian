@@ -9,7 +9,7 @@ probabilities that can be compared with those of other evidence, and `score` jud
 spelling: «مارتینزبرگ» = Martinsburg. It saw both, so it knows more than the letters say; where a word is in that table, the
 table has most of the say. It is no dictionary: nobody has checked these readings, and the word keeps its W-GUESS.
 
-Without onnxruntime or without the files the statistics of `guess.RuleGuesser` answer.
+Without onnxruntime or without the model `guess.RuleGuesser` answers, which only makes sure that something can be said.
 """
 from __future__ import annotations
 

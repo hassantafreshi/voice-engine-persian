@@ -186,7 +186,14 @@ def _placed(letters: str, phones: str, group: str) -> list[tuple[str, str, str]]
         out.append(("ی" + rest, glide, ""))
         if phones.startswith("oft"):
             out.append(("یو" + rest, glide, COLLOQUIAL))
+        elif phones.startswith("andA"):
+            out.append((rest, phones[1:], COLLOQUIAL))           # «بندازه» bendAze, «ننداز» nandAz
     return out
+
+
+def _before_un(letters: str, phones: str) -> str:
+    """What stands before the spoken «ون» of a stem in -An: the «و» of «خواند» is silent, no second one is written («خوند» xund)."""
+    return letters.removesuffix("و") if not phones.endswith("v") else letters
 
 
 class Verbs:
@@ -252,14 +259,15 @@ class Verbs:
                 self._add(old)
                 self._nominals(old.letters, old.phones, lemma, w * 0.03, "formal")
                 if i == 0:                                       # «رسوند» is resund; rasAnd has no spoken form
-                    self._add(Stem(let[:-3] + "وند", p[:-3] + "und", lemma, True, w * 0.3, COLLOQUIAL, intrans))
-                    self._nominals(let[:-3] + "وند", p[:-3] + "und", lemma, w * 0.3, COLLOQUIAL)
+                    said = _before_un(let[:-3], p[:-3]) + "وند"
+                    self._add(Stem(said, p[:-3] + "und", lemma, True, w * 0.3, COLLOQUIAL, intrans))
+                    self._nominals(said, p[:-3] + "und", lemma, w * 0.3, COLLOQUIAL)
         for i, p in enumerate(pph.split("/")):
             w, r = (weight, reg) if i == 0 else (weight * 0.05, LITERARY)
             end = "glide" if p[-1] in "Au" else ""
             self._add(Stem(plet, p, lemma, False, w, r, intrans, end))
             if i == 0 and p.endswith("An") and plet.endswith("ان"):
-                self._add(Stem(plet[:-2] + "ون", p[:-2] + "un", lemma, False, w * 0.4, COLLOQUIAL, intrans))
+                self._add(Stem(_before_un(plet[:-2], p[:-2]) + "ون", p[:-2] + "un", lemma, False, w * 0.4, COLLOQUIAL, intrans))
             part = plet + ("ینده" if end else "نده")
             bare = "?" + p if _vowel_first(p) else p
             self._nominal[part].append(Analysis(bare + ("yande" if end else "ande"), "NOUN", lemma,
@@ -408,6 +416,8 @@ class Verbs:
             person = dict(end.feats)
             if rest == "د" and len(sph) == 1:
                 continue                                        # Tehrani «بره», never «*بِرَد»
+            if rest == "د" and st.register == COLLOQUIAL and sph.endswith("un"):
+                w *= 0.03                                       # «می‌خوند» is mixund, he used to read; he reads is «می‌خونه»
             for bph, breg, bw in self._be(pph, pre, st, False):
                 emit(_attach(bph, sph, pre) + end.phones, end, {"Tense": "Pres", "Mood": mood}, w * bw, breg)
                 if sph == "Senav" and pre:                      # beSnavam, miSnavam

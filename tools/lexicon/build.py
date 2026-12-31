@@ -322,7 +322,7 @@ def sources(data: Path, rows: str) -> dict[str, dict[str, object]]:
         "curated.tsv": (f"{by_model}; checked against corpus counts", "project licence"),
         "verbs.tsv": (f"{by_model}; n= counts taken from HomoRich (CC0)", "project licence"),
         "preverbs.tsv": (by_model, "project licence"),
-        "guess.tsv": ("spelling statistics learned from cc0.tsv and own.tsv", "project licence"),
+        "latin.tsv": (f"{by_model}; the words are the frequent ones in Persian blog posts and Persian Wikipedia", "project licence"),
     }
     files: dict[str, dict[str, object]] = {n: {"origin": o, "licence": lic} for n, (o, lic) in own.items() if (data / n).exists()}
     files |= {n: {"origin": o, "licence": "project licence"} | ({"built_with": f"{SHARE_ALIKE}: {what}"} if what else {}) for n, (o, what) in tables.items() if (data / n).exists()}
@@ -331,6 +331,17 @@ def sources(data: Path, rows: str) -> dict[str, dict[str, object]]:
         if path.exists():
             files[path.name] = {"origin": s.origin, "licence": s.licence, "on_by_default": s.default,
                                 "words": sum(1 for _ in path.open("rb"))} | ({"credit": s.credit} if s.credit else {})
+    if (data / "people.tsv").exists():
+        titles = SHARDS["titles"]
+        files["people.tsv"] = {"origin": "made by tools/lexicon/people.py: first names and family names in the page titles of Persian Wikipedia; the sounds in it "
+                                         "were written by an AI model, not checked by a native speaker",
+                               "licence": titles.licence,
+                               "credit": titles.credit.replace("single words with a pronunciation worked out by a model", "single words, sorted and counted")}
+    if (data / "agents.tsv").exists():
+        files["agents.tsv"] = {"origin": "made by tools/lexicon/agents.py: nouns that Persian Wikipedia, Persian blog posts (Msobhi/virgool_62k, Apache-2.0) and shop comments "
+                                         "(aictsharif/persian-sentiment-comments, Apache-2.0) write as one word with a verb stem, counted; completed by an AI model",
+                               "licence": SHARDS["titles"].licence,
+                               "credit": "Persian Wikipedia contributors, https://fa.wikipedia.org, CC BY-SA 4.0; changed: words counted, sorted and selected"}
     note = "its train rows only" if rows == "train" else "all its rows"
     for name in ("cc0.tsv", "verbs.tsv"):
         if name in files:

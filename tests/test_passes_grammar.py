@@ -1,4 +1,6 @@
 """Rules of grammar as evidence, on real readings from the lexicon."""
+from dataclasses import replace
+
 import pytest
 
 from pve.lexicon import Lexicon
@@ -7,6 +9,12 @@ from pve.passes.view import View
 from pve.text import parse
 
 LEX, G = Lexicon(), Grammar()
+
+
+@pytest.fixture
+def written_apart(monkeypatch):
+    """The lexer joins no «کتاب فروش»: the rules have to do for the compounds that its list does not have."""
+    monkeypatch.setattr("pve.text.lexer.one_word", lambda *_: False)
 
 
 def view(text):
@@ -72,8 +80,8 @@ def test_every_rule_has_a_weight_and_a_sign():
     assert set(Grammar(rules={"r.agree": 9.0}).rules) == set(RULES)
 
 
-@pytest.mark.parametrize("text, first, second", [("آهنگ ساز معروف", "ساز", "معروف"), ("مدیر فروش", "مدیر", "فروش"), ("دانش آموز ممتاز", "آموز", "ممتاز")])
-def test_a_bare_present_stem_is_a_noun(text, first, second):
+@pytest.mark.parametrize("text, first, second", [("قایق ساز معروف", "ساز", "معروف"), ("مدیر فروش", "مدیر", "فروش"), ("درس آموز ممتاز", "آموز", "ممتاز")])
+def test_a_bare_present_stem_is_a_noun(written_apart, text, first, second):
     """The lexicon calls «ساز» an imperative; alone it is the end of a compound or a noun, and may link."""
     v = View(LEX.annotate(parse(text)).sentences[0])
     i = next(k for k, t in enumerate(v.tokens) if t.form == first)
@@ -87,10 +95,11 @@ def test_the_true_imperatives_stay_verbs():
     assert [t.form for t in v.tokens if t.person] == ["کن", "باش"]
 
 
-def test_a_compound_written_with_a_space():
-    """«کتاب‌فروش» is in the list; «برف فروش» is not, but «فروش» makes many such words; «قیمت خانه» is neither."""
-    assert "e.compound" in ezafe_rules("او کتاب فروش است", "کتاب")
-    assert "e.compound" in ezafe_rules("کتاب فروش‌ها آمدند", "کتاب")
+def test_a_compound_written_with_a_space(written_apart):
+    """«قایق‌ساز» is in the list; «برف فروش» is not, but «فروش» makes many such words; «قیمت خانه» is neither. The most
+    frequent ones, «کتاب فروش», are one word already for the lexer (text/agents.py)."""
+    assert "e.compound" in ezafe_rules("او قایق ساز است", "قایق")
+    assert "e.compound" in ezafe_rules("قایق سازها آمدند", "قایق")
     assert "e.second_part" in ezafe_rules("او برف فروش است", "برف")
     assert not {"e.compound", "e.second_part"} & ezafe_rules("قیمت خانه بالاست", "قیمت")
 
@@ -112,8 +121,20 @@ def test_two_nights_are_no_time_of_day():
     assert "e.date" not in ezafe_rules("سرباز پنج تیر شلیک کرد", "پنج")
 
 
-def test_compounds_in_the_plural_and_words_with_their_own_copula():
-    assert "e.compound" in ezafe_rules("دانش آموزان آمدند", "دانش") and "e.compound" in ezafe_rules("دانش آموزا اومدن", "دانش")
+def test_compounds_in_the_plural_and_words_with_their_own_copula(written_apart):
+    assert "e.compound" in ezafe_rules("درس آموزان آمدند", "درس") and "e.compound" in ezafe_rules("درس آموزا اومدن", "درس")
     v = view("معمولن کتاب می‌خواند")
     t, n = v.tokens[:2]
     assert not any(G.may_link(t, a, n, b) for a in t.word.live for b in n.word.live)
+
+
+@pytest.mark.parametrize("text, surname, closed", [
+    ("وارن بافت پولدار است", "بافت", True), ("جورج بست فوتبالیست بود", "بست", True), ("آلبرت اینشتین فیزیکدان بزرگی بود", "اینشتین", True),
+    ("جان اسمیت آمریکایی آمد", "اسمیت", False), ("جان اسمیت آمریکایی رئیس شد", "اسمیت", False), ("کتاب جان اسمیت پرفروش است", "اسمیت", False)])
+def test_nothing_belongs_to_a_name_that_is_the_subject(text, surname, closed):
+    """names.py marks the parts of a foreign name; the marks are set here by hand."""
+    v = view(text)
+    i = next(k for k, t in enumerate(v.tokens) if t.form == surname)
+    for t, mark in ((v.tokens[i - 1], "GivenName"), (v.tokens[i], "Surname")):
+        t.word.readings[:] = [replace(r, feats=r.feats | {mark: "Foreign"}) for r in t.word.readings]
+    assert ("e.surname_subject" in G.ezafe_rules(v.tokens, i)) is closed

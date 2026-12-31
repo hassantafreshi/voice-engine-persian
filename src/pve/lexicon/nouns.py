@@ -139,6 +139,15 @@ _TAIL[W] = [t for t in _TAIL[C] if t[0] != "ی"] + [t for t in _TAIL[A] if t[0] 
 _TAIL[W] += [(let, "<" + ph, f, w, reg, need) for let, ph, f, w, reg, need in _TAIL[A]
              if reg == COLLOQUIAL and let in ("م", "ت", "ش", "مون", "تون", "شون", "مو", "تو", "شو", "مونو", "تونو", "شونو")]
 
+# «علتشم این بود», «برامونم مهمه»: the possessive and the spoken هم, "too"; «براتونه»: and "is"
+for _cls in (C, A, E, I):
+    for _p, _let, _ph in (("1S", "مم", "mam"), ("2S", "تم", "tam"), ("3S", "شم", "Sam"),
+                          ("1P", "مونم", "munam"), ("2P", "تونم", "tunam"), ("3P", "شونم", "Sunam")):
+        _TAIL[_cls].append((_let, {C: "a" if _p == "1S" else "e", E: "<a"}.get(_cls, "") + _ph, _clitic(_p), 0.0003, COLLOQUIAL, False))
+    if _cls != C:
+        _TAIL[_cls] += [(_let, ("<a" if _cls == E else "") + _ph, _clitic(_p), 0.0002, COLLOQUIAL, False)
+                        for _p, _let, _ph in (("1P", "مونه", "mune"), ("2P", "تونه", "tune"), ("3P", "شونه", "Sune"))]
+
 _PL = {"Number": "Plur"}
 _IYYAT = {"Derived": "یت"}
 # class -> letters, phones, class afterwards, feats, weight, register

@@ -17,6 +17,7 @@ import re
 import sys
 import time
 from collections import Counter, defaultdict
+from dataclasses import replace
 from functools import cache, lru_cache
 from itertools import pairwise
 from pathlib import Path
@@ -40,10 +41,30 @@ from pve.passes.view import (
     same_sound,
     sound_of,
 )
+from pve.text.agents import one_word
 
 _LEXICON = lru_cache(maxsize=1)(public_lexicon)
 PLAIN = Style(link_o="never", assimilate=False)
 _TOKEN = re.compile(r"[\w\u200c\u064b-\u0652\u0654\u0655\u0670\u0640]+")
+
+
+def apart(w: Word, phones: str) -> tuple[str, str] | None:
+    """The phones of the two words that the lexer made one of: «کشتی گیر» koSti, gir. None for any other word."""
+    forms = w.text.split(" ")
+    if len(forms) != 2 or not one_word(*(T.norm(x) for x in forms), ""):
+        return None
+    first = max((r.phones for r in _word(T.norm(forms[0])).readings if phones.startswith(r.phones) and r.phones != phones), key=len, default="")
+    return (first, phones[len(first) :]) if first else None
+
+
+def as_joined(toks: list, phones: list[str], ezafe: list) -> tuple[list[str], list]:
+    """The labels for the words as the lexer cut them: it makes one of «موتور سوار», labelled motor savAr."""
+    phones, ezafe = list(phones), list(ezafe)
+    for k, t in enumerate(toks):
+        if len(phones) > len(toks) and k + 1 < len(phones) and not ezafe[k] and len(x := t.word.text.split(" ")) == 2 and one_word(*(T.norm(y) for y in x), ""):
+            phones[k : k + 2] = ["|".join(a + b for a in phones[k].split("|") for b in phones[k + 1].split("|"))]
+            del ezafe[k]
+    return phones, ezafe
 
 
 class Engine:
@@ -72,7 +93,10 @@ class Engine:
             said[k][1] = bool(w.ezafe.value)
             if said[k][2] is None or w.margin < said[k][2].margin:
                 said[k][2] = w
-        # a word written with a space («می رود») is one unit of ours and two tokens of theirs: the later ones stay empty
+            if k + 1 < len(spans) and spans[k + 1][1] <= x.end and (both := apart(w, x.phones.replace("ow", "o"))):
+                said[k][:2] = [both[0], False]
+                said[k + 1] = [both[1], bool(w.ezafe.value), w]
+        # another word written with a space («می رود») is one unit of ours and two tokens of theirs: the later ones stay empty
         return [(a, b) for a, b, _ in said], [w for _, _, w in said]
 
 
@@ -203,10 +227,11 @@ def running(engine: Engine, rows: list[dict], log: list | None = None) -> dict:
     for r in rows:
         u = engine.compile(r["g"])
         toks = [t for s in u.sentences for t in View(s).tokens]
-        if len(toks) != len(r["pw"]):
+        labels, _ = as_joined(toks, r["pw"], [False] * len(r["pw"]))
+        if len(toks) != len(labels):
             split += 1
             continue
-        for t, p in zip(toks, r["pw"]):
+        for t, p in zip(toks, labels):
             g, ez = gold(t, p)
             if g < 0:
                 absent += t.form != "و"
@@ -240,6 +265,8 @@ def golden(engine: Engine, cases: list[T.Golden], log: list | None = None) -> di
     for c in cases:
         u = engine.compile(c.text)
         toks = [t for s in u.sentences for t in View(s).tokens]
+        phones, ezafe = as_joined(toks, c.phones, c.ezafe)
+        c = replace(c, phones=phones, ezafe=ezafe)
         errs = compare(toks, c)
         d = by[c.topic]
         d[0] += not errs; d[1] += 1; d[3] += len(c.phones); d[2] += len(c.phones) - sum(e.startswith("word") for e in errs)
@@ -273,6 +300,16 @@ def compare(toks, c: T.Golden) -> list[str]:
     return errs
 
 
+def _part(toks: list, word: str) -> str | None:
+    """How a word is said that is a part of a joined one."""
+    for t in toks:
+        both = apart(t.word, t.word.reading.phones) if " " in t.word.text else None
+        for form, said in zip(t.word.text.split(" "), both or ()):
+            if T.norm(form) == T.norm(word):
+                return said
+    return None
+
+
 def own_sentences(engine: Engine, fold: int, log: list | None = None) -> dict:
     """The held-out fold of the project's own sentences: as many for a rare reading as for the usual one, so the figure is
     about telling the readings apart, not about running text."""
@@ -283,6 +320,13 @@ def own_sentences(engine: Engine, fold: int, log: list | None = None) -> dict:
             continue
         toks = [t for s in engine.compile(r["text"]).sentences for t in View(s).tokens]
         k = own.locate(toks, r)
+        if k < 0 and (both := _part(toks, r["word"])) is not None:        # «کشتی» in «کشتی گیر»
+            sounds = _sounds(T.norm(r["word"]))
+            if len(sounds) < 2:
+                continue
+            g = sound_of(sounds, r["phones"])
+            rs.append({"ok": g >= 0 and g == sound_of(sounds, both), "word": r["word"], "phones": r["phones"], "usual": g == 0, "corpus": T.norm(r["word"]) in corpus, "text": r["text"], "known": g >= 0})
+            continue
         g = curated(toks[k], r["phones"]) if k >= 0 else -1
         if k >= 0 and not toks[k].ambiguous:
             continue
@@ -311,10 +355,18 @@ def compounds(engine: Engine, rows: list[dict], log: list | None = None) -> dict
         if not cut or len(toks) != len(r["pw"]):
             continue
         new = [t for s in engine.compile(text).sentences for t in View(s).tokens]
-        if len(new) != len(toks) + len(cut):
+        pairs, at = [], 0
+        for k in range(len(toks)):
+            one = k in cut and at < len(new) and apart(new[at].word, new[at].word.reading.phones) is not None      # the lexer has joined it again
+            pairs += [(k, None if one else at)] if k in cut else []
+            at += 1 if one or k not in cut else 2
+        if at != len(new):
             continue
-        for j, k in enumerate(cut):
-            t, b = new[k + j], new[k + j + 1]
+        for k, at in pairs:
+            if at is None:
+                n += 1
+                continue
+            t, b = new[at], new[at + 1]
             if between(t, b, clean(r["pw"][k])) == 0:
                 n += 1; added += bool(t.word.ezafe.value)
                 if t.word.ezafe.value and log is not None:

@@ -12,8 +12,8 @@
   "origin": "written entry by entry for this project by an AI model, not yet reviewed by a native speaker",
   "licence": "project licence"
  },
- "guess.tsv": {
-  "origin": "spelling statistics learned from cc0.tsv and own.tsv",
+ "latin.tsv": {
+  "origin": "written entry by entry for this project by an AI model, not yet reviewed by a native speaker; the words are the frequent ones in Persian blog posts and Persian Wikipedia",
   "licence": "project licence"
  },
  "scorers.npz": {
@@ -69,7 +69,7 @@
   "origin": "written by an AI model, reviewed by a second model, not by a native speaker",
   "licence": "project licence",
   "on_by_default": true,
-  "words": 14252
+  "words": 15300
  },
  "wiktionary.tsv": {
   "origin": "English and Persian Wiktionary, IPA in English Wikipedia",
@@ -114,8 +114,18 @@
   "origin": "words in the titles of Persian Wikipedia, read by a model that saw the Latin spelling beside them; nobody has checked these readings",
   "licence": "CC BY-SA 4.0",
   "on_by_default": true,
-  "words": 100880,
+  "words": 100866,
   "credit": "Made from the page titles and language links of Persian Wikipedia (fa.wikipedia.org), by its contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changed: single words with a pronunciation worked out by a model. This file is offered under the same licence."
+ },
+ "people.tsv": {
+  "origin": "made by tools/lexicon/people.py: first names and family names in the page titles of Persian Wikipedia; the sounds in it were written by an AI model, not checked by a native speaker",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Made from the page titles and language links of Persian Wikipedia (fa.wikipedia.org), by its contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changed: single words, sorted and counted. This file is offered under the same licence."
+ },
+ "agents.tsv": {
+  "origin": "made by tools/lexicon/agents.py: nouns that Persian Wikipedia, Persian blog posts (Msobhi/virgool_62k, Apache-2.0) and shop comments (aictsharif/persian-sentiment-comments, Apache-2.0) write as one word with a verb stem, counted; completed by an AI model",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Persian Wikipedia contributors, https://fa.wikipedia.org, CC BY-SA 4.0; changed: words counted, sorted and selected"
  },
  "structure/": {
   "origin": "encoder.onnx, pieces.npy and sentencepiece.bpe.model: intfloat/multilingual-e5-small, cut to the word pieces of Persian text and reduced to int8; structure.onnx, ezafe.onnx and glosses.npz: trained for this project on HomoRich (CC0) and our own sentences, with the meanings of the published word lists; built by tools/structure/product.py",

@@ -12,6 +12,7 @@ The passes, in the order they run (every one but the first two and `search` can 
     text        normalise, tokenise, verbalise numbers                    pve.text
     lexicon     all candidate readings with their natural frequency       pve.lexicon
     pairs       fixed pairs with «و»: «رفت و آمد» is one noun             passes/pairs
+    names       persons of other languages: «جف بزوس» jef bezos           passes/names
     word        context evidence for words seen in training               passes/linear
     shape       context evidence from the grammar of a reading            passes/linear
     structure   the learned encoder, when its weights are installed       pve.structure
@@ -35,7 +36,7 @@ from pathlib import Path
 from . import codegen
 from .ir import Utterance
 from .lexicon import Lexicon, Overrides
-from .passes import document, pairs, prosody
+from .passes import document, names, pairs, prosody
 from .passes.collocation import Collocation
 from .passes.explain import explain
 from .passes.grammar import Grammar
@@ -46,7 +47,7 @@ from .passes.view import View
 from .text import TextOptions, parse
 
 DATA = Path(__file__).resolve().parent / "data"
-SWITCHES = ("pairs", "structure", "word", "shape", "ezafe", "collocation", "grammar", "document", "prosody")
+SWITCHES = ("pairs", "names", "structure", "word", "shape", "ezafe", "collocation", "grammar", "document", "prosody")
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,6 +105,8 @@ class Compiler:
         views = [v for v in (View(s) for s in u.sentences) if v.tokens]
         if on("pairs"):
             views = [View(v.sentence) if pairs.annotate(v, self.grammar.data) else v for v in views]
+        if on("names"):
+            views = [View(v.sentence) if names.annotate(v, self.grammar.data) else v for v in views]
         clock("view")
         self._evidence(views, on, clock)
         weights = self._weights(u)
@@ -135,11 +138,12 @@ class Compiler:
                 self.structure.annotate(v.sentence, v)
                 _tree(v)
             clock("structure")
-        for v in views:
+        speech = [self.grammar.is_casual(v) for v in views] if on("grammar") and len(views) > 1 else [False]
+        for n, v in enumerate(views):
             if self.collocation is not None and on("collocation"):
                 self.collocation.annotate(v)
             if on("grammar"):
-                self.grammar.annotate(v)
+                self.grammar.annotate(v, any(speech[max(0, n - 1) : n] + speech[n + 1 : n + 2]))
         clock("evidence")
 
     def _weights(self, u: Utterance) -> Weights:

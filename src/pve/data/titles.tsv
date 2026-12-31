@@ -5305,7 +5305,6 @@
 ارتلسا	?artelesA||0.69
 ارتلسهایم	?artolshAym||0.73	?ortolshAym||0.23
 ارتلنبورگ	?artlenburg||0.48	?artelenburg||0.45
-ارتم	?artam||0.58
 ارتمار	?ertemAr||0.53	?artemAr||0.37
 ارتمانه	?artemAne||0.53	?artmAne||0.22
 ارتمانوف	?artamAnof||0.77
@@ -12338,7 +12337,6 @@
 انرپوس	?enerpos||0.67	?enerpus||0.3
 انرپک	?enerpak||0.84
 انرگوماش	?energomAS||0.98
-انری	?anri||0.52	?anari||0.17
 انریاکو	?enriyAku||0.77
 انریتسو	?anritsu||0.87
 انریته	?anriyete||0.74
@@ -21521,7 +21519,6 @@
 بدی‌ور	bediver||0.74	bedivar||0.16
 بذخشان	bazaxSAn||0.97
 بذرپاش	bazrpAS||0.67	bazarpAS||0.31
-برآ	borA||0.48	barA||0.22	berA||0.16
 برئز	berez||0.71	ber?ez||0.19
 برئزه	ber?aze||0.58	bar?aze||0.23
 براآن	barA?An||0.52	berA?An||0.43
@@ -33431,7 +33428,6 @@
 جبلین	jebelin||0.71
 جبلیه	jabaliye||0.6	jabaliyye||0.32
 جبل‌کندی	jabalkandi||0.96
-جبن	joban||0.76
 جبنیانه	jebeniyAne||0.56	jebniyAne||0.15
 جبه‌دار	jabbedAr||0.64	jabedAr||0.32
 جبیا	jebyA||0.72
@@ -47928,7 +47924,6 @@
 سوتشی	sotSi||0.62	sutSi||0.23
 سوتلا	sotlA||0.7	sutlA||0.19
 سوتلار	sotlAr||0.91
-سوتلانا	sotlAnA||0.65
 سوتلایا	sotlAyA||0.7	sutlAyA||0.19
 سوتلو	sotelo||0.66	sotlo||0.23
 سوتلوف	sotlof||0.6	sutlof||0.22
@@ -56816,7 +56811,6 @@
 لاسمه	lAsme||0.6	lAseme||0.33
 لاسنیتسهوه	lAsnitshoh||0.41
 لاسه‌پد	lAseped||0.97
-لاسو	lAsu||0.51	lAso||0.48
 لاسوتکا	lAsotkA||0.97
 لاسوندی	lAsondi||0.94
 لاسووکی	lAsvuki||0.41
@@ -57361,7 +57355,6 @@
 لایوسایکل	lAyvesAykel||0.86
 لایوسه	lAyuse||0.47	lAyose||0.25	lAyvse||0.17
 لایوسکا	lAyveskA||0.81
-لایوش	lAyveS||0.41	lAyuS||0.37	lAyoS||0.17
 لایوش‌میژه	lAyoSmiZe||0.67	lAyveSmiZe||0.23
 لایونن	lAyvnen||0.53	lAyunen||0.25	lAyonen||0.2
 لایوپرسون	lAyvperson||0.8	lAyveperson||0.18
@@ -61936,7 +61929,6 @@
 متکالف	metkAlf||0.92
 متکالفه	metkAlfe||0.57
 متکل	matkal||0.69	matkel||0.18
-متکلف	metkalf||0.85
 متکه	mateke||0.52	matke||0.26
 متکوویچ	matkoviC||0.67	metkoviC||0.33
 متکویچ	metkoviC||0.95
@@ -83399,7 +83391,6 @@
 پی‌آوه	pi?Ave||0.97
 پی‌ئی‌اس‌تی	pi?ey?esti||0.64	pi?i?esti||0.23
 پی‌استار	pey?estAr||0.97
-پی‌ام	pi?om||0.57	pi?am||0.15
 پی‌اوآ	pi?o?A||0.76
 پی‌بیر	pibeyr||0.89
 پی‌دی	peydey||0.55	pidey||0.3
@@ -85278,7 +85269,6 @@
 ژرموندان	ZermondAn||0.98
 ژرمونی	Zermoni||0.96
 ژرمژوئیت	ZeremeZev?it||0.65
-ژرمی	Zermi||0.47	Zeremi||0.21	Zarmi||0.16
 ژرمیا	ZeremiyA||0.95
 ژرمین	Zermeyn||0.86
 ژرنوسکی	Zernoseki||0.94
@@ -87858,7 +87848,6 @@
 کدینار	kodinAr||0.99
 کدینس	kodines||0.51	kodins||0.48
 کدینی	kedini||0.48	kodini||0.36
-کذاب	kezAb||0.72	kozAb||0.15
 کذابچه	kezAbCe||0.9
 کرآنسی	kere?Ansi||0.76
 کرآنژ	kere?AnZ||0.82
@@ -89238,7 +89227,6 @@
 کلاتوی	kelAtovi||0.85
 کلاتین	kalAtin||0.53	kelAtin||0.45
 کلاثور	kalAsur||0.85
-کلاج	kalAj||0.52	kelAj||0.22	kolAj||0.18
 کلاجان	kolAjAn||0.83
 کلاجیکی	kolAjiki||0.95
 کلادراداتش	kelAderAdAtS||0.89
@@ -89631,7 +89619,6 @@
 کلوئتا	kolo?etA||0.66	kelo?etA||0.27
 کلوئلیا	kelo?eliyA||0.68	kolo?eliyA||0.31
 کلوئه	kelo?e||0.5	kolo?e||0.27
-کلوئی	kolo?i||0.83
 کلوئیر	kalu?ir||0.51	kelu?ir||0.26	kolu?ir||0.21
 کلوئیزبرژان	kelu?izberZAn||0.79	kolu?izberZAn||0.2
 کلوا	kolvA||0.41	kalvA||0.23
@@ -100761,7 +100748,6 @@
 یوگشوار	yogeSvAr||0.51	yugeSvAr||0.48
 یوگلاو	yoglAv||0.62	yogelAv||0.22
 یوگند	yugend||0.57	yugand||0.24	yogend||0.17
-یوگنی	yogeni||0.54	yugeni||0.33
 یوگنیا	yugeniyA||0.49	yogeniyA||0.46
 یوگنیس	yogenis||0.56	yugenis||0.37
 یوگنیوس	yugeniyus||0.97

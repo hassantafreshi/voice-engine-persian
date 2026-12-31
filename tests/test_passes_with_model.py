@@ -50,7 +50,7 @@ READINGS = [
     ("ساعت ده راه افتادیم.", "ده", "dah"),
     ("پسرخاله‌ام کشتی گیر است.", "کشتی", "koSti"),
     ("مربی کشتی گیرها عصبانی شد.", "کشتی", "koSti"),
-    pytest.param("پدربزرگش کشتی ران بود.", "کشتی", "keSti", marks=pytest.mark.xfail(strict=False, reason="right with the structural model, a near tie without it")),
+    ("پدربزرگش کشتی ران بود.", "کشتی", "keSti"),
     pytest.param("آشپز کشتی کار خودش را بلد است.", "کشتی", "keSti", marks=pytest.mark.xfail(strict=True, reason="the scorers prefer the sport before «کار»")),
     ("ناخدای کشتی کار را تعطیل کرد.", "کشتی", "keSti"),
     ("خانم همسایه گل فروش است.", "گل", "gol"),
@@ -135,7 +135,12 @@ def word(c, text, name):
 
 @pytest.mark.parametrize(("text", "name", "phones"), READINGS)
 def test_reading(c, text, name, phones):
-    assert word(c, text, name).reading.phones == phones
+    """`name` may also be the first part of a word that the lexer has joined: «کشتی گیر» is koStigir."""
+    joined = next((w for w in c.compile(text).words if w.norm.startswith(name + "\u200c") and " " in w.text), None)
+    if joined is not None:
+        assert joined.reading.phones.startswith(phones)
+    else:
+        assert word(c, text, name).reading.phones == phones
 
 
 @pytest.mark.parametrize(("text", "name", "linked"), LINKS)

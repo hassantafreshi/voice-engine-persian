@@ -28,8 +28,7 @@ from scipy.optimize import minimize  # type: ignore[import-untyped]
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools" / "lexicon")]
-from train_guess import words
-from train_letters import HeldOut
+from train_letters import HeldOut, words
 
 from pve.lexicon import SHARDS, Lexicon, compounds, nouns
 from pve.lexicon import lexicon as module
@@ -149,7 +148,7 @@ def main() -> None:
     if a.spoken:
         rows = [x.split("\t") for x in a.spoken.read_text("utf-8").splitlines()]
         gold["spoken"] = {fold(w): {key(p) for p in ph.split("/")} for w, ph in rows}
-    guesser = LetterGuesser(a.work / "letters.onnx", RuleGuesser(a.work / "guess.tsv"), Shard(a.work / "titles.tsv", SHARDS["titles"]))
+    guesser = LetterGuesser(a.work / "letters.onnx", RuleGuesser(), Shard(a.work / "titles.tsv", SHARDS["titles"]))
     lex = Hiding(a.data, shards=shards, guesser=guesser)
     data: dict[str, list] = defaultdict(list)
     weighed: Counter[str] = Counter()

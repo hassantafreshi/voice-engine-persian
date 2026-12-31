@@ -40,14 +40,12 @@ from torch import nn
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools" / "lexicon")]
-from train_guess import OWN_WEIGHT, train, words
-
 from pve.lexicon import Lexicon
 from pve.lexicon.guess import Guesser, RuleGuesser
 from pve.lexicon.letters import LetterGuesser, _Word, label
 from pve.lexicon.pool import loose
 from pve.lexicon.spelling import ZWNJ, _chunks, alignments, fold
-from pve.lexicon.store import SHARDS, Shard
+from pve.lexicon.store import SHARDS, Shard, parse_entry
 from pve.phonemes import is_valid
 
 LETTERS = [ZWNJ, *"ءآابتثجحخدذرزسشصضطظعغفقلمنهوپچژکگیئ"]
@@ -57,6 +55,15 @@ _PLACES = (("{}", 0), ("ا{}ب", 1), ("ا{}", 1), ("ال{}ه", 2), ("ال{}ت", 
 CAN = [(c, label(c, x)) for c in LETTERS for form, i in _PLACES for x in _chunks(c, i, form.format(c))]
 LABELS = sorted({y for _, y in CAN})
 LABEL = {y: i for i, y in enumerate(LABELS)}
+
+
+def words(path: Path):
+    """The words of a shard with their entries."""
+    for line in path.read_text("utf-8").splitlines():
+        f = line.split("\t")
+        yield f[0], [e for e in map(parse_entry, f[1:]) if not e.ezafe]
+
+
 TRUST = {"own": 3.0, "wiktionary": 1.5, "cc0": 1.0, "geonames": 0.3}
 Row = tuple                                        # word, labels, weight[, Latin letters]
 
@@ -470,13 +477,10 @@ def main() -> None:
     model = learn(rows, a.work, held, a.epochs[1])
     out = a.work if held else a.data
     export(model, out / "letters.onnx")
-    alone = LetterGuesser(out / "letters.onnx", RuleGuesser(a.data / "guess.tsv"))
+    alone = LetterGuesser(out / "letters.onnx", RuleGuesser())
     print(f"letters.onnx: {(out / 'letters.onnx').stat().st_size / 1e6:.1f} MB;", titles(a.data, a.work, out / "titles.tsv", held, alone))
     if held:
-        cc0, own = ([r for r in words(a.data / f"{n}.tsv") if r[0] not in held] for n in ("cc0", "own"))
-        train(cc0 + own * OWN_WEIGHT, out / "guess.tsv")
-        rules = RuleGuesser(out / "guess.tsv")
-        print("letter statistics       ", held.report(rules.guess))
+        rules = RuleGuesser()
         print("learned guesser         ", held.report(LetterGuesser(out / "letters.onnx", rules).guess))
         print("with the table of titles", held.report(LetterGuesser(out / "letters.onnx", rules, Shard(out / "titles.tsv", SHARDS["titles"])).guess))
 
