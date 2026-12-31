@@ -211,3 +211,38 @@ def test_the_spoken_register_is_a_switch() -> None:
 def test_found_in_real_messages(text: str, said: str) -> None:
     """Each of these was read wrongly, or could have been, when unseen texts were tried."""
     assert read(text) == said
+
+
+@pytest.mark.parametrize(("text", "said"), [
+    ("خ ولیعصر، پ ۱۲", "خیابان ولیعصر، پلاک دوازده"),
+    ("تهران خ انقلاب خ وصال ک لاله پ ۱۲ ط ۳ واحد ۴",
+     "تهران خیابان انقلاب خیابان وصال کوچه لاله پلاک دوازده طبقه سه واحد چهار"),
+    ("آدرس: میدان ونک، خ ملاصدرا، ک ۵، پ ۲۳، و ۴", "آدرس، میدان ونک، خیابان ملاصدرا، کوچه پنج، پلاک بیست و سه، واحد چهار"),
+    ("خ ولی‌عصر نرسیده به م ونک", "خیابان ولی‌عصر نرسیده به میدان ونک"),
+    ("تهران، م. ونک، خ. ولیعصر، پ۵", "تهران، میدان ونک، خیابان ولیعصر، پلاک پنج"),
+    ("بین خ جمهوری و خ حافظ", "بین خیابان جمهوری و خیابان حافظ"),
+    ("خیابان آزادی، ک شهید احمدی، ط سوم", "خیابان آزادی، کوچه شهید احمدی، طبقه سوم"),
+    ("ص.پ. ۱۲۳", "صندوق پستی صد و بیست و سه"),
+    ("ک.پ: ۱۲۳۴۵۶۷۸۹۰", read("کد پستی: ۱۲۳۴۵۶۷۸۹۰")),
+    ("صص ۱۲-۱۵", "صفحات دوازده تا پانزده"),
+    ("سال ۱۳۸۵ ه.خ", "سال هزار و سیصد و هشتاد و پنج هجری خورشیدی"),
+])
+def test_short_forms_of_addresses(text: str, said: str) -> None:
+    assert read(text) == said
+
+
+@pytest.mark.parametrize("text", [
+    "پ ۱۲", "ط ۳", "گزینه پ ۳ نمره دارد", "بند پ ۲ خیابان", "کلاس ک ۳", "ویتامین ک ۲",  # letters by their names
+    "خ احمدی استاد ماست", "خ. احمدی آمد", "دکتر م. امید آمد", "آقای خ احمدی از خیابان رد شد",  # initials
+    "سلام، م احمدی هستم از میدان ونک", "میدان ونک ک رسیدی زنگ بزن", "خیابان آزادی ک تا اینجا میاد پلاک ۵",  # «که»
+    "طبقه ۳ و ۴", "پلاک ۱۲ و ۱۳",
+])
+def test_letters_that_are_no_address(text: str) -> None:
+    said = read(text)
+    long = [w for w in ("خیابان", "کوچه", "پلاک", "طبقه", "میدان", "واحد") if w in said]
+    assert all(w in text for w in long)
+    assert sum(said.count(w) for w in long) == sum(text.count(w) for w in long)
+
+
+def test_a_line_break_ends_the_address() -> None:
+    assert read("پ ۱۲\nخیابان آزادی").startswith("پ دوازده")

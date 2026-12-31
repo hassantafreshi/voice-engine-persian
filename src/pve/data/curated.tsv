@@ -1590,7 +1590,6 @@
 طالقانی	tAleqAni PROPN 100 Taleqani
 خاتمی	xAtami PROPN 100 Khatami
 مطهری	motahhari PROPN 100 Motahhari
-مایکروسافت	mAykorosAft PROPN 100 Microsoft
 فیسبوک	feysbuk PROPN 100 Facebook
 توییتر	tu?iter PROPN 100 Twitter
 آیفون	?Ayfon PROPN 100 iPhone
@@ -1791,7 +1790,7 @@
 =هوجو	hojo PROPN 100 Hojo_(Japanese_clan)
 =استرآبادی	?estarAbAdi ADJ 70 of_Astarabad_(Gorgan) | ?astarAbAdi ADJ 30 of_Astarabad_(Gorgan) VariantOf=?estarAbAdi
 =حصین	hasin ADJ 80 fortified;_a_name | hoseyn PROPN 20 Husayn_(Arab_name)
-=کیان	kiyAn PROPN 80 Kian_(name);_essence,_being | kayAn PROPN 20 the_Kayanids
+=کیان	kiyAn PROPN 95 Kian_(name);_essence,_being | kayAn PROPN 5l the_Kayanids
 =آستون	?Aston PROPN 80 Aston | ?Astun PROPN 20 Aston VariantOf=?Aston
 =سندباد	sandbAd PROPN 70 Sinbad | sendbAd PROPN 30 Sinbad VariantOf=sandbAd
 =ساول	sAvol PROPN 100 Saul
@@ -2291,6 +2290,26 @@
 =وانمیستی	vAnemisti VERB 100c you_do_not_stand VerbForm=Fin,Tense=Pres,Mood=Ind,Aspect=Imp,Polarity=Neg,Person=2,Number=Sing
 =وانمیستن	vAnemistan VERB 100c they_do_not_stand VerbForm=Fin,Tense=Pres,Mood=Ind,Aspect=Imp,Polarity=Neg,Person=3,Number=Plur
 =شوریشو	SuriSo NOUN 100c its_saltiness Clitic=3Sing,CliticRole=Poss
+=تسلا	teslA PROPN 100 Tesla
+=تویوتا	toyotA PROPN 100 Toyota
+=سیکو	seyko PROPN 100 Seiko
+=ایسوس	?eysus PROPN 100 Asus
+=انسولین	?ansulin NOUN 60 insulin | ?ansolin NOUN 40 insulin VariantOf=?ansulin
+=سامسونگ	sAmsung PROPN 85 Samsung | sAmsong PROPN 15 Samsung VariantOf=sAmsung
+=جی‌پگ	jeypeg PROPN 100 JPEG
+=مایکروسافت	mAykrosAft PROPN 60 Microsoft | mAykerosAft PROPN 40 Microsoft VariantOf=mAykrosAft
+=سمایی	samAyi PROPN 100 Samayi_(name)
+=صندوقدار	sanduqdAr NOUN 100 cashier
+=صندوق‌دار	sanduqdAr NOUN 100 cashier
+=صندوقداری	sanduqdAri NOUN 100 cashier's_work
+=گلی‌اش	geliyaS ADJ 60 its_muddy_one Clitic=3Sing,CliticRole=Poss | goliyaS NOUN 40 his_Goli Clitic=3Sing,CliticRole=Poss
+=کیفتون	kifetun NOUN 97c your_bag Clitic=2Plur,CliticRole=Poss | keyfetun NOUN 3c your_pleasure Clitic=2Plur,CliticRole=Poss
+=درستان	darsetAn NOUN 90 your_lesson Clitic=2Plur,CliticRole=Poss | dorostAn NOUN 10l the_upright
+=سالمون	sAlmon NOUN 60 salmon | sAlemun NOUN 40c our_year Clitic=1Plur,CliticRole=Poss
+=بی‌گمان	bigomAn ADV 100 undoubtedly
+=کیانی	kiyAni PROPN 88 Kiani_(name) | kayAni ADJ 12l of_the_Kayanids
+=جای‌شان	jAyeSAn NOUN 100 their_place Clitic=3Plur,CliticRole=Poss
+=پای‌شان	pAyeSAn NOUN 100 their_foot Clitic=3Plur,CliticRole=Poss
 =نیوجرسی	niyujersi PROPN 100 New_Jersey
 =آلفا	?AlfA NOUN 100 alpha
 =تایم	tAym NOUN 100 time_(Time_magazine,_half-time)

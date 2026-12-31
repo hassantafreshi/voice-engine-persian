@@ -145,7 +145,7 @@ def month_and_year(s: Site) -> Expr | None:
 
 def _verb_follows(text: str, at: int) -> bool:
     m = re.compile(f"[ \u200c]({LETTER}+)").match(text, at)
-    return bool(m and takes_mi(m[1]))
+    return bool(m and takes_mi(m[1], "یکم"))
 
 
 CLOCK = re.compile(r"(\d{1,2}):(\d{2})(?::(\d{2}))?(?![\d:])")

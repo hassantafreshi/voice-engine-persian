@@ -13,6 +13,7 @@ from ..ir import Kind
 from . import latin
 from .normalize import LETTERS, ZWNJ
 from .numbers import CARDINAL_WORDS, Said
+from .verbs import is_verb_form
 
 
 @dataclass(slots=True)
@@ -127,13 +128,21 @@ def _latin_tokens(s: str, start: int) -> list[Token]:
 _PLURAL = re.compile("ها(?:ی|یی|یم|یت|یش|یمان|یتان|یشان|مون|تون|شون|م|ت|ش)?")
 _COMPARATIVE = {"تر", "ترین", "تری", "ترین‌ها", "ترها"}
 _AFTER_HE = {"ام", "ای", "ایم", "اید", "اند", "اش", "ات", "اشان", "اتان", "امان"}
-_NO_VERB = set("و که را رو به از در با تا یا هم است بود شد این آن اون ناب".split())
+_NO_VERB = set("و که را رو به از در با تا یا هم است بود شد این آن اون ناب سرخ کهنه کهن تلخ گلگون".split())
+# «می» is wine after these whatever follows it («از می خوردن»); after the others it is wine or the month of May
+# unless a verb follows («سی می تولد اوست», «سی می رسیم»)
+_WINE_AFTER = set("از با به بی بدون".split())
+_NOUN_AFTER = CARDINAL_WORDS | set("جام پیاله ساغر قدح خم اوایل اواخر اواسط اول یکم دوم سوم چهارم پنجم ششم هفتم هشتم نهم دهم "
+                                  "یازدهم دوازدهم سیزدهم چهاردهم پانزدهم شانزدهم هفدهم هجدهم نوزدهم بیستم سی‌ام".split())
 _NO_STEM = set("و که را رو به از در با تا یا هم خیلی این اون هر یک برای".split())
 
 
-def takes_mi(next_word: str) -> bool:
-    """Can this word follow «می» as its verb («می روم»)? After a day «می» is the month of May."""
-    return len(next_word) > 1 and next_word not in _NO_VERB and next_word not in CARDINAL_WORDS
+def takes_mi(next_word: str, before: str = "") -> bool:
+    """Can this word follow «می» as its verb («می روم»)? A word that no table of verbs has is taken for one («می چسبونیم»),
+    unless the word before «می» speaks for wine or for the month of May: «از می مست», «سی می تولد اوست»."""
+    if len(next_word) < 2 or next_word in _NO_VERB or next_word in CARDINAL_WORDS or before in _WINE_AFTER:
+        return False
+    return before not in _NOUN_AFTER or is_verb_form(next_word)
 
 
 def join_affixes(text: str, tokens: list[Token]) -> list[Token]:
@@ -143,7 +152,8 @@ def join_affixes(text: str, tokens: list[Token]) -> list[Token]:
         last = out[-1] if out else None
         if (
             last is not None and t.kind is Kind.WORD and last.kind is Kind.WORD
-            and text[last.end : t.start] == " " and _belong_together(last.norm, t.norm)
+            and text[last.end : t.start] == " "
+            and _belong_together(last.norm, t.norm, out[-2].norm if len(out) > 1 and out[-2].kind is Kind.WORD else "")
         ):
             out[-1] = Token(Kind.WORD, last.start, t.end, f"{last.norm}{ZWNJ}{t.norm}", "joined")
         else:
@@ -151,9 +161,9 @@ def join_affixes(text: str, tokens: list[Token]) -> list[Token]:
     return out
 
 
-def _belong_together(left: str, right: str) -> bool:
+def _belong_together(left: str, right: str, before: str) -> bool:
     if left in ("می", "نمی"):
-        return takes_mi(right)
+        return takes_mi(right, before if left == "می" else "")
     if len(left) < 2 or left in _NO_STEM:
         return left in ("این", "آن", "اون") and bool(_PLURAL.fullmatch(right))
     if _PLURAL.fullmatch(right) or right in _COMPARATIVE:

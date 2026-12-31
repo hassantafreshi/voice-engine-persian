@@ -607,3 +607,20 @@ def test_other_classes_of_frequent_words():
     ("وانگذاشته", "vAnagozASte"), ("سایزش", "sAyzaS"), ("ادمایی", "?AdamAyi"), ("تایمتو", "tAymeto"), ("شوریشو", "SuriSo")])
 def test_spoken_words_written_joined(word, phones):
     assert Lexicon().readings(word)[0].phones == phones
+
+
+@pytest.mark.parametrize("word, sound", [
+    ("دیدنمان", "didanemAn"), ("بودن‌مان", "budanemAn"), ("رفتنشان", "raftaneSAn"), ("آمدنتان", "?AmadanetAn"), ("مادرمان", "mAdaremAn"),
+    ("برادرتان", "barAdaretAn"), ("دل‌شان", "deleSAn"), ("توانایی‌تان", "tavAnAyitAn"), ("کمکمون", "komakemun"),
+    ("درمان", "darmAn"), ("تیرکمان", "tirkamAn"), ("پرلمان", "parlamAn"), ("بی‌گمان", "bigomAn"), ("آنیستون", "?Aniston"), ("جلوشون", "jelowSun")])
+def test_the_ending_of_our_your_their_is_no_guess(lex, word, sound):
+    """A label of the corpus that drops the link («didanmAn») gives way to the grammar; words that only look so do not."""
+    assert lex.readings(word)[0].phones == sound
+
+
+@pytest.mark.parametrize("word, sound", [
+    ("تسلا", "teslA"), ("تویوتا", "toyotA"), ("سیکو", "seyko"), ("ایسوس", "?eysus"), ("سامسونگ", "sAmsung"), ("جی‌پگ", "jeypeg"),
+    ("انسولین", "?ansulin"), ("صندوقدار", "sanduqdAr"), ("صندوق‌دار", "sanduqdAr"), ("سمایی", "samAyi"), ("مایکروسافت", "mAykrosAft"),
+    ("کیان", "kiyAn"), ("کیانی", "kiyAni"), ("سامسونگی", "sAmsungi"), ("گلی‌اش", "geliyaS")])
+def test_names_and_loans_of_the_first_blind_test(lex, word, sound):
+    assert lex.readings(word)[0].phones == sound

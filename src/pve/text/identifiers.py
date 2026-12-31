@@ -36,6 +36,7 @@ _SHEBA = re.compile(r"(?:IR|ir) ?(\d{2}(?:[ -]?\d{4}){5}[ -]?\d{2})(?!\d)|(\d{24
 _CARD_LEAD = re.compile("کارت[^\n]{0,24}$")
 _CARD = re.compile(r"\d{4}(?:[ -]?\d{4}){3}(?![ -]?\d)")
 _ID_LEAD = re.compile(f"(?:شماره ?حساب|کد ?پستی|(?:شناسه|شماره) ?ملی|شماره ?(?:بیمه|گذرنامه|شناسنامه|سریال|پروانه)){LETTER}*{_OWNER}")
+_POSTAL_LEAD = re.compile(rf"{WORD_START}ک ?\. ?پ\.? ?:? ?$")  # «ک.پ: ۱۲۳۴۵۶۷۸۹۰»
 _ID = re.compile(r"\d{5}-\d{5}(?!\d)|\d{6,24}(?!\d)")
 _CODE_LEAD = re.compile(
     f"(?:{WORD_START}(?:کد|رمز|پسورد|گذرواژه)(?!\\s?(?:ملی|پستی)){LETTER}*(?: {LETTER}+){{0,3}}"
@@ -67,7 +68,7 @@ def bank_number(s: Site) -> Expr | None:
 
 def named_id(s: Site) -> Expr | None:
     m = s.match(_ID)
-    if m and not s.match(BEFORE_MONEY, m.end()) and _ID_LEAD.search(s.left):
+    if m and not s.match(BEFORE_MONEY, m.end()) and (_ID_LEAD.search(s.left) or _POSTAL_LEAD.search(s.text[: s.pos][-10:])):
         return Expr(m.end(), groups(numbers.split_pairs(digits_of(m.group()))), "id")
     return None
 

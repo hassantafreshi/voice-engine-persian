@@ -451,7 +451,7 @@ class Lexicon:
                 pool.take(compounds.arabic_pair(key, find))
             if living < 0.002:
                 pool.take(compounds.derived(key, head))
-                if ZWNJ in key:
+                if ZWNJ in key and not (key.endswith(tuple(ZWNJ + e for e in _OUR)) and any(c.feats.get("CliticRole") == "Poss" for c in pool)):
                     pool.take(compounds.by_zwnj(key, head, tail))
                 if max((c.weight for c in pool), default=0.0) < 0.02 or nouns.bound_stem(key):      # «غیرقانونی‌ها»: an ending on a derived word
                     pool.take(nouns.analyse(key, self._unlisted_stem(key)))
@@ -477,6 +477,14 @@ class Lexicon:
             for k, c in list(pool.cands.items()):                 # one label against a known stem: «سایزش» is no "sAyezaS"
                 if not c.morph and c.count <= 1 and c.groups == {"cc0"}:
                     del pool.cands[k]
+        if key.endswith(_OUR) and key not in self.glosses and key not in self.related:  # didanemAn, barAdaremAn: the ending says what stands before it
+            shown = ZWNJ in key[-4:]                                    # the writer cut the ending off
+            formed = [c for c in pool if c.morph > (0.0 if shown else 0.05) and key.startswith(c.lemma) and len(c.lemma) > (1 if shown else 2)
+                      and c.feats.get("CliticRole", "").startswith("Poss")]
+            for c in pool:
+                if not c.morph and c.groups <= {"cc0", *NAMES} and not key[:-3].endswith("و") and any(
+                        shown or len(key) > 6 or c.best_phones.startswith(f.best_phones[:-4]) for f in formed):
+                    c.weight, c.count = min(c.weight, 1e-4 * max(f.morph for f in formed)), 0.0  # «تیرکمان»: three letters are easily cut off
         stem = self._judged_stem(key)
         if not stem or key in self.glosses or not any(c.morph and c.lemma == stem for c in pool):
             return
@@ -901,6 +909,7 @@ def _relations(text: str) -> tuple[dict[str, str], set[str]]:
     return variants, wrong
 
 
+_OUR = ("مان", "تان", "شان", "مون", "تون", "شون")
 _OPEN_ENDINGS = ("هایی", "های", "ها", "ی")
 _LEANING = re.compile(f"گرا(?=$|ی|ئ|ها|{ZWNJ})")
 

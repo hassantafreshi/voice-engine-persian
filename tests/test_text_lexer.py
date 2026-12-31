@@ -6,6 +6,7 @@ from test_text_support import SILENT, read, words
 
 from pve.ir import Break, Kind, Sentence
 from pve.text import TextOptions, parse, split_sentence
+from pve.text.verbs import is_verb_form
 
 
 def norms(text: str) -> list[str]:
@@ -31,6 +32,34 @@ def parts(text: str) -> list[tuple[str, str]]:
 ])
 def test_words(typed: str, expected: list[str]) -> None:
     assert norms(typed) == expected
+
+
+@pytest.mark.parametrize("typed", [
+    "از می مست شد", "از می خوردن دست کشید", "به می دعوت کرد", "جام می ناب", "سی می تولد اوست", "۳۰ می تولد اوست",
+    "اول می روز کارگر است", "اواخر می بارندگی است", "می سرخ نوشید",
+])
+def test_wine_and_the_month_of_may_stay_alone(typed: str) -> None:
+    assert "می" in norms(typed)
+
+
+@pytest.mark.parametrize("typed", [
+    "سی می رسیم", "ساعت ده می روم", "از اینجا می روم", "در می رفت", "بر می گردد", "ده تا می خوام", "پنج می شود", "جام می نوشید",
+    "می چسبونیمش", "به مدرسه می رود", "با هم می خندیدیم", "دو می خواهم", "از او می ترسم", "ده نمی شود",
+])
+def test_the_verb_keeps_its_prefix(typed: str) -> None:
+    assert not {"می", "نمی"} & set(norms(typed))
+
+
+@pytest.mark.parametrize("form", [
+    "روم", "خواهمش", "شه", "خونه", "تونستم", "دونم", "گم", "ره", "دیدمشان", "رفته\u200cام", "گرداند", "ذاره", "آیند",
+])
+def test_verb_forms(form: str) -> None:
+    assert is_verb_form(form)
+
+
+@pytest.mark.parametrize("word", ["روز", "تولد", "مست", "مراسم", "تعطیل", "امسال", "جشن", "سفر", "هوا"])
+def test_no_verb_forms(word: str) -> None:
+    assert not is_verb_form(word)
 
 
 def test_joining_can_be_turned_off() -> None:

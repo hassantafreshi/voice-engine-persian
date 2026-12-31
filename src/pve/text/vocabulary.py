@@ -26,13 +26,14 @@ VOCABULARY: dict[str, str] = {
     "پیکسل": "piksel", "اینچ": "?inC", "فوت": "fut", "تن": "ton", "کالری": "kAlori", "کیلوکالری": "kilukAlori",
     "عیار": "?ayAr", "جی": "ji", "سال": "sAl", "ماه": "mAh", "صبح": "sobh", "ظهر": "zohr", "عصر": "?asr",
     "شب": "Sab", "بعدازظهر": "ba?dazzohr", "ایران": "?irAn", "معلولین": "ma?lulin", "تشریفات": "taSrifAt",
-    "هجری": "hejri", "شمسی": "Samsi", "قمری": "qamari", "میلادی": "milAdi", "قبل": "qabl", "بعد": "ba?d",
+    "هجری": "hejri", "خورشیدی": "xorSidi", "شمسی": "Samsi", "قمری": "qamari", "میلادی": "milAdi", "قبل": "qabl", "بعد": "ba?d",
     "میلاد": "milAd", "صلی": "sallA", "الله": "?allAh", "علیه": "?alayh", "و": "va", "آله": "?Aleh", "سلم": "sallam",
     "علیه‌السلام": "?alayhessalAm", "سلام‌الله": "salAmollAh", "علیها": "?alayhA", "علیهم‌السلام": "?alayhemossalAm",
     "رحمت‌الله": "rahmatollAh", "رضی‌الله": "raziyallAh", "عنه": "?anh", "عجل‌الله": "?ajjalallAh",
     "تعالی": "ta?AlA", "فرجه": "farajah", "جمهوری": "jomhuri", "اسلامی": "?eslAmi", "رجوع": "roju?",
     "قاشق": "qASoq", "غذاخوری": "qazAxori", "چای‌خوری": "CAyxori",
     "کنید": "konid", "صفحه": "safhe", "پلاک": "pelAk", "کوچه": "kuCe", "طبقه": "tabaqe", "خیابان": "xiyAbAn", "جلد": "jeld",
+    "میدان": "meydAn", "واحد": "vAhed", "صندوق": "sanduq", "پستی": "posti", "کد": "kod", "صفحات": "safahAt",
 }
 
 JALALI = {

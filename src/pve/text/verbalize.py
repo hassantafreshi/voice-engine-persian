@@ -71,7 +71,7 @@ def _rules_for(token: Token, text: str) -> tuple[Rule, ...]:
         if token.norm in ("x", "X"):
             return (operator,)
     if token.kind is Kind.WORD:
-        if token.end - token.start == 1:
+        if token.end - token.start == 1 or token.norm == "صص":
             return (abbreviation,)
         if len(set(token.norm)) == 1:
             return (laughter,)
