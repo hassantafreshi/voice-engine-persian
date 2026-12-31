@@ -72,8 +72,8 @@ def respelled(key: str, phones: str) -> str:
     «سی‌دی» is no «سیدی», «اس‌اس» no «اساس». The two halves have to sound on their own."""
     if "ائ" in key:
         phones = re.sub("Ay(?=[eo])", "A?", phones)
-    head, mark, tail = key.partition(ZWNJ)
-    if not mark or tail in _ENDING or tail.startswith(("ها", "تر", "ات", "ان", "گ")) or head in ("می", "نمی"):
+    head, _, tail = key.partition(ZWNJ)
+    if not head or not tail or tail in _ENDING or tail.startswith(("ها", "تر", "ات", "ان", "گ")) or head in ("می", "نمی"):
         return phones
     for k in range(1, len(phones)):
         a, b = phones[:k], phones[k:]

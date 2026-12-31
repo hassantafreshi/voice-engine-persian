@@ -399,3 +399,8 @@ def test_every_relation_names_a_living_main_reading(lex):
 ])
 def test_the_main_reading_comes_before_its_variant(lex, word, phones):
     assert first(lex, word).phones == phones and "VariantOf" not in first(lex, word).feats
+
+
+@pytest.mark.parametrize("word", ["ارثیه_ای", "هوایت_ای", "زیباست_ای", "ابزارهای_ای_اف_ال", "عصای_ای_تی_سی", "_", "_ای", "کتاب_", "_کتاب", "کتاب__ها"])
+def test_no_place_of_the_half_space_crashes(lex, word):
+    assert isinstance(lex.readings(z(word)), list)
