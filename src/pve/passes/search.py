@@ -49,9 +49,9 @@ class Weights:
     def with_model(self, meta: dict) -> Weights:
         """These weights with what the structural model brings along in its meta.json; without such keys, unchanged.
 
-            "ezafe_combiner": {"w_engine": a, "w_model": b, "w_link": c, "bias": d}
+            "ezafe_combiner": {"w_engine": a, "w_rules": r, "w_model": b, "w_link": c, "bias": d}
                 log-odds = a * (the engine's own, bias included) + b * (the model's ezafe_logit) + c * (1 if its tree
-                links the word to what follows) + d
+                links the word to what follows) + d; the rules of the grammar pass count r times instead, if it is given
             "reading_weight": weight of Reading.scores["structure"]
         """
         reading, ezafe, bias = self.reading, self.ezafe, self.ezafe_bias
@@ -59,7 +59,8 @@ class Weights:
             reading = reading | {"structure": float(meta["reading_weight"])}
         if k := meta.get("ezafe_combiner"):
             a = float(k["w_engine"])
-            ezafe = {n: a * v for n, v in ezafe.items()} | {"structure": float(k["w_model"]), "tree": float(k["w_link"])}
+            r = float(k.get("w_rules", a))
+            ezafe = {n: (r if n == "grammar" else a) * v for n, v in ezafe.items()} | {"structure": float(k["w_model"]), "tree": float(k["w_link"])}
             bias = a * bias + float(k["bias"])
         return Weights(reading, ezafe, bias, self.temperature, self.rules)
 

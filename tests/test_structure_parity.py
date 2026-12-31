@@ -75,6 +75,17 @@ def test_sense_heads_match_torch():
         with torch.no_grad():
             w = eh(torch.from_numpy(x)).numpy()
         assert float(np.abs(sm.ezafe.run(None, {"x": x})[0] - w).max()) < 2e-3
+    if "tagger_head" in ck:                          # a fine-tuned tagger: its head reads the states of its own encoder
+        from pt_tagger import Head as TaggerHead
+
+        th = TaggerHead()
+        th.load_state_dict(ck["tagger_head"])
+        th.eval()
+        x = rng.normal(size=(n, 3 * dim)).astype(np.float32)
+        with torch.no_grad():
+            w = th(torch.from_numpy(x)).numpy()
+        assert float(np.abs(sm.ezafe.run(None, {"x": x})[0] - w).max()) < 2e-3
+        assert sm.ez_enc is not None
     words, sentence = sm.enc.states(["علی", "کشتی", "سوار", "شد", "."])
     assert words.shape == (5, dim) and sentence.shape == (dim,) and np.isfinite(words).all()
     again, _ = sm.enc.states(["علی", "کشتی", "سوار", "شد", "."])
@@ -171,16 +182,19 @@ def test_incomplete_weights_leave_the_engine_as_it_is(tmp_path, structure):
 
 
 @needs_weights
-def test_engine_survives_a_missing_encoder(tmp_path):
+@pytest.mark.parametrize("missing", ["encoder.onnx", "ezafe_encoder.onnx"])
+def test_engine_survives_a_missing_encoder(tmp_path, missing):
     """the case met in practice: a weights directory copied without its largest file"""
     import shutil
 
     if _kind() != "sense":
         pytest.skip("not a sense model")
+    if missing not in os.listdir(WEIGHTS):
+        pytest.skip("these weights have no such file")
     from pve.structure import StructuralModel
 
     for f in os.listdir(WEIGHTS):
-        if f not in ("encoder.onnx", "model.pt", "tree"):
+        if f not in (missing, "model.pt", "tree"):
             shutil.copyfile(os.path.join(WEIGHTS, f), tmp_path / f)
     with pytest.warns(RuntimeWarning, match="the engine runs without it"):
         assert StructuralModel(str(tmp_path)) is None

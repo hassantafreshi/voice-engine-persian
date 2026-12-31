@@ -1,10 +1,11 @@
-"""The sense model at run time: a frozen pretrained encoder (pve.structure.encoder) and two light heads.
+"""The sense model at run time: a pretrained encoder (pve.structure.encoder) and two light heads.
 
     sm = StructuralModel("/path/to/weights")     # meta.json says "kind": "sense"; this class is returned
     sm.annotate(sentence, view)
 
 Files of the weights directory: encoder.onnx (int8), sentencepiece.bpe.model, optionally pieces.npy;
-structure.onnx (reading head), ezafe.onnx (ezafe head), glosses.npz (the vectors of the candidate descriptions
+structure.onnx (reading head), ezafe.onnx (ezafe head), the encoder file that meta.json names under "ezafe_encoder"
+when the ezafe head has an encoder of its own (fine-tuned for it, same word pieces), glosses.npz (the vectors of the candidate descriptions
 met when the model was packed; any other description is embedded when it is first met), meta.json; optionally tree/ (a from-scratch StructuralModel that
 fills Word.pos, Word.head and Word.deprel; without it they stay empty and the ezafe "tree" evidence is off).
 
@@ -53,6 +54,8 @@ class SenseModel:
         self.head = ort.InferenceSession(os.path.join(path, "structure.onnx"), so, providers=["CPUExecutionProvider"])
         ez = os.path.join(path, "ezafe.onnx")
         self.ezafe = ort.InferenceSession(ez, so, providers=["CPUExecutionProvider"]) if os.path.exists(ez) else None
+        own = meta.get("ezafe_encoder")
+        self.ez_enc = Encoder(path, threads, own) if own else None
         z = np.load(os.path.join(path, "glosses.npz"))
         self.g_vec = z["vec"]
         self.g_row = {k: i for i, k in enumerate(meta["gloss_keys"])}
@@ -142,7 +145,7 @@ class SenseModel:
         tokens = F.stream(sentence)
         cands, owners = self.candidates(sentence, view)
         net, corr, wv, sv = self.run(tokens, cands)
-        ezl = (self.ezafe_logits(wv, sv) + self.ez_b) / self.ez_T
+        ezl = (self.ezafe_logits(*(self.ez_enc.states(tokens) if self.ez_enc else (wv, sv))) + self.ez_b) / self.ez_T
         k = 0
         rl: dict[int, np.ndarray] = {}
         for at, sounds in owners:
