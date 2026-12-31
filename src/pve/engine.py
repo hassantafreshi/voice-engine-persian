@@ -12,7 +12,6 @@ One engine serves any number of voices and threads. The same request gives the s
 """
 from __future__ import annotations
 
-import json
 import logging
 import os
 import threading
@@ -25,8 +24,9 @@ from .codegen.phones_speech import Line, lines, read_notation, write_notation
 from .compiler import Compiler
 from .ir import Utterance
 from .lexicon import Overrides
-from .lexicon.overrides import RANK
 from .models import DEFAULT_VOICE, Registry, Voice
+from .scopes import active as entries_of
+from .scopes import check_scopes, load_all
 from .synth.speaker import Cache, Chunk, Speaker, Speech, with_emphasis
 from .synth.style import Style
 
@@ -131,15 +131,15 @@ class Engine:
         return self.compiler.explain(self.compile(text, scopes=scopes), word)
 
     # --------------------------------------------------------------------------------- corrections
-    def report(self, text: str, word: str | int, reading: str = "", ezafe: bool | None = None, *, accept: bool = False):
+    def report(self, text: str, word: str | int, reading: str = "", ezafe: bool | None = None, *, accept: bool = False, scope: str = ""):
         """Record a mistake: (diagnosis, golden sentences that the correction would break). With `accept` and nothing
-        broken, the engine obeys it from now on. `accept` on a mistake that no correction can repair only records it."""
+        broken, the engine obeys it from now on. `accept` on a mistake that no correction can repair only records it.
+        `scope`, such as "project:NAME": the correction is stored for that scope alone, and the diagnosis is made in it."""
         from .calibrate import Calibrator
         if self.corrections is None:
             raise ValueError("no directory for corrections was given")
-        self._options()                                                # the diagnosis knows no scopes with an id: say so
         with self._lock:
-            c = Calibrator(self.compiler, self.corrections)
+            c = Calibrator(self.compiler, self.corrections, scope or "user", self.scopes | check_scopes(scope or ()))
             d = c.report(text, word, reading, ezafe)
             return d, c.accept(d) if accept and d.override is not None else []
 
@@ -152,7 +152,7 @@ class Engine:
         with self._lock:
             stamp = path.stat().st_mtime_ns
             if self._overrides is None or self._overrides[0] != stamp:
-                everything = Overrides.load(path, scopes=_ids(path))
+                everything = load_all(path)
                 self._overrides = (stamp, everything, {})
                 if idle := Counter(e.scope for e in everything.entries if ":" in e.scope and e.scope not in self.scopes):
                     log.warning("%s: %d corrections count only when their scope is named (--scope, PVE_SCOPES, \"scope\" in a request): %s", path, idle.total(), ", ".join(f"{k} ({n})" for k, n in sorted(idle.items())))
@@ -161,7 +161,7 @@ class Engine:
             if active not in made:
                 if len(made) >= 64:
                     made.clear()
-                made[active] = Overrides(e for e in everything.entries if ":" not in e.scope or e.scope in active)
+                made[active] = entries_of(everything, active)
             return replace(o, overrides=made[active])
 
     # --------------------------------------------------------------------------------- voices
@@ -188,27 +188,4 @@ class Engine:
             self._store().audit("speak", voice, characters=characters, seconds=round(seconds, 2))
 
 
-def check_scopes(scopes: Iterable[str]) -> frozenset[str]:
-    """{"project:NAME", "doc:42"}. A scope without an id ("user") always counts and is not named."""
-    out = frozenset([scopes] if isinstance(scopes, str) else scopes)
-    for x in out:
-        layer, colon, name = x.partition(":") if isinstance(x, str) else ("", "", "")
-        if layer not in RANK or not colon or not name.strip():
-            raise ValueError(f'{x!r} is no scope with an id; write for example "project:NAME" or "doc:42"')
-    return out
-
-
-def _ids(path: Path) -> set[str]:
-    """The scopes with an id in a file of corrections. A broken line is left to Overrides.load, which names it."""
-    out = set()
-    for line in path.read_text("utf-8").splitlines():
-        try:
-            entry = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(entry, dict) and isinstance(scope := entry.get("scope"), str) and ":" in scope:
-            out.add(scope)
-    return out
-
-
-__all__ = ["Engine", "check_scopes"]
+__all__ = ["Engine"]

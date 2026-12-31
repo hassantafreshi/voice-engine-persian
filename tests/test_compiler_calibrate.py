@@ -45,6 +45,51 @@ def test_override_that_breaks_an_accepted_line_is_refused(loop):
     assert len((loop.dir / "overrides.jsonl").read_text("utf-8").splitlines()) == 1
 
 
+WORD, TEXT = "چرغوس", "چرغوس باز شد."
+
+
+def test_a_correction_for_one_project(compiler, tmp_path):
+    """It counts, is diagnosed and is tested in that project, and nowhere else."""
+    here, everywhere = Calibrator(compiler, tmp_path, "project:one"), Calibrator(compiler, tmp_path)
+    d = here.report(TEXT, WORD, "Coroqus")
+    assert d.override["scope"] == "project:one" and here.accept(d) == []
+    assert here.report(TEXT, WORD, "Coroqus").layer == "none"
+    assert Calibrator(compiler, tmp_path, scopes=["project:one"]).report(TEXT, WORD, "Coroqus").layer == "none"
+    assert everywhere.report(TEXT, WORD, "Coroqus").layer != "none"
+    assert (tmp_path / "golden.tsv").read_text("utf-8").rstrip().endswith('\t["project:one"]')
+    assert everywhere.check() == [] == here.check()                       # its line is tested with its scope, whoever asks
+    assert not json.loads((tmp_path / "cases.jsonl").read_text("utf-8").splitlines()[-1])["scopes"]
+
+
+def test_scopes_may_disagree_but_not_with_themselves(compiler, tmp_path):
+    everywhere, doc = Calibrator(compiler, tmp_path), Calibrator(compiler, tmp_path, "doc:42")
+    assert everywhere.accept(everywhere.report(TEXT, WORD, "Ceroqus")) == []
+    d = doc.report(TEXT, WORD, "Coroqus")
+    assert d.layer == "marks" and doc.accept(d) == [] == everywhere.check()
+    again = doc.report(TEXT, WORD, "Caroqus")
+    assert doc.accept(again) == [d.golden] and len((tmp_path / "overrides.jsonl").read_text("utf-8").splitlines()) == 2
+
+
+def test_a_general_correction_that_breaks_a_project_is_refused(compiler, tmp_path):
+    here, everywhere = Calibrator(compiler, tmp_path, "project:one"), Calibrator(compiler, tmp_path)
+    first = here.report(TEXT, WORD, "Coroqus")
+    assert here.accept(first) == []
+    assert everywhere.accept(everywhere.report(TEXT, WORD, "Ceroqus")) == [first.golden]       # "user" is above "project"
+
+
+def test_an_inactive_scope_does_not_decide_the_check(compiler, tmp_path):
+    (tmp_path / "overrides.jsonl").write_text(json.dumps({"word": WORD, "reading": "Caroqus", "scope": "doc:7"}) + "\n", "utf-8")
+    k = Calibrator(compiler, tmp_path)
+    assert k.accept(k.report(TEXT, WORD, "Coroqus")) == [] == k.check()
+
+
+def test_a_reading_of_one_project_teaches_nobody_else(compiler, tmp_path):
+    Calibrator(compiler, tmp_path, "project:one").report(TEXT, WORD, "Coroqus")
+    assert not (tmp_path / "examples.jsonl").exists() and (tmp_path / "cases.jsonl").exists()
+    Calibrator(compiler, tmp_path).report(TEXT, WORD, "Coroqus")
+    assert (tmp_path / "examples.jsonl").exists()
+
+
 def test_speech_never_overrides(loop):
     d = loop.report("علی کشتی گرفت.", "کشتی", "kaSti", source="speech", weight=0.4)
     assert d.override is None

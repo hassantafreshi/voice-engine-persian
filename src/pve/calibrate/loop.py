@@ -8,8 +8,10 @@
 Files in the directory of the calibrator:
     cases.jsonl        every report with its diagnosis; nothing is ever thrown away
     overrides.jsonl    the user/project dictionary, in the format of pve.lexicon.overrides
-    golden.tsv         one test line per accepted correction, in the format of tests/golden
-    examples.jsonl     weighted training examples for tools/passes/prep.py --examples
+    golden.tsv         one test line per accepted correction, in the format of tests/golden; when corrections with a scope
+                       id were in force, their scopes stand in a fourth column (JSON) and the line is tested with them
+    examples.jsonl     weighted training examples for tools/passes/prep.py --examples; what is right in one project or
+                       document only (a calibrator whose scope has an id) is no example for everybody and stays out
 
 A report by a person may become an override. A label taken from SPEECH may not: a recogniser or a reader can be
 wrong, so it only enters the next training as an example whose weight is its confidence.
@@ -18,7 +20,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
@@ -27,6 +29,7 @@ from ..ir import Reading, Utterance
 from ..lexicon import Overrides
 from ..passes.view import Token, View, same_sound, sound_of
 from ..phonemes import ezafe_form, is_valid
+from ..scopes import active, load_all
 
 LAYERS = {
     "none": "the engine already says it this way",
@@ -67,6 +70,7 @@ class Diagnosis:
     evidence: list[tuple[str, float]] = field(default_factory=list)      # what spoke against the right answer, log-odds
     override: dict | None = None
     golden: str = ""
+    scopes: list[str] = field(default_factory=list)                      # the scopes with an id it was judged in
 
     @property
     def advice(self) -> str:
@@ -83,8 +87,10 @@ class Diagnosis:
 
 
 class Calibrator:
-    def __init__(self, compiler: Compiler, directory: Path | str, scope: str = "user"):
+    def __init__(self, compiler: Compiler, directory: Path | str, scope: str = "user", scopes: Iterable[str] = ()):
+        """`scope`: what its corrections are stored under. `scopes`: ids whose corrections count beside those of `scope`."""
         self.compiler, self.dir, self.scope = compiler, Path(directory), scope
+        self.scopes = frozenset(scopes) | ({scope} if ":" in scope else frozenset())
         self.dir.mkdir(parents=True, exist_ok=True)
 
     def _compile(self, text: str, overrides: Overrides) -> Utterance:
@@ -107,13 +113,14 @@ class Calibrator:
         tokens = _tokens(u)
         i = word if isinstance(word, int) else _find(tokens, word)
         d = self._diagnose(u, tokens, i, word, reading, ezafe)
+        d.scopes = sorted(self.scopes)
         d.source, d.weight = source, weight if source == "user" else min(max(weight, 0.0), 1.0)
         if d.layer not in ("none", "normaliser"):
             if source == "user":
                 d.override = self._override(tokens, d)
             d.golden = _golden(tokens, d)
         _append(self.dir / "cases.jsonl", asdict(d))
-        if d.index >= 0:
+        if d.index >= 0 and ":" not in self.scope:
             _append(self.dir / "examples.jsonl", {"text": text, "word": d.index, "reading": reading or d.got, "ezafe": ezafe, "source": source, "weight": round(d.weight, 3)})
         return d
 
@@ -180,22 +187,26 @@ class Calibrator:
             raise ValueError("a label from speech is a training example, never an override")
         if d.override is None:
             raise ValueError(f"nothing to accept: {d.reason}")
-        path = self.dir / "overrides.jsonl"
-        old = path.read_text("utf-8").splitlines() if path.exists() else []
-        trial = Overrides.of([json.loads(x) for x in old if x.strip() and not x.startswith("#")] + [d.override])
+        trial = load_all(self.dir / "overrides.jsonl") + Overrides.of([d.override])
+        if in_force := sorted({o.scope for o in trial.entries} & set(d.scopes)):
+            d.golden = "\t".join(d.golden.split("\t")[:3] + [json.dumps(in_force, ensure_ascii=False)])
         lines = _lines(self.dir / "golden.tsv")
-        broken = [x for x in [*lines, d.golden] if not self.holds(x, trial)]
+        broken = [x for x in [*lines, d.golden] if not self._holds(x, trial)]
         if not broken:
-            _append(path, d.override)
+            _append(self.dir / "overrides.jsonl", d.override)
             if d.golden not in lines:
                 with (self.dir / "golden.tsv").open("a", encoding="utf-8") as f:
                     f.write(d.golden + "\n")
         return broken
 
-    def holds(self, line: str, overrides: Overrides | None = None) -> bool:
-        """Does the engine say a golden line as written? "_" stands for a word that is not judged."""
-        text, phones = line.split("\t")[:2]
-        tokens = _tokens(self._compile(text, overrides or self.overrides()))
+    def holds(self, line: str) -> bool:
+        """Does the engine say a golden line as written, with the scopes of that line? "_" stands for a word that is not
+        judged."""
+        return self._holds(line, load_all(self.dir / "overrides.jsonl"))
+
+    def _holds(self, line: str, everything: Overrides) -> bool:
+        text, phones, *more = line.split("\t")
+        tokens = _tokens(self._compile(text, active(everything, _line_scopes(more))))
         want = phones.split()
         if len(want) != len(tokens):
             return False
@@ -208,8 +219,8 @@ class Calibrator:
         return True
 
     def overrides(self) -> Overrides:
-        path = self.dir / "overrides.jsonl"
-        return Overrides.load(path) if path.exists() else Overrides()
+        """Those that count here."""
+        return active(load_all(self.dir / "overrides.jsonl"), self.scopes)
 
     def check(self) -> list[str]:
         """All stored golden lines that no longer hold."""
@@ -256,6 +267,11 @@ def _golden(tokens: list[Token], d: Diagnosis) -> str:
     p = d.want or d.got
     out[d.index] = p + ("-" + (ezafe_form(p) or "e") if ez else "")
     return f"{d.text}\t{' '.join(out)}\t{d.layer}"
+
+
+def _line_scopes(columns: list[str]) -> Collection[str]:
+    """Of the columns after the phones: the layer, then maybe the scopes."""
+    return json.loads(columns[1]) if len(columns) > 1 and columns[1].startswith("[") else ()
 
 
 def _lines(path: Path) -> list[str]:

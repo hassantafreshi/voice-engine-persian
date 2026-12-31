@@ -241,6 +241,20 @@ def test_scoped_corrections_count_only_when_named(start, tmp_path, caplog):
         assert ask("POST", "/synthesize", {"text": TEXT, "scope": bad})[0] == 400, bad
 
 
+def test_feedback_for_one_scope(start):
+    ask = start(accept_feedback=True)
+    case = {"text": "بهرادپور آمد.", "word": "بهرادپور", "reading": "behrodpor"}
+    say = lambda **more: json.loads(ask("POST", "/analyze", {"text": case["text"], **more})[2])["notation"].split()[0].replace("'", "")
+    plain = say()
+    d = json.loads(ask("POST", "/feedback", {**case, "scope": "project:one", "accept": True})[2])
+    assert d["accepted"] and d["override"]["scope"] == "project:one"
+    assert say(scope="project:one") == "behrodpor" and say() == plain != "behrodpor"
+    assert json.loads(ask("POST", "/feedback", {**case, "scope": "project:one"})[2])["layer"] == "none"
+    assert json.loads(ask("POST", "/feedback", case)[2])["layer"] != "none"
+    for bad in ("one", ["project:one"], 5):
+        assert ask("POST", "/feedback", {**case, "scope": bad})[0] == 400, bad
+
+
 def test_scopes_of_the_whole_server(monkeypatch):
     monkeypatch.setenv("PVE_SCOPES", "project:one, doc:42")
     assert Config.from_env().scopes == ("project:one", "doc:42")

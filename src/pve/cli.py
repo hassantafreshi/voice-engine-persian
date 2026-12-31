@@ -8,7 +8,7 @@
     pve models fetch [voice ...]        download the files (checked by sha256); pve models check
     pve serve --port 5000               the HTTP server
     pve clone clip.wav --name "..." --speaker "..." --consent "..."
-    pve report "text" word --reading koSti [--ezafe | --no-ezafe] [--accept]
+    pve report "text" word --reading koSti [--ezafe | --no-ezafe] [--accept] [--scope project:NAME]
 """
 from __future__ import annotations
 
@@ -29,6 +29,8 @@ def corrections_dir() -> Path:
 
 def _scopes(a) -> tuple[str, ...]:
     from .server import scopes_from_env
+    if isinstance(a.scope, str):                                       # `pve report`: where to store, beside the active ones
+        return scopes_from_env()
     return tuple(a.scope or scopes_from_env())
 
 
@@ -96,7 +98,8 @@ def models(a) -> None:
 
 
 def serve(a) -> None:
-    from .engine import Engine, check_scopes
+    from .engine import Engine
+    from .scopes import check_scopes
     from .server import Config
     from .server import serve as run
     config = Config.from_env(host=a.host, port=a.port, voice=a.voice_given, workers=a.workers, scopes=tuple(a.scope) or None)
@@ -115,9 +118,11 @@ def clone(a) -> None:
 
 def report(a) -> None:
     word = int(a.word) if a.word.isascii() and a.word.isdigit() else a.word
-    diagnosis, broken = _text_side().report(a.text, word, a.reading, a.ezafe, accept=a.accept)
+    diagnosis, broken = _text_side(_scopes(a)).report(a.text, word, a.reading, a.ezafe, accept=a.accept, scope=a.scope)
     print(diagnosis)
-    if broken:
+    if diagnosis.golden and diagnosis.golden in broken:
+        print("not accepted: another correction or the grammar is stronger, so it would not repair its own sentence")
+    elif broken:
         print("not accepted: these sentences would change\n    " + "\n    ".join(broken))
     elif a.accept:
         print("accepted" if diagnosis.override else "recorded; no correction can repair this")
@@ -180,6 +185,7 @@ def _parser() -> argparse.ArgumentParser:
     q.add_argument("--reading", default="", help="the right phones")
     q.add_argument("--ezafe", action=argparse.BooleanOptionalAction, default=None)
     q.add_argument("--accept", action="store_true", help="obey the correction from now on")
+    q.add_argument("--scope", default="", metavar="ID", help='store the correction for this scope alone, such as "project:NAME" or "doc:42", and judge the text in it ($PVE_SCOPES count too)')
     return p
 
 

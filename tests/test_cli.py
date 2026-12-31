@@ -34,6 +34,19 @@ def test_a_scope_is_obeyed_when_named(corrections, monkeypatch, capsys, caplog):
         said("--scope", "one")
 
 
+def test_report_in_a_scope(corrections, monkeypatch, capsys, caplog):
+    def report(reading, *more):
+        cli.main(["report", "بهرادپور آمد.", "بهرادپور", "--reading", reading, *more])
+        return capsys.readouterr().out
+
+    assert "layer: none" not in report("behrodpor") and "layer: none" in report("behrodpor", "--scope", "project:one")
+    assert "\naccepted" in report("bohradpur", "--scope", "doc:42", "--accept")
+    assert "not count" not in caplog.text and "scope is named" not in caplog.text
+    monkeypatch.setenv("PVE_SCOPES", "doc:42")
+    assert "layer: none" in report("bohradpur")
+    assert "stronger" in report("bahradpor", "--scope", "project:two", "--accept")      # doc:42 is active and above a project
+
+
 def test_an_edited_file_of_corrections_is_read_again(corrections):
     import os
 

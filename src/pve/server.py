@@ -17,7 +17,8 @@ And what is ours:
     GET  /voices                   voices with licence, attribution and whether their files are here
     GET  /credits                  who made the data, the voices and the models; "notices" is what a product must show
     POST /analyze {"text"}         words, readings, probabilities, flags; optional "nbest", "scope"
-    POST /feedback {"text", "word", "reading"?, "ezafe"?, "accept"?}     a mistake for the calibration
+    POST /feedback {"text", "word", "reading"?, "ezafe"?, "accept"?, "scope"?}     a mistake for the calibration; with a
+                                   "scope" (one id) the correction is judged in it and stored for it alone
     POST /voices {"name", "audio_base64", "consent": {"granted": true, "speaker", "statement"}, "gender"?}
     DELETE /voices/{voice_id}
 
@@ -55,8 +56,9 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import numpy as np
 
 from .credits import credits
-from .engine import Engine, check_scopes
+from .engine import Engine
 from .models import DEFAULT_VOICE, ModelMissing, UnknownVoice
+from .scopes import check_scopes
 from .synth import audio as dsp
 from .synth.clone import ClipError, ConsentError
 from .synth.style import PRESETS, Style
@@ -384,10 +386,13 @@ class Handler(BaseHTTPRequestHandler):
         word, reading, ezafe = d.get("word"), d.get("reading", ""), d.get("ezafe")
         if isinstance(word, bool) or not isinstance(word, (str, int)) or not isinstance(reading, str) or ezafe not in (None, True, False):
             raise Refused(400, '"word" is the word as written or its number, "reading" its right phones, "ezafe" true or false')
+        scope = d.get("scope") or ""
+        if not isinstance(scope, str):
+            raise Refused(400, "scope must be one id: the correction is stored under it")
         accept = d.get("accept") is True
         if accept and not self.service.config.accept_feedback:
             raise Refused(403, "this server records corrections but does not obey them by itself (PVE_ACCEPT_FEEDBACK)", "forbidden")
-        diagnosis, broken = engine.report(_text(d), word, reading, ezafe, accept=accept)
+        diagnosis, broken = engine.report(_text(d), word, reading, ezafe, accept=accept, scope=scope)
         self._json({"layer": diagnosis.layer, "reason": diagnosis.reason, "advice": diagnosis.advice, "said": diagnosis.got, "p": diagnosis.p, "override": diagnosis.override,
                     "accepted": accept and diagnosis.override is not None and not broken, "would_break": broken})
 
