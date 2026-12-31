@@ -10,12 +10,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from ..phonemes import canonical
-from .verbs import LITERARY, Analysis
+from .verbs import COLLOQUIAL, LITERARY, Analysis
 
 # Which source's way of writing the phones is kept when several agree (gemination, glottal stops).
 PREFER = {"curated": 1e6, "own": 50.0, "form": 50.0, "wiktionary": 10.0, "sokhan": 10.0, "aryanpour": 10.0, "cc0": 5.0, "morph": 400.0,
           "moein": 1.0, "dehkhoda": 0.5, "names": 1.0, "geonames": 0.5}
 NAMES = {"geonames", "names"}
+_CLASS_TRUST = {"curated": 1e8, "own": 1e6, "form": 1e6, "wiktionary": 1e3, "sokhan": 1e3, "aryanpour": 1e3}     # of the word class it gives
 HEADWORDS = {"curated", "own", "wiktionary", "moein", "dehkhoda", "sokhan", "aryanpour"}
 FINITE = ("Person", "Number", "Tense", "Aspect", "Mood", "Polarity", "Clitic", "CliticRole")
 
@@ -55,6 +56,7 @@ class Cand:
     sources: dict[str, None] = field(default_factory=dict)
     registers: dict[str, float] = field(default_factory=dict)
     sense: str = ""
+    explained: bool = False                  # has a hand-written meaning, so it is a word and no form of another one
     lemma: str = ""
     usual: float = 0.0                       # how common the project's own dictionary thinks it is, in its weights
     count: float = 0.0                       # occurrences in the corpus
@@ -175,6 +177,10 @@ class Pool:
             return s if s in pair else pair[0]
         return k
 
+    def _heard(self, key: str) -> str:
+        """The corpus writes "homa" for howme: the same word."""
+        return self._ow.get(key, key) if "o" in key and "ow" not in key and (key, "") not in self.cands else key
+
     def add(self, phones: str, pos: str, weight: float, group: str, source: str, register: str = "",
             feats: dict[str, str] | None = None) -> Cand:
         feats = feats or {}
@@ -182,13 +188,13 @@ class Pool:
         if group in ("curated", "own", "wiktionary", "sokhan", "aryanpour"):
             if "ow" in key:
                 self._ow.setdefault(key.replace("ow", "o"), key)
-        elif "o" in key and "ow" not in key and (key, "") not in self.cands:
-            key = self._ow.get(key, key)                    # the corpus writes "homa" for howme: the same word
+        else:
+            key = self._heard(key)
         kind = "|".join(feats.get(k, "") for k in FINITE) if is_finite(feats) else "Ezafe" if feats.get("Ezafe") else ""
         c = self.cands.setdefault((key, kind), Cand())
         w = max(weight, 0.01)
         c.phones[phones] = c.phones.get(phones, 0.0) + PREFER.get(group, 1.0) * w
-        by_hand = 1e8 if group == "curated" else 1e4 if group in ("own", "form") else 1.0
+        by_hand = 1.0 if pos == "VERB" and group == "wiktionary" else _CLASS_TRUST.get(group, 1.0)      # it calls infinitives verbs
         if pos and group not in NAMES:
             c.pos[pos] = c.pos.get(pos, 0.0) + w * by_hand
             if group != "morph":
@@ -214,14 +220,16 @@ class Pool:
         if len(nominal) > 1:
             self.contrast(a.phones for a in nominal)
         for a in analyses:
-            old = self.cands.get((self.key(a.phones), ""))
+            old = self.cands.get((self._heard(self.key(a.phones)), ""))
             own = joined and a.source == "morph:noun" and old is not None and (
-                old.groups & HEADWORDS or a.feats.get("Clitic") == "2Sing" and old.count > 10 * a.weight)      # «مراقبت» is no "your"
+                old.groups & HEADWORDS or old.explained
+                or a.feats.get("Clitic") == "2Sing" and old.count > 10 * a.weight                       # «مراقبت» is no "your"
+                or a.register == COLLOQUIAL and old.count > 100 * a.weight and a.pos not in ("PRON", "DET", "ADV"))      # «متحده» no "is united"
             c = self.add(a.phones, a.pos, a.weight, "morph", a.source, a.register, None if own else a.feats)
             if not own and a.weight >= c.feats_w:
                 c.lemma = a.lemma
-            if not own and a.sense and not c.sense:
-                c.sense = a.sense
+            if a.sense and not c.sense and (not own or a.feats.get("Number") == "Plur" or a.feats.get("Ye")):       # «بازیکنان» is listed, unexplained
+                c.sense = "-i form of: " + a.sense if own and a.feats.get("Ye") else a.sense
             if "VariantOf" in a.feats and not c.variant_of:
                 c.variant_of = a.feats["VariantOf"]
 
@@ -238,6 +246,8 @@ class Pool:
             if kind or listed <= 0 or c.share or c.listed_as - {"VERB", "AUX", "PROPN"} or (
                     c.pos.keys() - {"VERB", "AUX", "PROPN"} and not c.morph):
                 continue
+            if c.listed_as == {"PROPN"} and c.groups & {"own", "form"}:      # «جو» jo is Joe, whatever else the letters may do
+                continue
             forms = [f for (k, kd), f in self.cands.items() if k == key and kd not in ("", "Ezafe")]
             total = c.morph + sum(f.morph for f in forms)
             if not forms or total <= 0:
@@ -247,7 +257,9 @@ class Pool:
                     f.weight += listed * f.morph / total
                     f.groups |= c.groups - {"morph"}
                 f.usual += c.usual * f.morph / total
-                f.sense, f.variant_of = f.sense or c.sense, f.variant_of or c.variant_of
+                if c.groups & {"curated", "own", "form"}:    # else the infinitive explains it: «بود» was no "being, dasein"
+                    f.sense = f.sense or c.sense
+                f.variant_of = f.variant_of or c.variant_of
                 f.sources = dict.fromkeys((*f.sources, *(s for s in c.sources if s.startswith("lex:"))))
                 for ph, w in c.phones.items():
                     f.phones[ph] = f.phones.get(ph, 0.0) + w

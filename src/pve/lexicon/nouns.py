@@ -14,7 +14,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import replace
 
-from .spelling import ZWNJ
+from .spelling import ZWNJ, false_plural
 from .verbs import COLLOQUIAL, LITERARY, Analysis, End, _squeeze
 
 _P = {"1S": "1Sing", "2S": "2Sing", "3S": "3Sing", "1P": "1Plur", "2P": "2Plur", "3P": "3Plur"}
@@ -245,6 +245,8 @@ def analyse(word: str, stems: Stems) -> list[Analysis]:
                 if end.need == 0 and not at_zwnj or end.need > 0 and end.need not in cuts:
                     continue
                 ph = st.phones[:-1] + end.phones[1:] if end.phones[:1] == "<" else st.phones + end.phones
+                if false_plural(word, ph):
+                    continue
                 out.append(_made(st, ph, end))
             if st.pos == "NUM":
                 for end in ORDINAL.get(rest, ()):
@@ -291,6 +293,8 @@ def _made(st: Analysis, ph: str, end: End, more: dict[str, str] | None = None, k
         pos = "ADJ"
     elif pos == "VERB" and st.feats.get("VerbForm") == "Part":
         pos = "NOUN"
+    elif pos in ("ADJ", "VERB") and feats.get("Number") and not st.feats.get("Number") and ph.endswith("An"):
+        pos = "NOUN"                                              # «بزرگان», «سازندگان»: people, no quality and no action
     if pos == "ADJ" and feats.get("CliticRole") == "Poss":        # «رسمیت» is hardly "your official"
         k *= 0.2
     register = end.register or st.register

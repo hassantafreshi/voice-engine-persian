@@ -354,7 +354,7 @@
 آدمکی	?Adamaki||0.5
 آدمی	?Adami||78
 آدمیان	?AdamiyAn||4
-آدمیت	?Adamiyat||3
+آدمیت	?Adamiyyat||3
 آدمیزاد	?AdamizAd||2
 آدمیزاده	?AdamizAde||0.5
 آدمی‌زاد	?AdamizAd||0.5
@@ -567,7 +567,7 @@
 آرمان‌هایت	?ArmAnhAyat||0.5
 آرمان‌هایش	?ArmAnhAyaS||0.5
 آرمان‌گراست	?ArmAngarAst||0.5
-آرمان‌گرایانه	?ArmAngarAyAne||0.5
+آرمان‌گرایانه	?ArmAngerAyAne||0.5
 آرمان‌گرایی	?ArmAngerAyi||0.5
 آرمهای	?ArmhA+ye||0.5
 آرمیتا	?ArmitA||0.5
@@ -603,7 +603,7 @@
 آرون	?Arun||2
 آروند	?Arvand||0.5
 آروینی	?Arvini||0.5
-آرپی	?Arpiy||24
+آرپی	?Arpi||24
 آرژانتین	?ArZAntin||7
 آرژول	?ArZul||0.5
 آرک	?Ark||0.5
@@ -1630,7 +1630,7 @@
 آیتن	?Ayten||0.5
 آیتک	?Aytak||0.5
 آیتی	?Ayati||2	?Ayti||0.5
-آیت‌الله	?AyatallAh||3	?AyatollAh||2
+آیت‌الله	?AyatollAh||5
 آید	?Ayad||50
 آیدا	?AydA||12
 آیدان	?A?idAn||0.5
@@ -1797,7 +1797,7 @@
 ابداعی	?ebdA?i||0.5
 ابدالآباد	?abadol?AbAd||0.5
 ابدی	?abadi||30
-ابدیت	?abadiyat||3
+ابدیت	?abadiyyat||3
 ابدی‌اش	?abadiyaS||0.5
 ابر	?abr||43
 ابرا	?abrA||0.5
@@ -2019,7 +2019,7 @@
 اتوکشیده‌ای	?atukeSide?i||0.5
 اتوی	?otu+ye||2
 اتکا	?ettekA||31	?etkA||2
-اتکای	?etekA+ye||1
+اتکای	?ettekA+ye||1
 اتیسم	?otism||5	?Atism||2
 اتیش	?AtiS||6
 اتیوپی	?etiyopi||3
@@ -2331,7 +2331,7 @@
 اخلاقای	?axlAqA+ye||0.5
 اخلاقش	?axlAqaS||8	?axlAqeS||3
 اخلاقی	?axlAqi||354
-اخلاقیات	?axlAqiyAt||22
+اخلاقیات	?axlAqiyyAt||22
 اخلاقیه	?axlAqiye||0.5
 اخلاقی‌اش	?axlAqiyaS||3
 اخلاقی‌ان	?axlAqiyan||0.5
@@ -2387,12 +2387,12 @@
 ادبش	?adabaS||0.5
 ادبن	?adaban||0.5
 ادبی	?adabi||310
-ادبیات	?adabiyAt||554
-ادبیاتش	?adabiyAtaS||0.5
-ادبیاتم	?adabiyAtam||1
-ادبیاته	?adabiyAte||0.5
-ادبیاتی	?adabiyAti||0.5
-ادبیات‌های	?adabiyAthA+ye||0.5
+ادبیات	?adabiyyAt||554
+ادبیاتش	?adabiyyAtaS||0.5
+ادبیاتم	?adabiyyAtam||1
+ادبیاته	?adabiyyAte||0.5
+ادبیاتی	?adabiyyAti||0.5
+ادبیات‌های	?adabiyyAthA+ye||0.5
 ادبیم	?adabim||0.5
 ادبی‌اش	?adabiyaS||0.5
 ادبی‌شان	?adabiSAn||0.5
@@ -2465,13 +2465,13 @@
 اذعان	?ez?An||25
 اذن	?ezn||0.5
 اذهان	?azhAn||4
-اذیت	?aziyat||111	?eziyat||3
+اذیت	?aziyyat||111	?eziyyat||3
 اذیتت	?aziyyatet||2
-اذیتش	?aziyataS||6
-اذیتشان	?aziyateSAn||0.5
-اذیتم	?aziyatam||7
-اذیت‌شدن	?aziyatSodan||0.5
-اذیت‌کننده	?aziyatkonande||4
+اذیتش	?aziyyataS||6
+اذیتشان	?aziyyateSAn||0.5
+اذیتم	?aziyyatam||7
+اذیت‌شدن	?aziyyatSodan||0.5
+اذیت‌کننده	?aziyyatkonande||4
 ار	?ar||2
 ارائه	?erA?e||1639	?erAye||62
 ارائه‌اش	?erA?e?aS||0.5
@@ -2590,7 +2590,7 @@
 ارجاعی	?erjA?i||2
 ارجاوند	?arjAvand||0.5
 ارجح	?arjah||2
-ارجحیت	?arjahiyat||0.5
+ارجحیت	?arjahiyyat||0.5
 ارجعیت	?arja?iyyat||0.5
 ارجمند	?arjmand||12
 ارجمندمان	?arjmandemAn||0.5
@@ -3780,23 +3780,23 @@
 اطفال	?atfAl||8
 اطفای	?etfA+ye||3
 اطلاع	?ettelA?||246
-اطلاعات	?etelA?At||1068	?etelA?at||208	?etela?At||40
-اطلاعاتت	?etelA?Atat||3
-اطلاعاتش	?etelA?AtaS||4
-اطلاعاتم	?etelA?Atam||3
-اطلاعاتمون	?etelA?atemon||0.5
+اطلاعات	?ettelA?At||1068	?ettelA?at||208	?etela?At||40
+اطلاعاتت	?ettelA?Atat||3
+اطلاعاتش	?ettelA?AtaS||4
+اطلاعاتم	?ettelA?Atam||3
+اطلاعاتمون	?ettelA?atemon||0.5
 اطلاعاتی	?ettelA?Ati||147
-اطلاعات‌شان	?etelA?AtSAn||0.5
-اطلاعات‌مان	?etelA?AtemAn||0.5	?etelA?atmAn||0.5
-اطلاعاعات	?etelA?At||0.5
-اطلاعت	?etelA?at||0.5
-اطلاعتان	?etelA?atAn||0.5
+اطلاعات‌شان	?ettelA?AtSAn||0.5
+اطلاعات‌مان	?ettelA?AtemAn||0.5	?ettelA?atmAn||0.5
+اطلاعاعات	?ettelA?At||0.5
+اطلاعت	?ettelA?at||0.5
+اطلاعتان	?ettelA?atAn||0.5
 اطلاعرسانی	?etlA?resAni||2
 اطلاعی	?ettelA?i||18
-اطلاعیه	?etelA?iye||5
-اطلاعیه‌ای	?etelA?iye?i||3
+اطلاعیه	?ettelA?iye||5
+اطلاعیه‌ای	?ettelA?iye?i||3
 اطلاعیه‌ها	?ettelA?iyehA||0.5
-اطلاعیه‌های	?etelA?iyehA+ye||0.5
+اطلاعیه‌های	?ettelA?iyehA+ye||0.5
 اطلاع‌رسانی	?ettelA?resAni||56
 اطلاع‌رسانی‌ها	?ettelA?resAnihA||2
 اطلاع‌رسانی‌های	?ettelA?resAnihA+ye||2
@@ -3910,7 +3910,7 @@
 اعصابمون	?a?sAbemun||0.5
 اعصابی	?a?sAbi||0.5
 اعصار	?a?sAr||0.5
-اعصبانیت	?asabAniyat||1
+اعصبانیت	?asabAniyyat||1
 اعضا	?a?zA||152	?AzA||9
 اعضاء	?a?zA||2
 اعضای	?a?zA+ye||619
@@ -4240,11 +4240,11 @@
 اقلا	?aqallan||0.5
 اقلام	?aqlAm||36
 اقلامی	?aqlAmi||2
-اقلیت	?aqalliyat||12
+اقلیت	?aqalliyyat||12
 اقلیتهای	?aqaliyyathA+ye||0.5
-اقلیتی	?aqalliyati||2
-اقلیت‌ها	?aqalliyathA||6
-اقلیت‌های	?aqalliyathA+ye||3
+اقلیتی	?aqalliyyati||2
+اقلیت‌ها	?aqalliyyathA||6
+اقلیت‌های	?aqalliyyathA+ye||3
 اقلید	?eqlid||0.5
 اقلیدسی	?oqlidsi||0.5
 اقلیم	?eqlim||6
@@ -4297,7 +4297,7 @@
 البسه	?albase||0.5
 البسه‌ی	?albase+ye||0.5
 البوم	?Album||0.5
-التحریر	?attahrir||9
+التحریر	?ottahrir||9
 التذاذ	?eltezAz||2
 التزام	?eltezAm||0.5
 التصویر	tasvir||0.5
@@ -4318,7 +4318,7 @@
 الحاق	?elhAq||5
 الحاقی	?elhAqi||0.5
 الحان	?elhAn||0.5	?alhAn||0.5
-الحرام	?alharAm||0.5
+الحرام	?olharAm||0.5
 الحسنه	?olhasane||0.5
 الحق	?alhaq||0.5
 الحمد	?alhamd||0.5
@@ -4397,7 +4397,7 @@
 الماس‌گون	?almAsgun||3
 المان	?AlemAn||3	?elmAn||2
 المان‌های	?elamAnhA+ye||2	?almAnhA+ye||2
-المثل	?almasal||0.5
+المثل	?olmasal||0.5
 المثنی	?almosannA||0.5
 المسائل	?almasA?el||2	?almasa?el||0.5
 المسلمین	?olmoslemin||0.5
@@ -4416,7 +4416,7 @@
 الناز	?elnAz||0.5
 النبی	?alnabi||0.5
 النقی	?annaqi||2
-النیات	?alniyAt||0.5
+النیات	?alniyyAt||0.5
 اله	?elAh||0.5
 الها	?elhA||0.5
 الهام	?elhAm||190
@@ -4438,7 +4438,7 @@
 الهه‌هایی	?elAhehAyi||0.5
 الهوردیان	?elhordiyAn||0.5
 الهی	?elAhi||108
-الهیات	?elahiyAt||2
+الهیات	?elahiyyAt||2
 الو	?alo||2	?Alu||0.5
 الواح	?alvAh||2
 الوار	?alvAr||14
@@ -4451,7 +4451,7 @@
 الوقوع	?olvoqu?||2
 الوند	?alvand||12
 الوک	?aluk||0.5
-الویت	?olaviyat||0.5
+الویت	?olaviyyat||0.5
 الویه	?olviye||0.5
 الک	?alak||3
 الکترود	?elektrod||3	?elektrud||2
@@ -4555,7 +4555,7 @@
 اماندا	?amAndA||0.5
 امانوئل	?emAno?el||0.5
 امانی	?amAni||3
-امان‌الله	?amAnallAh||2	?emAnallAh||0.5
+امان‌الله	?amAnollAh||2	?emAnollAh||0.5
 اماکن	?amAken||66
 اماکنی	?amAkeni||0.5
 امبابان	?ambAbAn||0.5
@@ -4664,8 +4664,8 @@
 امنای	?omanA+ye||0.5
 امنه	?amne||3
 امنی	?amni||33
-امنیت	?amniyat||400
-امنیتش	?amniyataS||0.5
+امنیت	?amniyyat||400
+امنیتش	?amniyyataS||0.5
 امنیتی	?amniyyati||204
 امنیتی‌اش	?amniyyatiyaS||0.5
 امنیتی‌ترین	?amniyyatitarin||0.5
@@ -5142,8 +5142,8 @@
 انسانهاست	?ensAnhAst||0.5
 انسانهای	?ensAnhA+ye||12
 انسانی	?ensAni||568
-انسانیت	?ensAniyat||67
-انسانیتمان	?ensAniyatemAn||0.5
+انسانیت	?ensAniyyat||67
+انسانیتمان	?ensAniyyatemAn||0.5
 انسانیه	?ensAniye||0.5
 انسانی‌تر	?ensAnitar||2
 انسانی‌تری	?ensAnitari||2
@@ -5399,11 +5399,11 @@
 اهم	?ahamm||4
 اهمال	?ehmAl||2
 اهمال‌کاری	?ehmAlkAri||0.5
-اهمیت	?ahammiyat||1616
-اهمیتدادن	?ahammiyatdAdan||0.5
-اهمیتش	?ahammiyataS||2
+اهمیت	?ahammiyyat||1616
+اهمیتدادن	?ahammiyyatdAdan||0.5
+اهمیتش	?ahammiyyataS||2
 اهمیتی	?ahammiyyati||40
-اهمیت‌یافتن	?ahammiyatyAftan||0.5
+اهمیت‌یافتن	?ahammiyyatyAftan||0.5
 اهن	?Ahan||3
 اهنها	?AhanhA||0.5
 اهنگ	?Ahang||0.5
@@ -5531,8 +5531,8 @@
 اولشون	?avaleSun||0.5
 اولم	?avvalam||11
 اولویت	?owlaviyyat||131
-اولویتبندی	?owlaviyatbandi||0.5
-اولویتش	?owlaviyataS||0.5
+اولویتبندی	?owlaviyyatbandi||0.5
+اولویتش	?owlaviyyataS||0.5
 اولویتی	?owlaviyyati||2
 اولویت‌بندی	?owlaviyyatbandi||12
 اولویت‌بندی‌های	?owlaviyyatbandihA+ye||2
@@ -5549,7 +5549,7 @@
 اولیا	?owliyA||11	?avliyA||2	?uliyA||2
 اولیاء	?avliyA||0.5
 اولیای	?avliyA+ye||4	?owliyA+ye||4	?uliyA+ye||2
-اولیت	?oliyat||0.5
+اولیت	?oliyyat||0.5
 اولیس	?ulis||0.5
 اولیم	?avalim||0.5
 اولین	?avvalin||708
@@ -5712,7 +5712,7 @@
 اکثرا	?aksaran||17
 اکثرشون	?aksareSon||0.5
 اکثری	?aksari||2
-اکثریت	?aksariyat||31
+اکثریت	?aksariyyat||31
 اکرام	?ekrAm||0.5
 اکران	?ekrAn||29
 اکرانش	?ekrAneS||0.5
@@ -5964,7 +5964,7 @@
 ایللار	?eyllAr||0.5
 ایلماه	?ilmAh||0.5
 ایلیا	?iliyA||0.5
-ایلیاتی	?iliyAti||0.5
+ایلیاتی	?iliyyAti||0.5
 ایلیاد	?ilyAd||0.5
 ایلیاز	?ilyAz||0.5
 ایلینوی	?ilinoy||2
@@ -5981,7 +5981,7 @@
 ایمن	?imen||89
 ایمنگاه	?iyemengAh||0.5
 ایمنی	?imeni||399
-ایمنیت	?imaniyat||0.5
+ایمنیت	?imaniyyat||0.5
 ایمنی‌ات	?imeni?at||1	?imenit||0.5
 ایمنی‌اش	?imeniyaS||9
 ایمنی‌ام	?imeni?am||0.5
@@ -6079,7 +6079,7 @@
 اینکه	?inke||2076
 اینگبر	?ingber||0.5
 اینگونه	?ingune||14
-اینیاتسیو	?iniyAtsiyo||0.5	?iniyAtsiyu||0.5
+اینیاتسیو	?iniyyAtsiyo||0.5	?iniyyAtsiyu||0.5
 این‌بار	?inbAr||12
 این‌باره	?inbAre||7
 این‌جا	?injA||5
@@ -6622,16 +6622,16 @@
 بازیکن‌ها	bAzikonhA||3
 بازیکن‌های	bAzikonhA+ye||0.5
 بازیگر	bAzigar||191
-بازیگرا	bAzigarA||7
+بازیگرا	bAzigerA||7
 بازیگران	bAzigarAn||141
 بازیگرانش	bAzigarAnaS||4
 بازیگرانی	bAzigarAni||4
-بازیگرای	bAzigarA+ye||6
+بازیگرای	bAzigerA+ye||6
 بازیگرم	bAzigaram||0.5
 بازیگرها	bAzigarhA||2
 بازیگرهای	bAzigarhA+ye||0.5
 بازیگری	bAzigari||50
-بازیگریت	bAzigariyat||0.5
+بازیگریت	bAzigariyyat||0.5
 بازیگری‌اش	bAzigariyaS||0.5
 بازیگوش	bAziguS||40
 بازیگوشانه	bAziguSAne||3
@@ -7062,11 +7062,11 @@
 باکنل	bAknel||0.5
 باکو	bAku||0.5
 باکی	bAki||0.5
-باکیفیت	bAkifiyat||23	bAkeyfiyat||21
-باکیفیتش	bAkeyfiyateS||0.5
-باکیفیتی	bAkeyfiyati||5	bAkifiyati||4
+باکیفیت	bAkifiyyat||23	bAkeyfiyyat||21
+باکیفیتش	bAkeyfiyyateS||0.5
+باکیفیتی	bAkeyfiyyati||5	bAkifiyyati||4
 باکیفیت‌تر	bAkifeyattar||0.5
-باکیفیت‌تری	bAkifiyattari||0.5
+باکیفیت‌تری	bAkifiyyattari||0.5
 باک‌تان	bAketAn||0.5
 باگت	bAget||3
 باگی	bAgi||2
@@ -7089,7 +7089,7 @@
 بایگانی	bAygAni||39
 بایگانی‌های	bAygAnihA+ye||2
 با‌کلاس	bAkelAs||0.5
-با‌کیفیت	bAkeyfiyat||2
+با‌کیفیت	bAkeyfiyyat||2
 ببار	bebAr||0.5
 ببارد	bebArad||31
 بباره	bebAre||0.5
@@ -7649,7 +7649,7 @@
 بدونین	bedunin||8
 بدوک	baduk||0.5
 بدوی	bedavi||5	badavi||2
-بدویت	badaviyat||0.5
+بدویت	badaviyyat||0.5
 بدویم	bedavim||7
 بدک	badak||0.5
 بدکاره	badkAre||2
@@ -7792,8 +7792,8 @@
 برافراشتن	berAfrAStan||0.5	barAfrAStan||0.5
 براق	barrAq||108
 براقش	barAqaS||2
-براقیت	barAqiyat||2
-براقیتش	barAqiyataS||0.5
+براقیت	barAqiyyat||2
+براقیتش	barAqiyyataS||0.5
 براق‌تر	barrAqtar||3
 براق‌شدن	barrAqSodan||2
 براق‌کنندگی	barrAqkonandegi||0.5
@@ -8374,7 +8374,7 @@
 برون‌ریزی	borunrizi||0.5
 برون‌سپاری	borunsepAri||2
 برون‌مرزی	borunmarzi||4
-برون‌گرا	borungarA||2
+برون‌گرا	borungerA||2
 برون‌گروهی	borungoruhi||2
 بروکراتیک	borukrAtik||0.5
 بروکراسی	borukrAsi||3
@@ -10485,7 +10485,7 @@
 بیتوجه	bitavajjoh||0.5
 بیتوجهی	bitavajjohi||3
 بیتی	beyti||5
-بیت‌الله	beytallAh||0.5
+بیت‌الله	beytollAh||0.5
 بیت‌المقدس	beytolmaqdas||2
 بیت‌ها	beythA||0.5
 بیت‌هایی	beythAyi||0.5
@@ -10691,7 +10691,7 @@
 بیمداد	bimdAd||0.5
 بیمدخل	bimodxal||0.5
 بیمزه	bimaze||0.5
-بیمسئولیت	bimas?uliyat||0.5
+بیمسئولیت	bimas?uliyyat||0.5
 بیمعرفت	bima?refat||0.5
 بیمعرفتی	bima?refati||0.5
 بیمعطلی	bimo?tali||0.5
@@ -10912,7 +10912,7 @@
 بی‌ان‌شده	bi?anSode||3
 بی‌ان‌کننده	bi?Ankonande||3
 بی‌ان‌کنیم	bi?ankonim||0.5
-بی‌اهمیت	bi?ahammiyat||15	bi?ahmiyat||3
+بی‌اهمیت	bi?ahammiyyat||15	bi?ahmiyyat||3
 بی‌اهمیتی	bi?ahammiyyati||3
 بی‌اهمیت‌بودن	bi?ahammiyyatbudan||0.5
 بی‌باران	bibArAn||2
@@ -11215,8 +11215,8 @@
 بی‌مزه	bimaze||5
 بی‌مزه‌اش	bimaze?aS||1
 بی‌مسئولیت	bimas?uliyyat||1
-بی‌مسئولیتی	bimas?uliyati||22
-بی‌مسئولیتی‌اش	bimas?uliyati?aS||1
+بی‌مسئولیتی	bimas?uliyyati||22
+بی‌مسئولیتی‌اش	bimas?uliyyati?aS||1
 بی‌مسوولیت	bimas?uliyyat||0.5
 بی‌مسکنی	bimaskani||0.5
 بی‌مشتری	bimoStari||0.5
@@ -11387,8 +11387,8 @@
 بی‌کم	bikam||2
 بی‌کون	bikun||0.5
 بی‌کون‌های	bikunhA+ye||2
-بی‌کیفیت	bikeyfiyat||15
-بی‌کیفیت‌شدن	bikeyfiyatSodan||0.5
+بی‌کیفیت	bikeyfiyyat||15
+بی‌کیفیت‌شدن	bikeyfiyyatSodan||0.5
 بی‌کینه	bikine||0.5
 بی‌کینه‌ام	bikine?am||0.5
 بی‌گانگی‌ام	bigAnegiyam||0.5
@@ -11829,7 +11829,7 @@
 تبعا	tab?an||5
 تبعات	taba?At||11
 تبعه	taba?e||0.5
-تبعیت	taba?iyat||8
+تبعیت	taba?iyyat||8
 تبعید	tab?id||8
 تبعیدشده	tab?idSode||0.5
 تبعیض	tab?iz||92
@@ -11921,12 +11921,12 @@
 تجربه‌ی	tajrobe+ye||57
 تجربی	tajrobi||32
 تجربیات	tajrobiyyAt||372
-تجربیاتت	tajrobiyAtat||4	tajrobiyAtet||2
+تجربیاتت	tajrobiyyAtat||4	tajrobiyyAtet||2
 تجربیاتتان	tajrobyAtetAn||0.5	tajrobeyAtetAn||0.5
-تجربیاتش	tajrobiyAtaS||53	tajrobeyAtaS||5	tajrebiyAtaS||2
-تجربیاتشان	tajrobiyAteSAn||3
-تجربیاتم	tajrobiyAtam||5
-تجربیاتی	tajrobiyAti||2	tajrobeyAti||0.5
+تجربیاتش	tajrobiyyAtaS||53	tajrobeyAtaS||5	tajrebiyyAtaS||2
+تجربیاتشان	tajrobiyyAteSAn||3
+تجربیاتم	tajrobiyyAtam||5
+تجربیاتی	tajrobiyyAti||2	tajrobeyAti||0.5
 تجربیات‌تان	tajrobiyyAtetAn||0.5
 تجربیات‌شان	tajrobiyyAtSAn||6
 تجریش	tajriS||4
@@ -12067,14 +12067,14 @@
 تحمل	tahammol||240
 تحملت	tahammolat||2
 تحملش	tahammolaS||5
-تحملناپذیر	tahamolnApazir||0.5
-تحملپذیر	tahamolpazir||1
+تحملناپذیر	tahammolnApazir||0.5
+تحملپذیر	tahammolpazir||1
 تحمیل	tahmil||45
 تحمیلی	tahmili||14
 تحمیل‌شده	tahmilSode||5
 تحول	tahavvol||102
 تحولآمیز	tahavvolAmiz||0.5
-تحولات	tahavolAt||120
+تحولات	tahavvolAt||120
 تحولاتش	tahavvolAtaS||0.5
 تحولاتی	tahavvolAti||8
 تحوله	tahavvole||0.5
@@ -12086,7 +12086,7 @@
 تحول‌ها	tahavvolhA||0.5
 تحول‌های	tahavvolhA+ye||3
 تحول‌هایی	tahavvolhAyi||0.5
-تحول‌گرایانه	tahavvolgarAyAne||0.5
+تحول‌گرایانه	tahavvolgerAyAne||0.5
 تحول‌گرایی	tahavvolgerAyi||0.5
 تحویل	tahvil||310
 تحویلش	tahvileS||2
@@ -12159,7 +12159,7 @@
 تخلف	taxallof||32
 تخلفات	taxallofAt||9
 تخلفاتی	taxallofAti||0.5
-تخلفی	taxalofi||0.5
+تخلفی	taxallofi||0.5
 تخلیه	taxliye||45
 تخلیه‌شده	taxliyeSode||0.5
 تخلیه‌ی	taxliye+ye||2
@@ -12898,7 +12898,7 @@
 تعقیب‌کننده	ta?qibkonande||0.5
 تعلق	ta?alloq||68
 تعلقات	ta?alloqAt||0.5
-تعلقه	ta?aloqe||0.5
+تعلقه	ta?alloqe||0.5
 تعلل	ta?allol||5
 تعللپذیر	ta?allolpazir||0.5
 تعلیق	ta?liq||16
@@ -13153,7 +13153,7 @@
 تلف	talaf||42
 تلفات	talafAt||14
 تلفظ	talaffoz||21
-تلفظی	talafozi||0.5
+تلفظی	talaffozi||0.5
 تلفن	telefon||512
 تلفنت	telefonat||10
 تلفنتان	telefonetAn||0.5
@@ -13322,7 +13322,7 @@
 تمشک	tameSk||18
 تمشک‌ها	tameSkhA||0.5
 تملق	tamalloq||3
-تملقآمیزش	tamaloqAmizaS||0.5
+تملقآمیزش	tamalloqAmizaS||0.5
 تملک	tamallok||4
 تمنا	tamannA||0.5
 تمهید	tamhid||3
@@ -13466,7 +13466,7 @@
 تنور	tanur||4
 تنورآواز	tanorAvAz||0.5
 تنوع	tanavvo?||232
-تنوعی	tanavo?i||1
+تنوعی	tanavvo?i||1
 تنوع‌بخشی	tanavvo?baxSi||0.5
 تنوع‌های	tanavvo?hA+ye||0.5
 تنومند	tanumand||12
@@ -13535,10 +13535,10 @@
 تهنیتآمیز	tahniyatAmiz||0.5
 تهه	tahe||0.5
 تهور	tahavvor||0.5
-تهورآمیزی	tahavorAmizi||0.5
+تهورآمیزی	tahavvorAmizi||0.5
 تهوع	tahavvo?||10
-تهوعآور	tahavo?Avar||0.5
-تهوعم	tahavo?am||0.5
+تهوعآور	tahavvo?Avar||0.5
+تهوعم	tahavvo?am||0.5
 تهویه	tahviye||122
 تهویه‌ی	tahviye+ye||0.5
 تهی	tohi||7
@@ -13615,7 +13615,7 @@
 توانایی‌هایی	tavAnAyihAyi||6
 توانایی‌های‌شان	tavAnAyihAyeSAn||0.5
 توانایی‌های‌مان	tavAnAyihAyemAn||2
-توانایی‌گرایی	tavAnAyigarAyi||0.5
+توانایی‌گرایی	tavAnAyigerAyi||0.5
 توانبخشی	tavAnbaxSi||175
 توانت	tavanat||3	tavAnat||2
 توانخواهان	tavAnxAhAn||0.5
@@ -13918,7 +13918,7 @@
 تونی	tuni||6
 توهم	tavahhom||13
 توهمات	tavahhomAt||4
-توهمات‌تان	tavahomAtetAn||0.5
+توهمات‌تان	tavahhomAtetAn||0.5
 توهمزا	tuhamzA||0.5
 توهمی	tavahhomi||2
 توهین	towhin||55
@@ -14139,7 +14139,7 @@
 تگرگ	tagarg||7
 تگوسیگالپا	tegusigAlpA||0.5
 تی	ti||22
-تیاتری	tiyAtri||0.5
+تیاتری	tiyyAtri||0.5
 تیان	tiyAn||0.5
 تیبا	tibA||2
 تیبر	tiber||6
@@ -14737,8 +14737,8 @@
 جذابه	jazzAbe||9
 جذابی	jazzAbi||119
 جذابیت	jazzAbiyyat||214
-جذابیتش	jazzAbiyateS||1
-جذابیتی	jazzAbiyati||2.5
+جذابیتش	jazzAbiyyateS||1
+جذابیتی	jazzAbiyyati||2.5
 جذابیت‌ها	jazzAbiyyathA||0.5
 جذابیت‌های	jazzAbiyyathA+ye||15
 جذابیت‌هایی	jazzAbiyyathAyi||0.5
@@ -14769,7 +14769,7 @@
 جراحی‌ها	jarrAhihA||4
 جراحی‌های	jarrAhihA+ye||8
 جراردو	jerArdo||0.5
-جرالدین	jeraddin||0.5	jerAldin||0.5
+جرالدین	jeroddin||0.5	jerAldin||0.5
 جراید	jarAyed||5
 جرایم	jarAyem||25
 جرثقیل	jarsaqil||7
@@ -14819,9 +14819,9 @@
 جزءبه‌جزء	jozbejoz||2
 جزئی	joz?i||46
 جزئیات	joz?iyyAt||517
-جزئیاتش	joziyAtaS||4
-جزئیاته	joziyAte||2
-جزئیاتی	joziyAti||5
+جزئیاتش	joziyyAtaS||4
+جزئیاته	joziyyAte||2
+جزئیاتی	joziyyAti||5
 جزئی‌تر	joz?itar||2
 جزئی‌تری	joz?itari||0.5
 جزئی‌نگر	joz?inegar||0.5
@@ -14852,7 +14852,7 @@
 جزیره‌ای	jazire?i||13
 جزیره‌های	jazirehA+ye||9
 جزیره‌ی	jazire+ye||3
-جزییات	joziyAt||11
+جزییات	joziyyAt||11
 جسارت	jesArat||18
 جسب	jasb||0.5
 جست	jost||24	jast||3
@@ -15153,12 +15153,12 @@
 جنسن	jensen||0.5
 جنسو	jensu||3
 جنسی	jensi||31
-جنسیت	jensiyat||11
-جنسیتش	jensiyateS||0.5
-جنسیتشون	jensiyateSun||0.5
+جنسیت	jensiyyat||11
+جنسیتش	jensiyyateS||0.5
+جنسیتشون	jensiyyateSun||0.5
 جنسیتپرست	jensiyyatparast||0.5
 جنسیتی	jensiyyati||27
-جنسیتیه	jensiyatiye||3
+جنسیتیه	jensiyyatiye||3
 جنسی‌اش	jensi?aS||0.5
 جنس‌ها	jenshA||2
 جنس‌های	jenshA+ye||7
@@ -15670,7 +15670,7 @@
 حالو	hAlo||0.5
 حالوهوای	hAlohavA+ye||0.5
 حالی	hAli||199
-حالیت	hAliyat||0.5	hAlit||0.5
+حالیت	hAliyyat||0.5	hAlit||0.5
 حالیته	hAlite||0.5
 حالیست	hAlist||2
 حالیش	hAliS||0.5
@@ -15703,8 +15703,8 @@
 حاکمه	hAkeme||2
 حاکمی	hAkemi||0.5
 حاکمیت	hAkemiyyat||18
-حاکمیتی	hAkemiyati||7
-حاکمیتی‌ست	hAkemiyatist||0.5
+حاکمیتی	hAkemiyyati||7
+حاکمیتی‌ست	hAkemiyyatist||0.5
 حاکی	hAki||32
 حاک‌مان	hAkemAn||3
 حب	hobb||2
@@ -15741,7 +15741,7 @@
 حجازی	hejAzi||6
 حجب	hojb||0.5
 حجت	hojjat||3
-حجت‌الله	hojjatallAh||2
+حجت‌الله	hojjatollAh||2
 حججی	hejaji||1
 حجر	hajar||0.5
 حجره	hojre||0.5
@@ -15960,12 +15960,12 @@
 حساسش	hasAseS||0.5
 حساسم	hassAsam||0.5
 حساسی	hassAsi||8
-حساسیت	hassAsiyat||138
-حساسیتهایی	hassAsiyathAyi||0.5
+حساسیت	hassAsiyyat||138
+حساسیتهایی	hassAsiyyathAyi||0.5
 حساسیتی	hassAsiyyati||3
-حساسیت‌زا	hasAsiyatzA||2.5
-حساسیت‌ها	hasAsiyathA||0.5
-حساسیت‌های	hassAsiyathA+ye||10
+حساسیت‌زا	hasAsiyyatzA||2.5
+حساسیت‌ها	hasAsiyyathA||0.5
+حساسیت‌های	hassAsiyyathA+ye||10
 حساس‌اند	hassAsand||0.5
 حساس‌تر	hassAstar||2
 حساس‌تری	hassAstari||0.5
@@ -15987,7 +15987,7 @@
 حسم	hessam||0.5
 حسن	hasan||242	hosn||7
 حسنش	hasaneS||0.5
-حسننیت	hasanniyat||0.5
+حسننیت	hasanniyyat||0.5
 حسنه	hasane||4
 حسنه‌ای	hasane?i||0.5
 حسنی	hasani||0.5
@@ -16085,7 +16085,7 @@
 حفظش	hefzaS||0.5	hefzeS||0.5
 حفظشان	hefzeSAn||0.5
 حفظشون	hefzeSun||2
-حفظیات	hefziyAt||1
+حفظیات	hefziyyAt||1
 حفظ‌کنیم	hefzkonim||2
 حق	haq||359
 حقا	haqqan||3
@@ -16535,7 +16535,7 @@
 خاصه‌خرجی‌های	xAssexarjihA+ye||0.5
 خاصی	xAsi||1547
 خاصیت	xAsiyyat||94
-خاصیتی	xAsiyati||0.5
+خاصیتی	xAsiyyati||0.5
 خاصیت‌های	xAsiyyathA+ye||11
 خاصیه	xAsiye||0.5
 خاص‌تر	xAstar||2
@@ -17398,12 +17398,12 @@
 خلاقه	xallAqe||0.5
 خلاقی	xallAqi||3
 خلاقیت	xallAqiyyat||331
-خلاقیتت	xallAqiyatat||4
-خلاقیتتون	xalAqiyatatun||0.5
-خلاقیتش	xalAqiyataS||3
-خلاقیتم	xallAqiyatam||2
-خلاقیته	xalAqiyate||0.5
-خلاقیتی	xalAqiyati||0.5
+خلاقیتت	xallAqiyyatat||4
+خلاقیتتون	xalAqiyyatatun||0.5
+خلاقیتش	xalAqiyyataS||3
+خلاقیتم	xallAqiyyatam||2
+خلاقیته	xalAqiyyate||0.5
+خلاقیتی	xalAqiyyati||0.5
 خلاقیت‌اند	xallAqiyyatand||0.5
 خلاقیت‌های	xallAqiyyathA+ye||8
 خلاق‌تر	xallAqtar||6
@@ -17431,7 +17431,7 @@
 خلقش	xelqeS||0.5
 خلقی	xolqi||4
 خلقیات	xolqiyyAt||3
-خلق‌الله	xalqallAh||0.5
+خلق‌الله	xalqollAh||0.5
 خلق‌الناس	xalqonnAs||0.5
 خلق‌شده	xaleqSode||0.5
 خلق‌وخو	xolqoxu||3
@@ -17844,7 +17844,7 @@
 خودمانی	xodemAni||8
 خودمحوری‌اش	xodmehvariyaS||0.5
 خودمختار	xodmoxtAr||0.5
-خودمدیریتی	xodmodiriyati||2	xodmodiryati||0.5
+خودمدیریتی	xodmodiriyyati||2	xodmodiryati||0.5
 خودمراقبتی	xodmorAqebati||2
 خودمم	xodamam||2
 خودمه	xodame||3
@@ -17877,7 +17877,7 @@
 خودکاری	xodkAri||0.5
 خودکامه	xodkAme||0.5
 خودکشی	xodkoSi||28
-خودکشی‌گرا	xodkoSigarA||2
+خودکشی‌گرا	xodkoSigerA||2
 خودکفا	xodkafA||3
 خودکفاست	xodkafAst||0.5
 خودکفایند	xodkafAyand||0.5
@@ -18580,7 +18580,7 @@
 داشتند	dAStand||786
 داشتنش	dAStanaS||2
 داشتنم	dAStanam||0.5
-داشتنیت	dAStaniyat||0.5
+داشتنیت	dAStaniyyat||0.5
 داشتن‌ها	dAStanhA||0.5
 داشته	dASte||2815
 داشته‌ام	dASte?am||27
@@ -18877,7 +18877,7 @@
 دخالتی	dexAlati||0.5
 دخالت‌ها	dexAlathA||0.5
 دخالت‌های	dexAlathA+ye||0.5
-دخانیات	doxAniyAt||7
+دخانیات	doxAniyyAt||7
 دخت	doxt||3
 دختر	doxtar||289
 دخترا	doxtarA||2
@@ -19385,11 +19385,11 @@
 درونش	darunaS||13
 درونم	darunam||12
 درونمون	darunemun||0.5
-درونگرا	darungarA||0.5
+درونگرا	darungerA||0.5
 درونگرانه	darungarAne||0.5
 درونگیری	darungiri||0.5
 درونی	daruni||189
-درونیات	deruniyAt||0.5
+درونیات	deruniyyAt||0.5
 درونیاش	daruni?aS||0.5
 درونیش	daruniS||2	daruniyaS||0.5
 درونیه	daruniye||0.5
@@ -19412,7 +19412,7 @@
 درون‌مایه‌های	darunmAyehA+ye||0.5
 درون‌نگری	darunnegari||4
 درون‌چشمی	darunCeSmi||0.5
-درون‌گرا	darungarA||0.5
+درون‌گرا	darungerA||0.5
 درون‌گروهی	darungoruhi||2
 درویش	darviS||3
 درویشان	darviSAn||5
@@ -20349,7 +20349,7 @@
 دندانپزشک	dandAnpezeSk||14
 دندانپزشکی	dandAnpezeSki||13
 دندانی	dandAni||6
-دندان‌حساسیت	dandAnhassAsiyat||0.5
+دندان‌حساسیت	dandAnhassAsiyyat||0.5
 دندان‌درد	dandAndard||9
 دندان‌دردش	dandAndardaS||0.5
 دندان‌دردم	dandAndardam||0.5
@@ -20570,10 +20570,10 @@
 دورا	dowrA||0.5	durA||0.5
 دورادور	durAdur||2
 دوراس	durAs||0.5
-دوران	durAn||568	dowrAn||440
+دوران	dowrAn||1008
 دورانی	davarAni||8
-دوران‌ها	durAnhA||0.5
-دوران‌های	durAnhA+ye||5
+دوران‌ها	dowrAnhA||0.5
+دوران‌های	dowrAnhA+ye||5
 دوراهی	dowrAhi||7
 دوراهی‌ها	dowrAhihA||0.5
 دوربرگردانها	durbargardAnhA||0.5
@@ -20808,7 +20808,7 @@
 دومتر	dometr||0.5
 دومس‌تر	domestar||0.5
 دومش	dovvomaS||3
-دومعلولیتی	doma?luliyati||0.5
+دومعلولیتی	doma?luliyyati||0.5
 دومم	dovvomam||0.5
 دومی	dovvomi||19
 دومیدانی	domeydAni||2
@@ -21356,7 +21356,7 @@
 ذهنمون	zehnemun||5	zehnemon||2
 ذهنها	zehnhA||0.5
 ذهنی	zehni||255
-ذهنیات	zehniyAt||0.5
+ذهنیات	zehniyyAt||0.5
 ذهنیت	zehniyyat||10
 ذهنیتی	zehniti||0.5
 ذهنیت‌ها	zehniyyathA||0.5
@@ -21488,8 +21488,8 @@
 رادارهای	rAdArhA+ye||7
 رادبود	rAdbud||0.5
 رادمهر	rAdmehr||3
-رادیات	rAdiyAt||3
-رادیاتور	rAdiyAtor||8
+رادیات	rAdiyyAt||3
+رادیاتور	rAdiyyAtor||8
 رادیو	rAdiyo||145	rAdiyu||3
 رادیواکتیو	rAdiyo?aktiv||2
 رادیواکتیوی	rAdiyo?aktivi||0.5
@@ -21658,7 +21658,7 @@
 راهنمایش	rAhnamAyaS||0.5
 راهنمایم	rAhnamAyam||0.5
 راهنمایی	rAhnamAyi||394
-راهنماییت	rAhnamAyit||2	rAhnamA?iyat||0.5
+راهنماییت	rAhnamAyit||2	rAhnamA?iyyat||0.5
 راهنماییم	rAhnamAyiyam||0.5	rAhnamAyim||0.5
 راهنمایی‌ات	rAhnamAyiyat||3
 راهنمایی‌اش	rAhnamAyiyaS||2
@@ -21815,10 +21815,10 @@
 رباط‌کریم	rabAtkarim||0.5
 رباعی	robA?i||2
 رباعیات	robA?iyyAt||0.5
-رباعیاتش	robA?iyAtaS||0.5
+رباعیاتش	robA?iyyAtaS||0.5
 رباعی‌های	robA?ihA+ye||0.5
 ربان	rebAn||2
-ربانیت	robAniyat||0.5
+ربانیت	robAniyyat||0.5
 ربط	rabt||9
 ربطی	rabti||27
 ربع	rob?||10
@@ -21913,7 +21913,7 @@
 ردستاک	redstAk||0.5
 ردش	radaS||0.5
 ردشده	radSode||0.5
-ردصلاحیت‌های	radsalAhiyathA+ye||0.5
+ردصلاحیت‌های	radsalAhiyyathA+ye||0.5
 ردم	radam||0.5
 رده	rade||19
 رده‌بالا	radebAlA||2
@@ -22554,7 +22554,7 @@
 روان‌کاوی	ravAnkAvi||2
 روایات	revAyAt||9
 روایت	revAyat||97	ravAyat||10	revayat||6
-روایتم	rava?iyatam||0.5
+روایتم	rava?iyyatam||0.5
 روایتهای	revAyathA+ye||0.5
 روایتی	revAyati||12
 روایتیست	revAyatist||0.5
@@ -22656,7 +22656,7 @@
 روح‌افزا	ruhafzA||2
 روح‌افزای	ruhafzA+ye||0.5
 روح‌افزایی	ruhAfzAyi||0.5
-روح‌الله	ruhallAh||8
+روح‌الله	ruhollAh||6	ruh?allAh||2
 روح‌انگیز	ruhangiz||2
 روح‌بخش	ruhbaxS||2
 روح‌بخشان	ruhbaxSAn||3
@@ -22811,7 +22811,7 @@
 روستا‌های	rustAhA+ye||0.5
 روستوران	rustorAn||0.5
 روسری	rusari||44
-روسریت	rusariyat||0.5
+روسریت	rusariyyat||0.5
 روسری‌اش	rusariyaS||12
 روسری‌ها	rusarihA||3
 روسری‌های	rusarihA+ye||3
@@ -22953,7 +22953,7 @@
 روگ	rog||0.5
 روگان‌ها	rugAnhA||0.5
 روگردان	rugardAn||0.5
-روگ‌شیت	rugSiyat||0.5	rogSiyat||0.5
+روگ‌شیت	rugSiyyat||0.5	rogSiyyat||0.5
 روی	ru+ye||8009
 رویا	royA||28	ruyA||3
 رویافروشی	ro?yAforuSi||0.5
@@ -22981,7 +22981,7 @@
 رویاییتان	royAyitAn||0.5
 رویایی‌ات	ro?yAyiyat||0.5
 رویایی‌اش	ro?yAyiyaS||2
-رویت	ruyat||10	royat||9	ro?iyat||3
+رویت	ruyat||10	royat||9	ro?iyyat||3
 رویتان	ruyetAn||2
 رویداد	ruydAd||207
 رویدادها	ruydAdhA||19
@@ -23080,7 +23080,7 @@
 ریاضت‌های	riyAzathA+ye||2
 ریاضی	riyAzi||520
 ریاضیات	riyAziyyAt||112
-ریاضیاتی	riyAziyAti||0.5
+ریاضیاتی	riyAziyyAti||0.5
 ریاضیدان	riyAzidAn||3
 ریاضیدانان	riyAzidAnAn||4
 ریاضی‌اش	riyAziyaS||2.5
@@ -24088,7 +24088,7 @@
 زیگزاگ	zigzAg||3
 سئوال	so?Al||2
 سئول	se?ul||7
-سئولیت	se?o?liyat||0.5
+سئولیت	se?o?liyyat||0.5
 سائیدگی	sA?idegi||0.5
 سابق	sAbeq||56
 سابقا	sAbeqan||0.5
@@ -25466,7 +25466,7 @@
 سلامتشان	salAmateSAn||0.5
 سلامتم	salAmatam||2
 سلامتی	salAmati||412
-سلامتیت	salAmatit||5	salAmatiyat||2
+سلامتیت	salAmatit||5	salAmatiyyat||2
 سلامتیش	salAmatiS||2	salAmatiyaS||0.5
 سلامتیشان	salAmatiyaSAn||0.5
 سلامتیشون	salAmatiSun||0.5
@@ -25511,7 +25511,7 @@
 سلطنتی	saltanati||29
 سلطنت‌های	saltanathA+ye||0.5
 سلطه	solte||3
-سلطهگرا	soltehgarA||0.5
+سلطهگرا	soltehgerA||0.5
 سلف	self||3
 سلفون	selefon||0.5
 سلفژ	solfeZ||2
@@ -25676,7 +25676,7 @@
 سنجیدن	sanjidan||3
 سنجیده	sanjide||21
 سنخلا	sanxlA||0.5
-سنخیتی	senxiyati||2
+سنخیتی	senxiyyati||2
 سند	sanad||92	sand||17
 سندان	sendAn||0.5
 سندباد	sandbAd||0.5
@@ -25835,7 +25835,7 @@
 سوءتفاهم‌هایی	su?etafAhomhAyi||0.5
 سوءظن	su?zan||2
 سوءقصد	su?eqasd||0.5
-سوءمدیریت	su?emodiriyat||0.5
+سوءمدیریت	su?emodiriyyat||0.5
 سوء‌استفاده	su?estefAde||0.5
 سوء‌اش	su?aS||0.5
 سوء‌تفاهم	su?tafAhom||0.5
@@ -26228,7 +26228,7 @@
 سگ‌گردانی	saggardAni||0.5
 سی	si||392
 سیاتل	seyAtal||0.5
-سیاتیک	siyAtik||2
+سیاتیک	siyyAtik||2
 سیاح	sayyAh||0.5
 سیاحت	siyAhat||3
 سیاحتی	siyAhati||15
@@ -26961,7 +26961,7 @@
 شخصیتتو	Saxsiyyateto||0.5
 شخصیتش	SaxsiyyataS||6
 شخصیتی	Saxsiyyati||42
-شخصیتیم	Saxsiyatim||0.5
+شخصیتیم	Saxsiyyatim||0.5
 شخصیتی‌اش	SaxsiyyatiS||0.5
 شخصیتی‌ست	Saxsiyyatist||0.5
 شخصیتی‌شان	SaxsiyyatiSAn||0.5
@@ -27306,7 +27306,7 @@
 شفافشان	SafAfeSAn||0.5
 شفافی	SaffAfi||4
 شفافیت	SaffAfiyyat||54
-شفافیتش	SaffAfiyataS||1
+شفافیتش	SaffAfiyyataS||1
 شفاف‌تر	SaffAftar||11
 شفاف‌تری	SaffAftari||2
 شفاف‌سازی	SaffAfsAzi||16
@@ -27422,7 +27422,7 @@
 شمسالدین	Samsoddin||0.5
 شمسی	Samsi||109
 شمس‌العماره	SamsolemAre||0.5
-شمس‌الله	SamsallAh||0.5
+شمس‌الله	SamsollAh||0.5
 شمس‌پاره	SamspAre||0.5
 شمش	SemS||0.5
 شمشاد	SemSAd||0.5
@@ -27564,7 +27564,7 @@
 شن‌های	SenhA+ye||51
 شه	Sah||14	Se||4
 شهاب	SahAb||26
-شهاب‌الدین	SahAbeddin||0.5
+شهاب‌الدین	SahAboddin||0.5
 شهاب‌سنگ	SahAbsang||6
 شهاب‌سنگ‌ها	SahAbsanghA||4
 شهاب‌ها	SahAbhA||0.5
@@ -27997,7 +27997,7 @@
 شیبی	Sibi||3
 شیب‌دار	SibdAr||17
 شیب‌های	SibhA+ye||2
-شیت	Siyat||2
+شیت	Siyyat||2
 شیتس	Sits||2
 شیخ	Seyx||27
 شیخعلی‌خان	Seyx?alixAn||2
@@ -28509,10 +28509,10 @@
 صلابت	salAbat||5
 صلاح	salAh||34
 صلاحیت	salAhiyyat||45
-صلاحیتی	selAhiyati||0.5
+صلاحیتی	selAhiyyati||0.5
 صلاحیت‌ها	salAhiyyathA||4
 صلاحیت‌های	salAhiyyathA+ye||2
-صلاح‌الدین	salAhoddin||6	salAhaddin||2
+صلاح‌الدین	salAhoddin||8
 صلاح‌الدینویچ	salAhoddinoviC||0.5
 صلاح‌دید	salAhdid||2
 صلبی	solbi||0.5
@@ -28689,7 +28689,7 @@
 ضدباکتریایی‌اش	zedbAkteriyA?iyaS||2
 ضدجاسوسی	zeddejAsusi||0.5
 ضدجوش	zedjuS||0.5
-ضدحساسیت	zedhassAsiyat||0.5	zeddahassAsiyat||0.5
+ضدحساسیت	zedhassAsiyyat||0.5	zeddahassAsiyyat||0.5
 ضدخارش	zadxAreS||0.5	zedxAreS||0.5
 ضدخوردگی	zoddexordegi||0.5
 ضددموکراسی	zeddemokrAsi||0.5
@@ -28754,8 +28754,8 @@
 ضرورت‌گذار	zaruratgozAr||0.5
 ضروری	zaruri||892
 ضروریات	zaruriyyAt||10
-ضروریاتتون	zaruriyAteton||2
-ضروریاتی	zaruriyAti||2
+ضروریاتتون	zaruriyyAteton||2
+ضروریاتی	zaruriyyAti||2
 ضروریست	zarurist||4
 ضروریه	zaruriye||3
 ضروری‌ام	zaruriyam||0.5
@@ -28879,8 +28879,8 @@
 طبیعت‌دوستی	tabi?atdusti||0.5
 طبیعت‌دوس‌تان	tabiyatdusetAn||4
 طبیعت‌پیمایی	tabi?atpeymAyi||5
-طبیعت‌گرا	tabi?atgarA||0.5
-طبیعت‌گرایانه	tabi?atgarAyAne||2
+طبیعت‌گرا	tabi?atgerA||0.5
+طبیعت‌گرایانه	tabi?atgerAyAne||2
 طبیعت‌گرایی	tabi?atgerAyi||0.5
 طبیعت‌گرد	tabi?atgard||2
 طبیعت‌گردان	tabi?atgardAn||5
@@ -29161,7 +29161,7 @@
 ظرفهایش	zarfhAyaS||0.5
 ظرفی	zarfi||10
 ظرفیت	zarfiyyat||93
-ظرفیتم	zarfiyatam||0.5
+ظرفیتم	zarfiyyatam||0.5
 ظرفیت‌ها	zarfiyyathA||7
 ظرفیت‌های	zarfiyyathA+ye||39
 ظرفیت‌هایی	zarfiyyathAyi||0.5
@@ -29185,7 +29185,7 @@
 ظلمی	zolmi||4
 ظلم‌آلود	zolmAlud||0.5
 ظلم‌های	zolmhA+ye||0.5
-ظل‌الله	zellallAh||0.5
+ظل‌الله	zellollAh||0.5
 ظن	zann||0.5
 ظهر	zohr||118
 ظهرانه	zohrAne||0.5
@@ -29239,7 +29239,7 @@
 عارفان	?ArefAn||3
 عاروان	?ArvAn||0.5
 عاری	?Ari||10
-عاریتی	?Ariyati||0.5
+عاریتی	?Ariyyati||0.5
 عاریه	?Ariye||0.5
 عازم	?Azem||12
 عاشق	?ASeq||346
@@ -29277,7 +29277,7 @@
 عاطفی‌اش	?AtefiyaS||2
 عاطفی‌ام	?Atefiyam||0.5
 عاطفی‌شان	?AtefiSAn||2
-عافیت	?Afiyat||3
+عافیت	?Afiyyat||3
 عاق	?Aq||2
 عاقبت	?Aqebat||14
 عاقبتت	?Aqebatet||0.5
@@ -29299,7 +29299,7 @@
 عالمیان	?AlamiyAn||0.5
 عالم‌تاب	?AlamtAb||0.5
 عالی	?Ali||582
-عالیات	?AliyAt||6
+عالیات	?AliyyAt||6
 عالیرتبه	?Alirotbe||0.5
 عالیست	?Alist||0.5
 عالیم	?Alim||0.5
@@ -29314,7 +29314,7 @@
 عامدانهتر	?AmedAnehtar||0.5
 عامل	?Amel||138
 عاملی	?Ameli||16
-عاملیت	?Ameliyat||0.5
+عاملیت	?Ameliyyat||0.5
 عامل‌شان	?AmelSAn||0.5
 عامل‌ها	?AmelhA||0.5
 عامل‌های	?AmelhA+ye||4
@@ -29415,7 +29415,7 @@
 عجله‌ام	?ajale?am||0.5
 عجله‌ان	?ajale?an||0.5
 عجله‌ای	?ajale?i||2
-عجل‌الله	?ajalallAh||0.5
+عجل‌الله	?ajalollAh||0.5
 عجم	?ajam||0.5
 عجوبه	?ajube||0.5
 عجول	?ajul||6
@@ -29663,8 +29663,8 @@
 عصا‌های	?asAhA+ye||0.5
 عصب	?asab||19
 عصبانی	?asabAni||97
-عصبانیت	?asabAniyat||123
-عصبانیتش	?asabAniyataS||4
+عصبانیت	?asabAniyyat||123
+عصبانیتش	?asabAniyyataS||4
 عصبانیش	?asabAniS||0.5
 عصبانیه	?asabAniye||0.5
 عصبانی‌ام	?asabAni?am||0.5
@@ -29699,8 +29699,8 @@
 عضوگیری	?ozvgiri||2
 عضوی	?ozvi||12
 عضویت	?ozviyyat||73
-عضویتش	?ozviyataS||0.5
-عضویتم	?ozviyatam||2
+عضویتش	?ozviyyataS||0.5
+عضویتم	?ozviyyatam||2
 عضویت‌ها	?ozviyyathA||0.5
 عطا	?atA||51
 عطار	?attAr||4
@@ -29808,7 +29808,7 @@
 عقیلی	?aqili||2
 عقیل‌زاده	?aqilzAde||0.5
 عقیم	?aqim||0.5
-علاءالدین	?alA?eddin||0.5
+علاءالدین	?alA?oddin||0.5
 علائق‌مان	?alA?eqmAn||0.5
 علائم	?alA?em||178
 علائمش	?alA?emaS||2
@@ -29999,13 +29999,13 @@
 عملکردی	?amalkardi||15
 عملکردیست	?amalkardist||0.5
 عملی	?amali||202
-عملیات	?amaliyAt||101	?amalyAt||5
-عملیاتش	?amaliyAtaS||0.5
+عملیات	?amaliyyAt||101	?amalyAt||5
+عملیاتش	?amaliyyAtaS||0.5
 عملیاتی	?amaliyyAti||33
 عملیاتی‌سازی	?amaliyyAtisAzi||2
-عملیات‌ها	?amaliyAthA||2
-عملیات‌های	?amaliyAthA+ye||9
-عملیات‌هایی	?amaliyAthAyi||0.5
+عملیات‌ها	?amaliyyAthA||2
+عملیات‌های	?amaliyyAthA+ye||9
+عملیات‌هایی	?amaliyyAthAyi||0.5
 عملی‌ترین	?amalitarin||0.5
 عملی‌شون	?amaliSavan||0.5
 عمل‌های	?amalhA+ye||16
@@ -30066,7 +30066,7 @@
 عناوینی	?anAvini||2
 عنایت	?enAyat||17
 عنایتی	?enAyati||0.5
-عنایت‌الله	?enAyatallAh||2	?enAyatollAh||0.5
+عنایت‌الله	?enAyatollAh||2.5
 عنبر	?anbar||2
 عنصر	?onsor||122
 عنصری	?onsori||9
@@ -30613,7 +30613,7 @@
 غیس	qis||0.5
 فئودال	fe?odAl||2
 فئودالی	fe?odAli||5
-فئودالیته	fe?udAlite||0.5	fe?udAliyate||0.5
+فئودالیته	fe?udAlite||0.5	fe?udAliyyate||0.5
 فئودالیسم	fe?odAlism||2
 فائق	fA?eq||25
 فابیان	fAbiyAn||0.5
@@ -31096,7 +31096,7 @@
 فرض	farz||48
 فرضی	farzi||2
 فرضیات	farziyyAt||2
-فرضیاتش	farziyAteS||0.5
+فرضیاتش	farziyyAteS||0.5
 فرضیه	farziye||14
 فرضیهای	farzihA?i||0.5
 فرضیه‌اش	farziye?aS||0.5
@@ -31436,7 +31436,7 @@
 فضایی	fazAyi||225
 فضا‌سازی	fazAsAzi||0.5
 فضل	fazl||5
-فضل‌الله	fazlallAh||5
+فضل‌الله	fazlollAh||5
 فضولات	fozulAt||0.5
 فضولی	fozuli||5
 فضیلت	fazilat||7
@@ -31462,22 +31462,22 @@
 فعالمه	fa?Alame||0.5
 فعالند	fa?Aland||1
 فعالی	fa?Ali||36
-فعالیت	fa?aliyat||363	fa?Aliyat||201
-فعالیتامون	fa?AliyatAmun||0.5
-فعالیتتان	fa?aliyatetAn||0.5
-فعالیتش	fa?AliyataS||6	fa?aliyataS||3
-فعالیتشان	fa?aliyateSAn||0.5
-فعالیتم	fa?Aliyatam||2
-فعالیتهای	fa?AliyathA+ye||4
+فعالیت	fa?aliyyat||363	fa?Aliyyat||201
+فعالیتامون	fa?AliyyatAmun||0.5
+فعالیتتان	fa?aliyyatetAn||0.5
+فعالیتش	fa?AliyyataS||6	fa?aliyyataS||3
+فعالیتشان	fa?aliyyateSAn||0.5
+فعالیتم	fa?Aliyyatam||2
+فعالیتهای	fa?AliyyathA+ye||4
 فعالیتی	fa?Aliyyati||15
-فعالیت‌اند	fa?aliyatand||0.5
-فعالیت‌شان	fa?aliyatSAn||3
-فعالیت‌ها	fa?AliyathA||15	fa?aliyathA||7
-فعالیت‌های	fa?AliyathA+ye||224	fa?aliyathA+ye||145
-فعالیت‌هایش	fa?AliyathAyaS||10	fa?AliyathAyeS||2
-فعالیت‌هایم	fa?AliyathAyam||0.5
-فعالیت‌هایی	fa?AliyathAyi||10
-فعالیت‌های‌تان	fa?AliyathAyetAn||0.5
+فعالیت‌اند	fa?aliyyatand||0.5
+فعالیت‌شان	fa?aliyyatSAn||3
+فعالیت‌ها	fa?AliyyathA||15	fa?aliyyathA||7
+فعالیت‌های	fa?AliyyathA+ye||224	fa?aliyyathA+ye||145
+فعالیت‌هایش	fa?AliyyathAyaS||10	fa?AliyyathAyeS||2
+فعالیت‌هایم	fa?AliyyathAyam||0.5
+فعالیت‌هایی	fa?AliyyathAyi||10
+فعالیت‌های‌تان	fa?AliyyathAyetAn||0.5
 فعالین	fa?Alin||2	fa?a?lin||0.5
 فعال‌اند	fa?Aland||6
 فعال‌تر	fa?Altar||18
@@ -31752,7 +31752,7 @@
 فویل	foyl||6
 فک	fak||5	fek||3
 فکاهی	fokAhi||3
-فکاهیات	fokAhiyAt||2
+فکاهیات	fokAhiyyAt||2
 فکت	fakt||0.5
 فکت‌های	fakthA+ye||0.5
 فکر	fekr||1620
@@ -31773,7 +31773,7 @@
 فکرهایم	fekrhAyam||6
 فکرکردنش	fekrkardanaS||0.5
 فکری	fekri||145
-فکریات	fekriyAt||0.5
+فکریات	fekriyyAt||0.5
 فکری‌اش	fekriyaS||2
 فکری‌ای	fekri?i||0.5
 فکری‌تان	fekriyetAn||0.5
@@ -31948,8 +31948,8 @@
 قابلمه‌های	qAblamehA+ye||3
 قابلی	qAbeli||2
 قابلیت	qAbeliyyat||199
-قابلیتهای	qAbeliyathA+ye||0.5
-قابلیتی	qAbeliyati||10
+قابلیتهای	qAbeliyyathA+ye||0.5
+قابلیتی	qAbeliyyati||10
 قابلیت‌ها	qAbeliyyathA||9
 قابلیت‌هاست	qAbeliyyathAst||0.5
 قابلیت‌های	qAbeliyyathA+ye||76
@@ -32118,7 +32118,7 @@
 قانونها	qAnunhA||0.5
 قانونگذاری	qAnungozAri||0.5
 قانونی	qAnuni||293
-قانونیت	qAnuniyat||0.5
+قانونیت	qAnuniyyat||0.5
 قانونیست	qAnunist||2
 قانونیه	qAnuniye||0.5
 قانونی‌مدنی	qAnunimadani||0.5
@@ -32194,7 +32194,7 @@
 قبلش	qableS||5	qablaS||4
 قبله	qeble||2
 قبلی	qabli||228
-قبلیت	qabliyat||0.5
+قبلیت	qabliyyat||0.5
 قبلیش	qabliS||4
 قبلیشو	qabliSo||0.5
 قبلیم	qablim||0.5
@@ -32878,9 +32878,9 @@
 قومش	qavmeS||0.5
 قومی	qowmi||32
 قومیت	qowmiyyat||2
-قومیتی	qowmiyati||0.5	qumiyati||0.5
-قومیت‌ها	qowmiyathA||0.5
-قومیت‌های	qowmiyathA+ye||6
+قومیتی	qowmiyyati||0.5	qumiyyati||0.5
+قومیت‌ها	qowmiyyathA||0.5
+قومیت‌های	qowmiyyathA+ye||6
 قوم‌های	qavmhA+ye||0.5	qowmhA+ye||0.5
 قونیه	quniye||2
 قوه	qovve||88
@@ -33186,8 +33186,8 @@
 لبنان	lobnAn||7
 لبنانی	lobnAni||0.5
 لبنی	labani||7
-لبنیات	labaniyAt||14
-لبنیاتی	labaniyAti||3
+لبنیات	labaniyyAt||14
+لبنیاتی	labaniyyAti||3
 لبه	labe||113
 لبهام	labhAm||0.5
 لبهای	labhA+ye||2
@@ -33988,7 +33988,7 @@
 مالک	mAlek||26
 مالکان	mAlkAn||0.5
 مالکی	mAleki||3
-مالکیت	mAlekiyat||9
+مالکیت	mAlekiyyat||9
 مالکین	mAlekin||20	mAlekeyn||2
 مالی	mAli||932
 مالیات	mAliyAt||111
@@ -34033,14 +34033,14 @@
 مامورا	mAmurA||2
 ماموران	ma?murAn||26	mAmurAn||2
 مامورهای	ma?murhA+ye||0.5
-ماموریت	ma?muriyat||55	mAmuriyat||33
-ماموریتش	ma?muriyataS||0.5
-ماموریتشان	mAmuriyateSAn||0.5
-ماموریتی	ma?muriyati||2
-ماموریت‌شان	ma?muriyatSAn||0.5
-ماموریت‌ها	ma?muriyathA||4	ma?murithA||2
-ماموریت‌های	ma?muriyathA+ye||20	mAmuriyathA+ye||7
-ماموریت‌هایی	mAmuriyathAyi||2
+ماموریت	ma?muriyyat||55	mAmuriyyat||33
+ماموریتش	ma?muriyyataS||0.5
+ماموریتشان	mAmuriyyateSAn||0.5
+ماموریتی	ma?muriyyati||2
+ماموریت‌شان	ma?muriyyatSAn||0.5
+ماموریت‌ها	ma?muriyyathA||4	ma?murithA||2
+ماموریت‌های	ma?muriyyathA+ye||20	mAmuriyyathA+ye||7
+ماموریت‌هایی	mAmuriyyathAyi||2
 ماموریم	ma?murim||0.5
 مامورین	ma?murin||3
 مامی	mAmi||0.5
@@ -34162,7 +34162,7 @@
 ماهیتا	mAhiyyatan||0.5
 ماهیتابه	mAhitAbe||20
 ماهیتش	mAhiyyataS||1
-ماهیتی	mAhiyati||4
+ماهیتی	mAhiyyati||4
 ماهیخوار	mAhixvAr||0.5
 ماهیدر	mAhidar||0.5
 ماهیدشت	mAhidaSt||0.5
@@ -34322,7 +34322,7 @@
 مبدا	mabda?||0.5
 مبدع	mobde?||2
 مبدل	mobaddal||5
-مبدل‌های	mobadelhA+ye||0.5
+مبدل‌های	mobaddelhA+ye||0.5
 مبذول	mabzul||6
 مبرم	mobram||4
 مبرمی	mobrami||0.5
@@ -34337,7 +34337,7 @@
 مبل	mobl||184
 مبلت	moblet||0.5
 مبلغ	mablaq||86
-مبلغان	moballaqAn||0.5	mobaleqAn||0.5	mobleqAn||0.5
+مبلغان	moballaqAn||0.5	moballeqAn||0.5	mobleqAn||0.5
 مبلغش	mablaqeS||2
 مبلغی	mablaqi||11
 مبلغین	moballaqin||0.5
@@ -34385,7 +34385,7 @@
 متبادر	motebAder||6
 متبحر	motebahher||0.5
 متبحرانه	motebahherAne||0.5
-متبلور	motabalver||0.5
+متبلور	motabbalver||0.5
 متبوع	matbu?||4
 متبوعات	matbu?At||0.5
 متبوعش	matbu?aS||0.5
@@ -34396,23 +34396,23 @@
 متحد	mottahed||43
 متحدان	mottahedAn||0.5
 متحده	mottahede||19
-متحدکننده	motahedkonande||0.5
+متحدکننده	motahhedkonande||0.5
 متحرک	moteharrek||25
 متحمل	motehammel||28
 متحول	motehavvel||31
 متحیر	motehayyer||17
 متحیرم	motahayyeram||0.5
 متخصص	motexasses||247
-متخصصان	motaxassessAn||61	motexassesAn||14
-متخصصانی	motaxassesAni||5	motaxassasAni||2
-متخصصی	motaxassesi||2	motexassesi||0.5
-متخصصین	motaxassessin||14	motexassesin||2
-متخصصینش	motaxassesinaS||0.5
+متخصصان	motaxxassessAn||61	motexassesAn||14
+متخصصانی	motaxxassesAni||5	motaxxassasAni||2
+متخصصی	motaxxassesi||2	motexassesi||0.5
+متخصصین	motaxxassessin||14	motexassesin||2
+متخصصینش	motaxxassesinaS||0.5
 متخصص‌تر	motexassestar||0.5
 متخصص‌ترین	motexassestarin||0.5
 متخلص	motexalles||2
 متخلف	motexallef||2
-متخلفان	motaxallefAn||0.5
+متخلفان	motaxxallefAn||0.5
 متخلف‌ترین	motexalleftarin||0.5
 متد	metod||5
 متداول	motedAvel||22
@@ -34461,17 +34461,17 @@
 متسفانه	motesefAne||2
 متشاکی	motaSAki||0.5
 متشنج	moteSannej||14
-متشکرم	moteSakeram||34
+متشکرم	moteSakkeram||34
 متشکل	moteSakkel||23
 متشیع	motaSayye?||0.5
 متشیعین	motaSaye?in||0.5
 متصاعد	motesA?ed||5
 متصدی	motesaddi||8
-متصدیان	motasaddiyAn||6	motsadiyAn||2
-متصدیانی	motasaddiyAni||0.5
+متصدیان	motassaddiyAn||6	motsadiyAn||2
+متصدیانی	motassaddiyAni||0.5
 متصرف	motesarref||0.5
 متصل	mottasel||132
-متصلم	motaselem||0.5
+متصلم	motasselem||0.5
 متصله	mottasele||0.5
 متصل‌اند	mottaseland||0.5
 متصور	motesavver||11
@@ -34496,18 +34496,18 @@
 متعاهد	mote?Ahed||0.5
 متعجب	mote?ajjeb||37
 متعجبا	mote?ajjebA||0.5
-متعجبم	mota?ajebam||0.5
+متعجبم	mota??ajebam||0.5
 متعدد	mote?added||114
-متعددی	mote?addedi||106	mota?addedi||31	mota?eddi||8
+متعددی	mote?addedi||106	mota??addedi||31	mota??eddi||8
 متعدی	mote?addi||0.5
 متعرضانه	mota?rezAne||0.5
 متعصب	mote?asseb||3
-متعصبی	mote?asebi||0.5
+متعصبی	mote?assebi||0.5
 متعفن	mote?affen||0.5
 متعلق	mote?alleq||49
 متعلقات	mote?alleqAt||2
-متعلقاتش	mota?aleqAtaS||0.5
-متعلمین	mota?allemin||0.5
+متعلقاتش	mota??aleqAtaS||0.5
+متعلمین	mota??allemin||0.5
 متعهد	mote?ahhed||47
 متعهدانه	mote?ahhedAne||0.5
 متغایر	moteqAyer||0.5
@@ -34529,8 +34529,8 @@
 متفاوت‌تر	motefAvettar||3
 متفاوت‌تری	motefAvettari||0.5
 متفذین	motefezin||0.5
-متفرد	motafared||0.5
-متفرعات	motafarra?At||0.5
+متفرد	motaffared||0.5
+متفرعات	motaffarra?At||0.5
 متفرق	motefarreq||2
 متفرقه	motefarreqe||7
 متفق	mottafeq||2
@@ -34538,10 +34538,10 @@
 متفقین	mottafeqin||2
 متفق‌القول	mottafeqolqol||0.5	mottafeqolqo?ul||0.5
 متفکر	motefakker||15
-متفکران	motafakkerAn||2
+متفکران	motaffakkerAn||2
 متفکرانه	motefakkerAne||5
-متفکری	motafakkeri||0.5
-متفکرین	motafakkerin||0.5
+متفکری	motaffakkeri||0.5
+متفکرین	motaffakkerin||0.5
 متقابل	moteqAbel||101
 متقابلا	moteqAbelan||3
 متقابلی	motaqAbeli||2
@@ -34553,9 +34553,9 @@
 متقاطع	moteqAte?||9
 متقاعد	moteqA?ed||33
 متقاعدسازی	moteqAdesAzi||0.5
-متقبل	motaqabbel||2
-متقلبی	motaqallebi||0.5
-متقنی	motaqani||0.5
+متقبل	motaqqabbel||2
+متقلبی	motaqqallebi||0.5
+متقنی	motaqqani||0.5
 متقیان	mottaqiyAn||2.5
 متل	matl||0.5	motel||0.5
 متلاشی	motelASi||5
@@ -34568,17 +34568,17 @@
 متمایزند	motamAyezand||0.5
 متمایل	motemAyel||7
 متمدن	motemadden||3
-متمدنه	motamaddene||0.5
+متمدنه	motammaddene||0.5
 متمرکز	motemarkez||60
 متمرکزتر	motemarkeztar||2
 متمرکزند	motemarkezand||0.5
 متمرکزکردن	motemarkezkardan||0.5
-متمرکزی	motemarekzi||0.5
+متمرکزی	motemarrekzi||0.5
 متملق	motemalleq||0.5
 متمم	motammem||0.5
-متموج	motamavvej||0.5
+متموج	motammavvej||0.5
 متمول	motemavvel||0.5
-متمولین	motamavvelin||0.5
+متمولین	motammavvelin||0.5
 متمول‌نشین	motemavvelneSin||0.5
 متن	matn||334
 متنا	matnA||2
@@ -34594,15 +34594,15 @@
 متناوب	motenAveb||7
 متنای	matnA+ye||0.5
 متنبه	motenabbeh||0.5
-متنعم	motana??em||0.5
+متنعم	motanna??em||0.5
 متنفذ	motenaffez||8
 متنفر	motenaffer||18
-متنفرم	motenefaram||2	motenaferam||2
+متنفرم	motenefaram||2	motenafferam||2
 متنوع	motenavve?||321
-متنوعتر	motanavve?tar||0.5	motenavv?etar||0.5
-متنوعش	motenave?aS||11	motenavveS||2
+متنوعتر	motannavve?tar||0.5	motenavv?etar||0.5
+متنوعش	motenavve?aS||11	motenavveS||2
 متنوعشان	motenavveSAn||0.5
-متنوعی	motenavve?i||204	motenavvi||46	motanavve?i||10	motanavvi||7
+متنوعی	motenavve?i||204	motenavvi||46	motannavve?i||10	motannavvi||7
 متنوع‌اند	motenavve?and||0.5
 متنوع‌تر	motenavve?tar||4
 متنوع‌شان	motenavve?SAn||0.5
@@ -34629,28 +34629,28 @@
 متوالی	motevAli||17
 متوجه	motevajjeh||353	motevajjehe||91
 متوجهش	motevajjeheS||0.5
-متوجهی	motavajehi||0.5
+متوجهی	motavvajehi||0.5
 متوجه‌شان	motevajjehSAn||0.5
 متوجه‌شدن	motevajjehSodan||0.5
 متور	motor||4
 متورشان	motorSAn||0.5
 متورم	motevarrem||20
 متوسط	motevasset||66
-متوسطش	motevassetaS||0.5	motavassetaS||0.5
+متوسطش	motevassetaS||0.5	motavvassetaS||0.5
 متوسطه	motevassete||25
 متوسطه‌ی	motevassete+ye||0.5
-متوسطی	motevaseti||0.5
+متوسطی	motevasseti||0.5
 متوسل	motevassel||17
 متوفی	motevaffA||6
 متوقع	motevaqqe?||0.5
 متوقف	motevaqqef||146	motevaqf||3
-متوقفش	motavaqqefaS||3
+متوقفش	motavvaqqefaS||3
 متوقف‌شده	motevaqqefSode||7
 متولد	motevalled||101
-متولدشده	motavalledSode||0.5
-متولدین	motavalledin||2	matavalledin||0.5
+متولدشده	motavvalledSode||0.5
+متولدین	motavvalledin||2	matavalledin||0.5
 متولی	motevalli||74
-متولیان	motavalliyAn||43
+متولیان	motavvalliyAn||43
 متون	motun||123
 متونی	matuni||2	motuni||0.5
 متوهم	motevahhem||2
@@ -34661,7 +34661,7 @@
 متکبر	motekabber||2
 متکبرانه	motekabberAne||2
 متکبرانه‌شان	motekabberAnaSAn||0.5
-متکدی‌نما	motakaddinamA||4
+متکدی‌نما	motakkaddinamA||4
 متکلم	motekallem||0.5
 متکی	mottaki||13
 متکیکر	matakiker||0.5	motakikar||0.5	motekiker||0.5
@@ -34789,7 +34789,7 @@
 مجزایی	mojazzAyi||2
 مجسم	mojassam||7
 مجسمه	mojassame||169
-مجسمهسازی	mojasamehsAzi||0.5
+مجسمهسازی	mojassamehsAzi||0.5
 مجسمه‌ای	mojassame?i||24
 مجسمه‌ساز	mojassamesAz||7
 مجسمه‌سازان	mojassamesAzAn||6
@@ -34841,9 +34841,9 @@
 مجهولاتم	majhulAtam||0.5
 مجو	maju||0.5
 مجوز	mojavvez||166
-مجوزت	mojavezat||0.5
+مجوزت	mojavvezat||0.5
 مجوزدار	mojavvezdAr||1	majavvezdAr||0.5
-مجوزهای	mojavezhA+ye||10
+مجوزهای	mojavvezhA+ye||10
 مجوزی	mojavvezi||5	mojozi||2
 مجید	majid||63
 مجیدآبادی	majidAbAdi||2
@@ -34914,9 +34914,9 @@
 محبوبه	mahbube||6
 محبوبی	mahbubi||43
 محبوبیت	mahbubiyyat||192
-محبوبیتش	mahbubiyataS||8
-محبوبیتشان	mahbubiyateSAn||0.5
-محبوبیتی	mahbubiyati||0.5
+محبوبیتش	mahbubiyyataS||8
+محبوبیتشان	mahbubiyyateSAn||0.5
+محبوبیتی	mahbubiyyati||0.5
 محبوب‌اند	mahbuband||11
 محبوب‌تر	mahbubtar||15
 محبوب‌ترند	mahbubtarand||0.5
@@ -34924,7 +34924,7 @@
 محبوب‌شان	mahbubSAn||0.5
 محبوب‌مان	mahbubemAn||0.5
 محبوس	mahbus||4
-محبوسیت	mahbusiyat||0.5
+محبوسیت	mahbusiyyat||0.5
 محبوسین	mahbo?usin||0.5	mahbusin||0.5
 محبی	mohebbi||31
 محب‌علی	mohebb?ali||0.5
@@ -34984,9 +34984,9 @@
 محدودکننده	mahdudkonande||5
 محدودی	mahdudi||21
 محدودیت	mahdudiyyat||103
-محدودیتهای	mahdudiyathA+ye||4
-محدودیتهایی	mahdudiyathAyi||0.5
-محدودیتی	mahdudiyati||17
+محدودیتهای	mahdudiyyathA+ye||4
+محدودیتهایی	mahdudiyyathAyi||0.5
+محدودیتی	mahdudiyyati||17
 محدودیت‌ها	mahdudiyyathA||51
 محدودیت‌های	mahdudiyyathA+ye||137
 محدودیت‌هایتان	mahdudiyyathAyetAn||0.5
@@ -34999,12 +34999,12 @@
 محرمانه	mahramAne||60
 محرمانه‌ای	mahramAne?i||3
 محرمانگی	mahramAnegi||2	mahramAngi||0.5
-محرمیت	mahremiyat||0.5
+محرمیت	mahremiyyat||0.5
 محرنامه	mahrnAme||0.5
 محروم	mahrum||140
 محرومان	mahrumAn||7
 محرومیت	mahrumiyyat||12
-محرومیتی	mahrumiyati||0.5
+محرومیتی	mahrumiyyati||0.5
 محرومیت‌های	mahrumiyyathA+ye||2
 محرومیت‌هایی	mahrumiyyathAyi||0.5
 محرومیم	mahrumim||0.5
@@ -35015,7 +35015,7 @@
 محرک	moharrek||9
 محرکات	moharrakAt||0.5
 محرکه	moharreke||0.5
-محرکی	mohareki||0.5
+محرکی	moharreki||0.5
 محرک‌های	moharrekhA+ye||3
 محزون	mahzun||6
 محسن	mohsen||94
@@ -35031,8 +35031,8 @@
 محشری	mahSari||0.5
 محشور	mahSur||4
 محصل	mohassel||3
-محصلان	mohasellAn||1
-محصلین	mohaselin||2.5
+محصلان	mohassellAn||1
+محصلین	mohasselin||2.5
 محصنه	mohsene||0.5
 محصوب	mahsub||0.5
 محصور	mahsur||13
@@ -35056,7 +35056,7 @@
 محضورها	mahzurhA||0.5
 محضی	mahzi||0.5
 محظوظ	mahzuz||5
-محظوظیت	mahzuziyat||0.5
+محظوظیت	mahzuziyyat||0.5
 محفظه	mahfaze||6
 محفظه‌ای	mahfaze?i||2
 محفظه‌ها	mahfazehA||0.5
@@ -35067,9 +35067,9 @@
 محفوظ	mahfuz||85
 محفوظات	mahfuzAt||0.5
 محقر	mohaqqar||6
-محقری	mohaqari||0.5
+محقری	mohaqqari||0.5
 محقق	mohaqqeq||83	mohaqqaq||5
-محققان	mohaqeqAn||85
+محققان	mohaqqeqAn||85
 محققی	mohaqqeqi||0.5
 محل	mahal||911	mahel||19
 محلات	mahallAt||0.5
@@ -35267,7 +35267,7 @@
 مختارنامه	moxtArnAme||0.5
 مختارپور	moxtArpur||2
 مختاری	moxtAri||3
-مختاریت	moxtAriyat||0.5
+مختاریت	moxtAriyyat||0.5
 مخترع	moxtare?||8
 مخترعان	moxtare?An||2	moxter?An||0.5
 مخترعانی	moxtera?Ani||0.5
@@ -35298,15 +35298,15 @@
 مخدوش	maxduS||2
 مخرب	moxarreb||18
 مخربترین	moxarrabtarin||0.5
-مخربش	moxarebeS||0.5
-مخربی	moxarebi||5
+مخربش	moxarrebeS||0.5
+مخربی	moxarrebi||5
 مخربیه	moxarrabiye||0.5
 مخرب‌ترین	moxarrebtarin||0.5
 مخرج	maxraj||0.5
 مخروب	maxrub||0.5
 مخروبه	maxrube||7
 مخروطی	maxruti||5
-مخروطیات	maxrutiyAt||0.5
+مخروطیات	maxrutiyyAt||0.5
 مخروط‌ها	maxruthA||0.5
 مخزن	maxzan||32
 مخزن‌های	maxzanhA+ye||0.5
@@ -35334,7 +35334,7 @@
 مخلوق	maxluq||2
 مخلوقات	maxluqAt||8
 مخمر	moxammer||3
-مخمرها	maxmerhA||2	moxamarhA||0.5
+مخمرها	maxmerhA||2	moxammarhA||0.5
 مخمصه	maxmase||11
 مخمل	maxmal||10
 مخملباف	maxmalbAf|PROPN|1
@@ -35562,7 +35562,7 @@
 مدیرکلی	modirkolli||2
 مدیری	modiri||16
 مدیریت	modiriyyat||994
-مدیریتش	modiriyataS||2	modiriyateS||0.5
+مدیریتش	modiriyyataS||2	modiriyyateS||0.5
 مدیریتی	modiriyyati||135
 مدیریتی‌اش	modiriyyatiyaS||2.5
 مدیریت‌شده	modiriyyatSode||2
@@ -35691,8 +35691,8 @@
 مربی‌گری	morabbigari||5
 مرتب	morattab||488
 مرتبا	morattaban||52
-مرتبش	moratabeS||2
-مرتبشان	moratabaSAn||0.5
+مرتبش	morattabeS||2
+مرتبشان	morattabaSAn||0.5
 مرتبط	mortabet||258
 مرتبطند	mortabetand||0.5
 مرتبطیم	mortabetim||0.5
@@ -35725,7 +35725,7 @@
 مرجع	marja?||92
 مرجعی	marja?i||6
 مرجعیت	marja?iyyat||8
-مرجعیتی	marja?iyati||0.5
+مرجعیتی	marja?iyyati||0.5
 مرجوحه	marjuhe||0.5
 مرجوعی	marju?i||0.5
 مرحبا	marhabA||0.5
@@ -35738,8 +35738,8 @@
 مرحومش	marhumaS||0.5
 مرحومم	marhumam||2
 مرخص	moraxxas||7
-مرخصی	moraxasi||39
-مرخصی‌ات	moraxasi?at||0.5
+مرخصی	moraxxasi||39
+مرخصی‌ات	moraxxasi?at||0.5
 مرد	mard||506
 مردا	mardA||2
 مرداب	mordAb||4
@@ -35878,7 +35878,7 @@
 مرواریدهای	morvAridhA+ye||3
 مرواریدی	morvAreydi||0.5
 مروت	morovvat||7
-مروتی	marvati||6	maravati||4	moravati||3	morovati||2
+مروتی	marvati||6	maravati||4	moravvati||3	morovati||2
 مروت‌مان	morovvatemAn||0.5
 مروج	moravvej||4
 مروجین	moravvejin||0.5
@@ -36009,27 +36009,27 @@
 مسئولانی	mas?ulAni||3
 مسئولش	mas?ulaS||2
 مسئولی	mas?uli||2
-مسئولیت	mas?uliyat||307
-مسئولیتش	mas?uliyataS||2
-مسئولیتشان	masuliyateSAn||0.5
-مسئولیتهای	mas?uliyathA+ye||2
-مسئولیتی	mas?uliyati||14
+مسئولیت	mas?uliyyat||307
+مسئولیتش	mas?uliyyataS||2
+مسئولیتشان	masuliyyateSAn||0.5
+مسئولیتهای	mas?uliyyathA+ye||2
+مسئولیتی	mas?uliyyati||14
 مسئولیت‌شان	mas?uliyyatSAn||0.5
-مسئولیت‌ها	mas?uliyathA||19
-مسئولیت‌هات	mas?uliyathAt||0.5
-مسئولیت‌هاست	mas?uliyathAst||0.5
-مسئولیت‌های	mas?uliyathA+ye||155
-مسئولیت‌هایت	mas?uliyathAyat||3
-مسئولیت‌هایش	mas?uliyathAyaS||16
-مسئولیت‌هایشان	mas?uliyathAyeSAn||0.5
-مسئولیت‌هایم	mas?uliyathAyam||4
-مسئولیت‌هایمان	mas?uliyathAyemAn||0.5
-مسئولیت‌هایی	mas?uliyathAyi||4
-مسئولیت‌پذیر	mas?uliyatpazir||31
-مسئولیت‌پذیرانه	mas?uliyatpazirAne||0.5
-مسئولیت‌پذیرتر	mas?uliyatpazirtar||2
-مسئولیت‌پذیری	mas?uliyatpaziri||60
-مسئولیت‌پذیری‌اش	mas?uliyatpaziriyaS||3
+مسئولیت‌ها	mas?uliyyathA||19
+مسئولیت‌هات	mas?uliyyathAt||0.5
+مسئولیت‌هاست	mas?uliyyathAst||0.5
+مسئولیت‌های	mas?uliyyathA+ye||155
+مسئولیت‌هایت	mas?uliyyathAyat||3
+مسئولیت‌هایش	mas?uliyyathAyaS||16
+مسئولیت‌هایشان	mas?uliyyathAyeSAn||0.5
+مسئولیت‌هایم	mas?uliyyathAyam||4
+مسئولیت‌هایمان	mas?uliyyathAyemAn||0.5
+مسئولیت‌هایی	mas?uliyyathAyi||4
+مسئولیت‌پذیر	mas?uliyyatpazir||31
+مسئولیت‌پذیرانه	mas?uliyyatpazirAne||0.5
+مسئولیت‌پذیرتر	mas?uliyyatpazirtar||2
+مسئولیت‌پذیری	mas?uliyyatpaziri||60
+مسئولیت‌پذیری‌اش	mas?uliyyatpaziriyaS||3
 مسئولید	mas?ulid||0.5
 مسئولیم	mas?ulim||3
 مسئولین	mas?olin||99	mas?ulin||32
@@ -36104,7 +36104,7 @@
 مساویست	masAvist||0.5
 مسایل	masAyel||0.5
 مسبب	mosabbeb||2
-مسببان	mosabebAn||2
+مسببان	mosabbebAn||2
 مسبوق	masbuq||3
 مست	mast||12
 مستاجر	mostAjer||5	mosta?jer||5
@@ -36230,7 +36230,7 @@
 مسعود	mas?ud||43
 مسعودی	mas?udi||0.5
 مسعول	mas?ul||0.5
-مسعولیت	mas?uliyat||2
+مسعولیت	mas?uliyyat||2
 مسقط	masqat||2
 مسقف	mosaqqaf||2
 مسلح	mosallah||18
@@ -36248,7 +36248,7 @@
 مسلمانت	mosalmAnat||0.5
 مسلمانند	mosalmAnand||0.5
 مسلمانی	mosalmAni||0.5
-مسلمه	mosalame||0.5
+مسلمه	mosallame||0.5
 مسلمی	moslemi||0.5
 مسلمین	moslemin||2
 مسلم‌بن‌عقیل	moslembenaqil||0.5
@@ -36269,15 +36269,15 @@
 مسواک	mesvAk||23
 مسواکش	masvAkaS||0.5	mesvAkaS||0.5
 مسواک‌زدن	mesvAkzadan||0.5
-مسولیت	mas?uliyat||3
+مسولیت	mas?uliyyat||3
 مسولین	mas?ulin||0.5
 مسوول	mas?ul||17
 مسوولان	mas?ulAn||21
 مسوولانی	mas?ulAni||0.5
-مسوولیت	mas?uliyat||18
-مسوولیت‌ناپذیری	mas?uliyatnApaziri||0.5
-مسوولیت‌های	mas?uliyathA+ye||3
-مسوولیت‌پذیری	mas?uliyatpaziri||0.5	maso?liyyatpaziri||0.5	maso?oliyatpaziri||0.5
+مسوولیت	mas?uliyyat||18
+مسوولیت‌ناپذیری	mas?uliyyatnApaziri||0.5
+مسوولیت‌های	mas?uliyyathA+ye||3
+مسوولیت‌پذیری	mas?uliyyatpaziri||0.5	maso?liyyatpaziri||0.5	maso?oliyyatpaziri||0.5
 مسوولین	mas?ulin||25
 مسکن	maskan||162	mosakken||18
 مسکنم	maskanam||0.5
@@ -36298,7 +36298,7 @@
 مسیحا	masihA||0.5
 مسیحی	masihi||17
 مسیحیان	masihiyAn||5
-مسیحیت	masihiyat||22
+مسیحیت	masihiyyat||22
 مسیر	masir||1931
 مسیرت	masirat||4
 مسیرتو	masirato||0.5
@@ -36394,7 +36394,7 @@
 مشترک‌شان	moStarakSAn||0.5
 مشترک‌مان	moStarakmAn||0.5	moStarakemAn||0.5
 مشتری	moStari||219
-مشتریات	moSteriyAt||0.5
+مشتریات	moSteriyyAt||0.5
 مشتریام	moStariyAm||0.5
 مشتریان	moStariyAn||574
 مشتریانت	moStariyAnat||2
@@ -36437,7 +36437,7 @@
 مشخص‌کننده	moSaxxaskonande||0.5
 مشدی	maSdi||0.5
 مشرف	moSarraf||4
-مشرفند	moSarafand||0.5
+مشرفند	moSarrafand||0.5
 مشرق	maSreq||0.5
 مشروب	maSrub||14
 مشروبات	maSrubAt||9
@@ -36582,7 +36582,7 @@
 مصدق	mosaddeq||10
 مصدوم	masdum||13
 مصدومیت	masdumiyyat||9
-مصدومیتش	masdumiyateS||0.5
+مصدومیتش	masdumiyyateS||0.5
 مصر	mesr||15	moser||2
 مصرانه	moserrAne||3
 مصرانه‌تر	moserrAnetar||0.5
@@ -36611,7 +36611,7 @@
 مصممی	mosammami||0.5
 مصممید	mosammamid||0.5
 مصمم‌تر	mosammamtar||2
-مصمومیت	masmumiyat||0.5
+مصمومیت	masmumiyyat||0.5
 مصنوعات	masnu?At||2
 مصنوعی	masnu?i||273
 مصنوعیه	masnu?iye||0.5
@@ -36715,16 +36715,16 @@
 مطلبی	motallebi||26
 مطلب‌مان	matlabmAn||0.5
 مطلب‌های	matlabhA+ye||0.5
-مطلع	motale?||43	mottele?||12
-مطلعی	motale?i||2
-مطلعید	motale?id||0.5
-مطلع‌اند	motale?and||0.5	motle?and||0.5
-مطلع‌تر	motale?tar||2
+مطلع	motalle?||43	mottele?||12
+مطلعی	motalle?i||2
+مطلعید	motalle?id||0.5
+مطلع‌اند	motalle?and||0.5	motle?and||0.5
+مطلع‌تر	motalle?tar||2
 مطلق	motlaq||62
 مطلقا	motlaqan||3
 مطلقش	motlaqaS||0.5
 مطلقم	motlaqam||0.5
-مطلقه	motallaqe||0.5	motaleqe||0.5
+مطلقه	motallaqe||0.5	motalleqe||0.5
 مطلوب	matlub||75
 مطلوبت	matlubet||0.5
 مطلوبی	matlubi||30
@@ -36755,7 +36755,7 @@
 مظلوم	mazlum||10
 مظلومان	mazlumAn||6
 مظلومی	mazlumi||14
-مظلومیت	mazlumiyat||2
+مظلومیت	mazlumiyyat||2
 مظلومین	mazlumin||0.5
 مظلوم‌نمایی	mazlumnamAyi||0.5
 مظنون	maznun||13
@@ -36946,10 +36946,10 @@
 معصومه	ma?sume||22
 معصومی	ma?sumi||0.5
 معصومیت	ma?sumiyyat||12
-معصومیتش	ma?sumiyataS||0.5
+معصومیتش	ma?sumiyyataS||0.5
 معضل	mo?zal||29
-معضلات	mo?azelAt||14	mo?zelAt||7
-معضلاتی	mo?azelAti||0.5
+معضلات	mo?azzelAt||14	mo?zelAt||7
+معضلاتی	mo?azzelAti||0.5
 معضلی	mo?ezeli||2	mo?zeley||0.5
 معطر	mo?attar||163
 معطرتر	mo?attartar||2
@@ -36970,7 +36970,7 @@
 معلمانشان	mo?allemAneSAn||0.5
 معلمانی	mo?allemAni||11
 معلمای	mo?allemA+ye||0.5
-معلمت	mo?allemet||8	mo?alemat||5
+معلمت	mo?allemet||8	mo?allemat||5
 معلمش	mo?allemeS||49	mo?allemaS||4
 معلمشان	mo?allemeSAn||5
 معلمم	mo?allemam||25
@@ -36992,10 +36992,10 @@
 معلولش	ma?lulaS||0.5
 معلولی	ma?luli||18
 معلولیت	ma?luliyyat||852
-معلولیتش	ma?luliyataS||3
-معلولیتم	ma?luliyatam||2
-معلولیتها	ma?luliyathA||0.5
-معلولیتی	ma?luliyati||22
+معلولیتش	ma?luliyyataS||3
+معلولیتم	ma?luliyyatam||2
+معلولیتها	ma?luliyyathA||0.5
+معلولیتی	ma?luliyyati||22
 معلولیت‌اند	ma?luliyyatand||0.5
 معلولیت‌تان	ma?luliyyatetAn||0.5
 معلولیت‌شان	ma?luliyyatSAn||3
@@ -37066,7 +37066,7 @@
 معنی‌داری	ma?nidAri||0.5
 معوج	mo?vvaj||3
 معوق	mo?avvaq||0.5
-معوقات	mo?avaqAt||0.5	mo?uqAt||0.5
+معوقات	mo?avvaqAt||0.5	mo?uqAt||0.5
 معوقه	mo?avvaqe||14
 معکوس	ma?kus||28
 معیار	me?yAr||20
@@ -37260,7 +37260,7 @@
 مقدار	meqdAr||179
 مقدارهای	meqdArhA+ye||0.5
 مقداری	meqdAri||189
-مقدرات	moqadarAt||0.5
+مقدرات	moqaddarAt||0.5
 مقدس	moqaddas||108
 مقدسات	moqaddasAt||4
 مقدسش	moqaddasaS||0.5
@@ -37392,7 +37392,7 @@
 ملالت	malAlat||2
 ملال‌آور	malAlAvar||2
 ملامت	malAmat||0.5
-ملانصرالدین	mollAnasreddin||0.5
+ملانصرالدین	mollAnasroddin||0.5
 ملاک	melAk||9	malAk||2
 ملاکان	molAkAn||0.5
 ملاکی	mallAki||0.5
@@ -37471,8 +37471,8 @@
 ملک‌زاده	malekzAde||0.5
 ملی	melli||819
 ملیت	melliyyat||2
-ملیتگرایی	melliyatgarAyi||0.5
-ملیتی	melliyati||3
+ملیتگرایی	melliyyatgerAyi||0.5
+ملیتی	melliyyati||3
 ملیت‌های	melliyyathA+ye||2
 ملیح	malih||0.5
 ملیحش	malihS||0.5
@@ -37899,7 +37899,7 @@
 مهتابی	mahtAbi||36
 مهتدی	mahtadi||0.5
 مهجور	mahjur||0.5
-مهجوریتی	mahjuriyati||0.5
+مهجوریتی	mahjuriyyati||0.5
 مهد	mahd||23
 مهدبان	mahdebAn||0.5
 مهدهای	mahdhA+ye||2
@@ -38175,7 +38175,7 @@
 موثرترین	mo?assertarin||7
 موثرش	mo?asseraS||2
 موثرند	mo?asserand||7
-موثره	mo?asere||0.5
+موثره	mo?assere||0.5
 موثری	mo?asseri||68	mo?assari||2
 موثریست	mo?asserist||0.5
 موثق	movassaq||6
@@ -38225,7 +38225,7 @@
 مورب	movarrab||0.5
 مورتال	mortal||2	murtal||0.5
 مورخ	movarrex||11
-مورخان	mo?arexAn||0.5	morex?An||0.5	muraxAn||0.5
+مورخان	mo?arrexAn||0.5	morex?An||0.5	muraxAn||0.5
 مورد	mowred||2322	mowrad||625	mured||147
 مورداعتماد	mowrede?temAd||0.5
 موردبحث	mowredebhas||0.5
@@ -38396,20 +38396,20 @@
 موفقتر	movaffaqtar||2
 موفقترین	movaffaqtarin||0.5
 موفقش	movaffaqaS||0.5
-موفقم	movafaqam||0.5
+موفقم	movaffaqam||0.5
 موفقن	movaffaqan||0.5
 موفقی	movaffaqi||74	movaffeqi||5
 موفقیان	movaffeqiyAn||9
 موفقیت	movaffaqiyyat||1307
-موفقیتآمیز	movaffaqiyatAmiz||6
-موفقیتآمیزی	movafaqiyatAmizi||0.5
-موفقیتت	movafaqiyyatet||2	movafaqiyyatat||0.5
-موفقیتش	movafaqiyataS||39
-موفقیتشان	movafaqiyateSAn||3
-موفقیتشون	movafaqiyyateSun||1
-موفقیتم	movafaqiyatam||0.5
-موفقیتهای	movaffaqiyathA+ye||0.5
-موفقیتی	movafaqiyati||6
+موفقیتآمیز	movaffaqiyyatAmiz||6
+موفقیتآمیزی	movaffaqiyyatAmizi||0.5
+موفقیتت	movaffaqiyyatet||2	movaffaqiyyatat||0.5
+موفقیتش	movaffaqiyyataS||39
+موفقیتشان	movaffaqiyyateSAn||3
+موفقیتشون	movaffaqiyyateSun||1
+موفقیتم	movaffaqiyyatam||0.5
+موفقیتهای	movaffaqiyyathA+ye||0.5
+موفقیتی	movaffaqiyyati||6
 موفقیت‌آمیز	movaffaqiyyatAmiz||96
 موفقیت‌آمیزش	movaffaqiyyatAmizeS||2	movaffaqiyyatAmizaS||0.5
 موفقیت‌آمیزه	movaffaqiyyatAmize||0.5
@@ -38434,18 +38434,18 @@
 موقت	movaqqat||61
 موقتا	movaqqatan||12
 موقتی	movaqqati||18
-موقر	movaqar|PROPN|1.5
+موقر	movaqqar|PROPN|1.5
 موقرانه	movaqqarAne||0.5
 موقع	mowqe?||593
 موقعم	mowqam||0.5
 موقعه	mowqe||0.5	movaqe||0.5
 موقعی	mowqe?i||4	mowqa?i||2
 موقعیت	mowqe?iyyat||261
-موقعیتش	mowqe?iyataS||0.5
+موقعیتش	mowqe?iyyataS||0.5
 موقعیتها	mowqe?iyyathA||0.5
-موقعیتهای	mowqe?iyathA+ye||0.5
-موقعیتی	mowqe?iyati||44
-موقعیتیست	mowqe?iyatist||0.5
+موقعیتهای	mowqe?iyyathA+ye||0.5
+موقعیتی	mowqe?iyyati||44
+موقعیتیست	mowqe?iyyatist||0.5
 موقعیت‌ها	mowqe?iyyathA||21
 موقعیت‌هاست	mowqe?iyyathAst||0.5
 موقعیت‌های	mowqe?iyyathA+ye||121
@@ -38470,7 +38470,7 @@
 مولف	mo?allef||12
 مولفان	mo?allefAn||3
 مولفه	mo?allefe||8
-مولفه‌ای	mo?alefe?i||0.5
+مولفه‌ای	mo?allefe?i||0.5
 مولفه‌ها	mo?allefehA||2
 مولفه‌های	mo?allefehA+ye||15
 مولفه‌هایی	mo?allefehAyi||0.5
@@ -38673,10 +38673,10 @@
 مکزیکی	mekziki||5
 مکس	meks||0.5
 مکشیم	mekoSim||0.5
-مکعب	moka?ab||12
-مکعبی	moka?abi||0.5
-مکعب‌های	mokabhA+ye||0.5	moka?abhA+ye||0.5
-مکعب‌گردانی	moka?abgardAni||0.5
+مکعب	moka??ab||12
+مکعبی	moka??abi||0.5
+مکعب‌های	mokabhA+ye||0.5	moka??abhA+ye||0.5
+مکعب‌گردانی	moka??abgardAni||0.5
 مکفی	mokfi||6
 مکلف	mokallaf||21
 مکلفند	mokallafand||0.5
@@ -39399,9 +39399,9 @@
 مینگرند	minegarand||0.5
 مینگریستند	minegaristand||0.5
 مینی	mini||5
-مینیاتور	miniyAtor||12
-مینیاتورهای	miniyAturhA+ye||0.5
-مینیاتوری	miniyAtori||4
+مینیاتور	miniyyAtor||12
+مینیاتورهای	miniyyAturhA+ye||0.5
+مینیاتوری	miniyyAtori||4
 مینیمال	minimAl||10	minimal||2
 مینیمالیستی	minimAlisti||24	mina?imAlisti||2	minimalisti||2
 مینیمالیستی‌اش	minimAlistiyAS||0.5
@@ -40540,7 +40540,7 @@
 می‌نگریست	minegarist||6
 می‌نگریم	minegarim||0.5	minagarim||0.5
 می‌نی	mini||9
-می‌نیاتوری	miniyAturi||0.5
+می‌نیاتوری	miniyyAturi||0.5
 می‌نیمال	minimAl||0.5
 می‌نیون	miniyun||0.5
 می‌نی‌جی‌پی‌تی	minijipiti||7
@@ -40980,7 +40980,7 @@
 نابینایش	nAbinAyaS||8
 نابینایم	nAbinAyam||3
 نابینایی	nAbinAyi||391
-نابیناییت	nAbinAyit||0.5	nAbinA?iyat||0.5
+نابیناییت	nAbinAyit||0.5	nAbinA?iyyat||0.5
 نابینایید	nAbinAyid||2
 نابیناییش	nAbinAyiS||2
 نابیناییم	nAbinAyiyam||2	nAbinAyim||0.5
@@ -41032,7 +41032,7 @@
 ناحق	nAhaq||11
 ناحقی	nAhaqi||2
 ناحلال	nAhalal||0.5	nAhalAl||0.5
-ناحیت	nAhiyat||0.5
+ناحیت	nAhiyyat||0.5
 ناحیه	nAhiye||179
 ناحیه‌ای	nAhiye?i||2
 ناحیه‌ی	nAhiye+ye||8
@@ -41231,8 +41231,8 @@
 ناصافی	nAsAfi||0.5
 ناصحیح	nAsahih||7
 ناصر	nAser||29
-ناصرالدین	nAsereddin||0.5
-ناصرالدین‌شاه	nAsereddinSAh||3
+ناصرالدین	nAseroddin||0.5
+ناصرالدین‌شاه	nAseroddinSAh||3
 ناصری	nAseri||4
 ناصواب	nAsavAb||0.5
 ناصیهاش	nAsihAS||0.5
@@ -42285,7 +42285,7 @@
 نشر	naSr||208
 نشرهای	naSrhA+ye||0.5
 نشریات	naSriyyAt||53
-نشریاتی	naSriyAti||6
+نشریاتی	naSriyyAti||6
 نشریه	naSriye||127
 نشریه‌ای	naSriye?i||10
 نشریه‌ها	naSriyehA||3
@@ -42382,11 +42382,11 @@
 نصب	nasb||723
 نصبش	nasbaS||0.5
 نصبی	nasbi||0.5
-نصبیات	nasbiyAt||0.5
+نصبیات	nasbiyyAt||0.5
 نصب‌شده	nasbSode||15
 نصب‌های	nasbhA+ye||0.5
 نصر	nasr|PROPN|6
-نصرالدین	nasreddin||12
+نصرالدین	nasroddin||12
 نصرالله	nasrollAh||4	nasrolle|PROPN|1
 نصرالهی	nasrollahi||0.5
 نصرت	nosrat||0.5
@@ -42415,7 +42415,7 @@
 نصیحت‌هایم	nasihathAyam||0.5
 نصیحت‌هایی	nasihathAyi||0.5
 نصیحت‌های‌شان	nasihathAyeSAn||0.5
-نصیرالدین	nasireddin||0.5
+نصیرالدین	nasiroddin||0.5
 نصیری	nasiri||2
 نصیریان	nasiriyAn||0.5
 نطفه	notfe||3
@@ -42481,8 +42481,8 @@
 نظرگاه	nazargAh||3
 نظری	nazari||74
 نظریات	nazariyyAt||40
-نظریاتش	nazariyAtaS||4
-نظریاتی	nazariyAti||0.5
+نظریاتش	nazariyyAtaS||4
+نظریاتی	nazariyyAti||0.5
 نظریه	nazariye||83
 نظریه‌اش	nazariye?aS||3
 نظریه‌ای	nazariye?i||10
@@ -42518,7 +42518,7 @@
 نعمتش	ne?mataS||0.5
 نعمتهای	ne?mathA+ye||0.5
 نعمتی	ne?mati||9
-نعمت‌الله	ne?matallAh||2
+نعمت‌الله	ne?matollAh||2
 نعمت‌ها	ne?mathA||3
 نعمت‌های	ne?mathA+ye||28
 نعمت‌هایت	ne?mathAyat||0.5
@@ -42576,7 +42576,7 @@
 نفرین‌های	nefrinhA+ye||4
 نفس	nafs||204	nafas||149
 نفساتم	nafasAtam||0.5
-نفسانیات	nafsAniyAt||0.5
+نفسانیات	nafsAniyyAt||0.5
 نفست	nafast||0.5	nafasat||0.5
 نفسش	nafsaS||11	nafasaS||10	nafseS||4	nafaseS||3
 نفسشان	nafseSAn||2
@@ -44136,7 +44136,7 @@
 نگرانم	nagerAnam||5
 نگرانند	nagerAnand||5
 نگرانی	negarAni||88	negerAni||23	negrAni||10
-نگرانیت	negarAniyat||0.5
+نگرانیت	negarAniyyat||0.5
 نگرانیش	negarAniS||0.5
 نگرانی‌ام	negrAni?am||0.5
 نگرانی‌ها	negarAnihA||10	negrAnihA||2
@@ -44336,8 +44336,8 @@
 نیاییم	nayAyim||2
 نیت	niyyat||257
 نیتروژن	nitroZen||13
-نیتش	niyataS||5
-نیتهای	niyathA+ye||0.5
+نیتش	niyyataS||5
+نیتهای	niyyathA+ye||0.5
 نیتی	niyyati||5
 نیت‌شان	niyyatSAn||0.5
 نیت‌ها	niyyathA||0.5
@@ -45088,13 +45088,13 @@
 همتون	hamatun||2
 همتی	hemmati||2
 همجا	hamjA||2
-همجنسگرایان	hamjensgarAyAn||0.5
+همجنسگرایان	hamjensgerAyAn||0.5
 همجنسگرایی	hamjensgerAyi||0.5
 همجوار	hamjavAr||5
 همجواری	hamjavAri||2
 همجوشی	hamjuSi||0.5
 همخوابگی	hamxAbegi||0.5
-همخوانگرا	hamxvAngarA||0.5
+همخوانگرا	hamxvAngerA||0.5
 همخوانی	hamxAni||31
 همدان	hamadAn|PROPN|20
 همدانی	hamedAni||0.5
@@ -45388,7 +45388,7 @@
 همگانیم	hamegAnim||0.5
 همگان‌شمول	hamegAnSomul||3
 همگرا	hamgerA||2
-همگرای	hamgarA+ye||0.5
+همگرای	hamgerA+ye||0.5
 همگرایی	hamgerAyi||3
 همگن	hamgen||0.5
 همگی	hamegi||113
@@ -45674,7 +45674,7 @@
 هنرپیشگان	honarpiSegAn||2
 هنرپیشگی	honarpiSegi||5
 هنری	honari||1383
-هنریت	honariyat||0.5
+هنریت	honariyyat||0.5
 هنریشان	honariSAn||2
 هنریه	honariye||2
 هنری‌ات	honariyat||5
@@ -45820,9 +45820,9 @@
 هوچیگری	hoCigari||0.5
 هوگو	hogo||0.5
 هویت	hoviyyat||174
-هویتش	hoviyataS||4
-هویتم	hoviyattam||0.5
-هویتمون	hoviyatemun||0.5
+هویتش	hoviyyataS||4
+هویتم	hoviyyattam||0.5
+هویتمون	hoviyyatemun||0.5
 هویتی	hoviyyati||7
 هویتی‌اش	hoviyyatiyaS||0.5
 هویت‌بخش	hoviyyatbaxS||0.5
@@ -46099,8 +46099,8 @@
 واقعی	vAqe?i||395
 واقعیات	vAqe?iyyAt||7
 واقعیت	vAqe?iyyat||278
-واقعیتها	vAqe?iyathA||0.5
-واقعیتی	vAqe?iyati||5
+واقعیتها	vAqe?iyyathA||0.5
+واقعیتی	vAqe?iyyati||5
 واقعیت‌ها	vAqe?iyyathA||20
 واقعیت‌های	vAqe?iyyathA+ye||37
 واقعیشو	vaqiSo||0.5
@@ -46119,10 +46119,10 @@
 واقع‌بین‌ترین	vAqe?bintarin||0.5
 واقع‌شدن	vAqe?Sodan||0.5
 واقع‌شده	vAqe?Sode||19
-واقع‌گرا	vAqe?garA||2
-واقع‌گرایانه	vAqe?garAyAne||6
-واقع‌گرایانه‌اش	vAqe?garAyAne?aS||2
-واقع‌گرایانه‌تر	vAqe?garAyAnetar||0.5	vAqe?gerAyAnetar||0.5
+واقع‌گرا	vAqe?gerA||2
+واقع‌گرایانه	vAqe?gerAyAne||6
+واقع‌گرایانه‌اش	vAqe?gerAyAne?aS||2
+واقع‌گرایانه‌تر	vAqe?gerAyAnetar||1
 واقع‌گرایی	vAqe?gerAyi||4
 واقف	vAqef||15
 واقفند	vAqefand||0.5
@@ -46589,8 +46589,8 @@
 وصل‌های	vaslhA+ye||0.5
 وصول	vosul||20
 وصولی	vosuli||0.5
-وصیتنامه	vasiyatnAme||0.5
-وصیتی	vasiyati||0.5
+وصیتنامه	vasiyyatnAme||0.5
+وصیتی	vasiyyati||0.5
 وصیت‌نامه	vasiyyatnAme||0.5
 وصیت‌نامه‌اش	vasiyyatnAme?aS||7
 وضع	vaz?||91
@@ -46598,13 +46598,13 @@
 وضعش	vaz?aS||2
 وضعشه	vaz?eSe||0.5
 وضعی	vaz?i||2
-وضعیت	vaz?iyat||608
-وضعیتش	vaz?iyataS||4
-وضعیتمان	vaz?iyatemAn||0.5
+وضعیت	vaz?iyyat||608
+وضعیتش	vaz?iyyataS||4
+وضعیتمان	vaz?iyyatemAn||0.5
 وضعیتی	vaz?iyyati||23
-وضعیت‌شان	vaz?iyatSAn||0.5
+وضعیت‌شان	vaz?iyyatSAn||0.5
 وضعیت‌مان	vaz?iyyatmAn||0.5
-وضعیت‌های	vaz?iyathA+ye||9
+وضعیت‌های	vaz?iyyathA+ye||9
 وضعی‌ه	vaz?iye||0.5
 وضو	vozu||9
 وضوح	vozuh||226
@@ -46627,7 +46627,7 @@
 وظایفش	vazA?ifaS||3	vazAyefaS||2
 وظایفی	vazAyefi||0.5
 وظایف‌شان	vazAyefeSAn||0.5
-وظعیت	vaz?iyat||0.5
+وظعیت	vaz?iyyat||0.5
 وظیفت	vazifat||0.5
 وظیفشون	vazifeSun||0.5
 وظیفمو	vazifamo||0.5
@@ -46826,7 +46826,7 @@
 ویترین‌ها	vitrinhA||0.5
 ویترین‌های	vitrinhA+ye||0.5
 ویتلی	vitli||2	vitley||0.5
-ویتنام	viyatnAm||3
+ویتنام	viyyatnAm||3
 ویتنامی	viyetnAmi||0.5
 ویتون	vitun||0.5	veytun||0.5
 ویتکر	vitkar||0.5
@@ -49448,7 +49448,7 @@
 پیگیر	peygir||33
 پیگیرانه	peygirAne||4
 پیگیری	peygiri||267
-پیگیریات	peygiriyAt||0.5
+پیگیریات	peygiriyyAt||0.5
 پیگیری‌ای	peygiri?i||0.5
 پیگیری‌ها	peygirihA||8
 پیگیری‌های	peygirihA+ye||30
@@ -49732,8 +49732,8 @@
 چرند	Carand||7
 چرنداب	CarandAb||0.5
 چرندی	Carandi||0.5
-چرندیات	CarandiyAt||7
-چرندیاتی	CarandiyAti||2
+چرندیات	CarandiyyAt||7
+چرندیاتی	CarandiyyAti||2
 چرنوبیل	Cernubil||0.5
 چروک	Coruk||30
 چروکهای	CerukhA+ye||0.5
@@ -50028,7 +50028,7 @@
 چندم	Candom||3
 چندماهه	CandmAhe||0.5
 چندمرحله‌ای	Candmarhale?i||2
-چندمعلولیتی	Candma?luliyati||4
+چندمعلولیتی	Candma?luliyyati||4
 چندملیتی	Candmelliyyati||2
 چندمنظوره	Candmanzure||0.5	Candmanzore||0.5
 چندمهارته	CandmahArate||0.5
@@ -50191,7 +50191,7 @@
 چپم	Capam||24
 چپه	Cape||3
 چپچپ	CapCap||0.5
-چپگرای	CapgarA+ye||0.5
+چپگرای	CapgerA+ye||0.5
 چپیدیم	Capidim||0.5
 چک	Cek||117	Cak||12
 چکار	CekAr||13
@@ -50743,7 +50743,7 @@
 کارگران	kArgarAn||259
 کارگرانش	kArgarAnaS||9
 کارگرانی	kArgarAni||0.5
-کارگرایی	kArgarAyi||0.5
+کارگرایی	kArgerAyi||0.5
 کارگردان	kArgardAn||134
 کارگردانا	kArgardAnA||0.5
 کارگردانان	kArgardAnAn||6
@@ -51598,19 +51598,19 @@
 کشتنه	koStane||0.5
 کشته	koSte||38	koSta||2
 کشته‌اند	koStand||0.5	koSte?and||0.5
-کشتی	kaSti||110	koSti||72	keSti||61
+کشتی	keSti||171	koSti||72
 کشتیرانی	keStirAni||6
 کشتیم	koStim||4
 کشتینش	koStinaS||0.5
 کشتیها	keStihA||0.5
-کشتیهای	keStihA+ye||3	kaStihA+ye||2
+کشتیهای	keStihA+ye||5
 کشتی‌اش	keSti?aS||0.5
 کشتی‌بان	keStibAn||0.5	koStibAn||0.5
 کشتی‌رانان	keStirAnAn||2
-کشتی‌رانی	kaStirAni||0.5	keStirAni||0.5
-کشتی‌سازی	kaStisAzi||3
-کشتی‌ها	keStihA||16	kaStihA||9
-کشتی‌های	keStihA+ye||10	kaStihA+ye||2	koStihA+ye||2
+کشتی‌رانی	keStirAni||1
+کشتی‌سازی	keStisAzi||3
+کشتی‌ها	keStihA||25
+کشتی‌های	keStihA+ye||12	koStihA+ye||2
 کشتی‌گیر	koStigir||11	keStigir||2
 کشتی‌گیران	koStigirAn||6
 کشتی‌گیرای	koStigirA+ye||0.5
@@ -51918,8 +51918,8 @@
 کلک‌چال	kalakCAl||0.5
 کلی	kolli||372
 کلیات	kolliyyAt||4
-کلیت	koliyat||7
-کلیتی	kolliyati||1
+کلیت	koliyyat||7
+کلیتی	kolliyyati||1
 کلید	kelid||293
 کلیدخورده	kelidxorde||0.5
 کلیدش	kelidaS||3
@@ -51974,7 +51974,7 @@
 کمال‌خواه	kamAlxAh||0.5
 کمال‌خواهی	kamAlxAhi||2
 کمال‌خواهیست	kamAlxAhist||0.5
-کمال‌گرا	kamAlgarA||2
+کمال‌گرا	kamAlgerA||2
 کمان	kamAn||16
 کماندار	kamAndAr||0.5
 کماندویی	komAndoyi||0.5
@@ -51998,7 +51998,7 @@
 کمتره	kamtare||2
 کمتری	kamtari||88
 کمترین	kamtarin||21
-کمجمعیت	kamjam?iyat||0.5
+کمجمعیت	kamjam?iyyat||0.5
 کمد	komod||324
 کمددیواری	komoddivAri||0.5
 کمدرآمد	kamdarAmad||0.5
@@ -52142,7 +52142,7 @@
 کمیته‌ها	komitehA||8
 کمیته‌های	komitehA+ye||12
 کمیته‌ی	komite+ye||2
-کمیتی	kamiyati||0.5
+کمیتی	kamiyyati||0.5
 کمیت‌های	kammiyyathA+ye||0.5
 کمیسر	komiser||3
 کمیسیون	komisiyon||37	komisyon||8	komisiyun||4
@@ -52170,7 +52170,7 @@
 کم‌ارزش‌تر	kamarzeStar||0.5
 کم‌اطلاع	kamettelA?||0.5
 کم‌انرژی	kamenerZi||0.5
-کم‌اهمیت	kamahammiyat||4	kamahmiyat||2
+کم‌اهمیت	kamahammiyyat||4	kamahmiyyat||2
 کم‌بار	kambAr||0.5
 کم‌برخوردار	kambarxordAr||6
 کم‌برخوردارترین	kambarxordArtarin||0.5
@@ -52261,7 +52261,7 @@
 کم‌کالری	kamkAleri||7
 کم‌کم	kamkam||99
 کم‌کمک	kamkamak||0.5
-کم‌کیفیت	kamkeyfiyat||0.5
+کم‌کیفیت	kamkeyfiyyat||0.5
 کم‌یاب	kamyAb||0.5
 کن	kon||2373
 کنار	kenAr||2402
@@ -52919,17 +52919,17 @@
 کیفور	keyfur||3
 کیفوریم	keyfurim||0.5
 کیفی	keyfi||128
-کیفیت	keyfiyat||1144
-کیفیتش	keyfiyataS||3
-کیفیتشان	keyfiyateSAn||0.5
+کیفیت	keyfiyyat||1144
+کیفیتش	keyfiyyataS||3
+کیفیتشان	keyfiyyateSAn||0.5
 کیفیتی	keyfiyyati||21
-کیفیت‌تر	keyfiyattar||0.5
-کیفیت‌تری	keyfiyattari||3
-کیفیت‌سنجی	keyfiyatsanji||0.5
-کیفیت‌شان	keyfiyatSAn||0.5
+کیفیت‌تر	keyfiyyattar||0.5
+کیفیت‌تری	keyfiyyattari||3
+کیفیت‌سنجی	keyfiyyatsanji||0.5
+کیفیت‌شان	keyfiyyatSAn||0.5
 کیفیت‌مدار	keyfiyyatmadAr||0.5
-کیفیت‌های	keyfiyathA+ye||0.5
-کیفیت‌گرایی	keyfiyatgerAyi||3
+کیفیت‌های	keyfiyyathA+ye||0.5
+کیفیت‌گرایی	keyfiyyatgerAyi||3
 کیفی‌گرایی	keyfigerAyi||8
 کیف‌اش	keyfaS||0.5
 کیف‌تان	kifetAn||2
@@ -53189,7 +53189,7 @@
 گذشتی	gozaSti||2
 گذشتیم	gozaStim||5
 گر	gar||13
-گرا	garA||0.5
+گرا	gerA||0.5
 گراتن	gerAtan||0.5
 گراد	gerAd||0.5
 گرادیان	gerAdiyAn||0.5
@@ -53715,8 +53715,8 @@
 گلابی‌های	golAbihA+ye||3
 گلاب‌پاش	golAbpAS||0.5
 گلاب‌گیری	golAbgiri||0.5
-گلادیاتور	gelAdiyAtor||0.5
-گلادیاتوری	gelAdiyAtori||2
+گلادیاتور	gelAdiyyAtor||0.5
+گلادیاتوری	gelAdiyyAtori||2
 گلاره	gelAre||0.5
 گلاسکو	gelAsko||0.5
 گلاید	golAyd||3
@@ -54591,7 +54591,7 @@
 یهودستیزی	yahudsetizi||0.5
 یهودی	yahudi||5
 یهودیان	yahudiyAn||10
-یهودیت	yahudiyat||3
+یهودیت	yahudiyyat||3
 یهویی	yehuyi||4
 یه‌بار	yebAr||4
 یه‌جورایی	yejurAyi||0.5	yejorAyi||0.5

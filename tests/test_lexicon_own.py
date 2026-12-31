@@ -11,8 +11,8 @@ import pytest
 from pve.ir import Reading
 from pve.lexicon import SHARDS, Lexicon, all_glossed
 from pve.lexicon.guess import by_pattern
-from pve.lexicon.lexicon import DATA
-from pve.lexicon.pool import loose
+from pve.lexicon.lexicon import DATA, _relations
+from pve.lexicon.pool import loose, strict
 from pve.lexicon.spelling import silent_h
 from pve.phonemes import is_valid
 
@@ -103,7 +103,7 @@ def test_builder_makes_stem_sense_variant_and_denial(tmp_path):
 
 # ------------------------------------------------------------------------------------------------ meanings
 @pytest.mark.parametrize("word, phones, gloss", [
-    ("کشتی‌ها", "kaStihA", "ship"), ("کشتی‌هایشان", "kaStihAyeSAn", "ship"), ("گل‌ها", "golhA", "flower"), ("گل‌ها", "gelhA", "mud"),
+    ("کشتی‌ها", "keStihA", "ship"), ("کشتی‌هایشان", "keStihAyeSAn", "ship"), ("گل‌ها", "golhA", "flower"), ("گل‌ها", "gelhA", "mud"),
     ("می‌کشد", "mikoSad", "kill"), ("می‌کشد", "mikeSad", "pull"), ("می‌لرزاند", "milarzAnad", "causing"),
 ])
 def test_an_inflected_form_has_the_meaning_of_its_stem(lex, word, phones, gloss):
@@ -158,7 +158,7 @@ def test_the_first_meaning_is_that_of_the_larger_share(lex):
 # ------------------------------------------------------------------------------------------------ rules that were wrong
 @pytest.mark.parametrize("word, phones", [
     ("پانل_های", "pAnelhA"), ("میانه_های", "miyAnehA"), ("پهنه_های", "pahnehA"), ("محدوده_ای", "mahdude?i"), ("برندهای", "berandhA"), ("پرهای", "parhA"),
-    ("شوهای", "SohA"), ("می_خواسته", "mixAste"), ("این_گونه", "?ingune"), ("ورساچه", "versACe"), ("فیلمنامه_نویس", "filmnAmenevis"), ("واقع_گرا", "vAqe?garA"),
+    ("شوهای", "SohA"), ("می_خواسته", "mixAste"), ("این_گونه", "?ingune"), ("ورساچه", "versACe"), ("فیلمنامه_نویس", "filmnAmenevis"), ("واقع_گرا", "vAqe?gerA"),
 ])
 def test_reported_words(lex, word, phones):
     assert loose(first(lex, word).phones) == loose(phones)
@@ -171,7 +171,7 @@ def test_endings_that_do_not_exist(without, word, bad):
     assert not first(without, word).phones.endswith(bad)
 
 
-@pytest.mark.parametrize("word, phones", [("خبرنویس", "xabarnevis"), ("ملی_گرا", "melligarA"), ("طبیعت_گرایی", "tabi?atgarA?i")])
+@pytest.mark.parametrize("word, phones", [("خبرنویس", "xabarnevis"), ("ملی_گرا", "melligerA"), ("طبیعت_گرایی", "tabi?atgerA?i")])
 def test_agent_nouns(without, word, phones):
     assert loose(phones) in {loose(p) for p in sounds(without, word)}
 
@@ -259,3 +259,143 @@ def test_a_verb_with_the_sound_of_a_listed_noun_stays_rare(lex):
 def test_a_correct_cut_beats_garbage(lex):
     k = lex._known("برافزایشی")
     assert loose(k.readings[0].phones) == loose("bar?afzAyeSi")
+
+
+# ------------------------------------------------------------------------------------------------ after the audit of 20,000 words
+def test_a_stem_is_cut_off_whole():
+    """surateS is surat + eS: the e belongs to the ending. A stem that ends in a short vowel or -iy was cut wrongly."""
+    assert own_words.stem_of("صورتش", "صورت", "surateS") in ("surat", None)
+    assert not own_words.ends_well("صورت", "surate") and own_words.ends_well("صورت", "surat") and own_words.ends_well("خانه", "xAne")
+
+
+@pytest.mark.parametrize("word", ["صورت", "کار", "دختر", "کشور", "کتاب", "رنگ", "آخر", "مادر", "سر", "کردن", "گوش", "تحت", "فاز"])
+def test_no_ezafe_sticks_to_a_bare_word(lex, word):
+    assert not [p for p in sounds(lex, word) if p.endswith("e")]
+
+
+@pytest.mark.parametrize("word, gloss", [
+    ("صورت", "face"), ("پدر", "father"), ("بود", "to be"), ("می_دهند", "to give"), ("نماز", "prayer"), ("بازیکنان", "player"), ("خدمات", "service"),
+    ("نامه_ای", "letter"), ("اقتصادی", "economic"),
+])
+def test_the_meaning_belongs_to_the_bare_word(lex, word, gloss):
+    sense = first(lex, word).sense
+    assert gloss in sense and not any(x in sense for x in ("his or her", "my ", "your "))
+
+
+@pytest.mark.parametrize("word, phones", [
+    ("نامه_ای", "nAme?i"), ("خانه_ای", "xAne?i"), ("هسته_ای", "haste?i"), ("نهادهای", "nahAdhA"), ("کردهای", "kordhA"), ("نمودهای", "nemudhA"),
+])
+def test_he_before_a_half_space_is_no_plural(lex, word, phones):
+    assert loose(first(lex, word).phones) == loose(phones)
+    wrong = "hA" if word.endswith("ه_ای") else "e?i"
+    assert not [p for p in sounds(lex, word) if p.endswith(wrong)]
+
+
+@pytest.mark.parametrize("word, phones", [
+    # a long i at the end of a word is a vowel
+    ("غیرنظامی", "qeyrenezAmi"), ("فاطمی", "fAtemi"), ("والی", "vAli"), ("ایوبی", "?ayyubi"), ("غزنوی", "qaznavi"), ("زی", "zi"),
+    # ئ between two vowels, and no other word instead of a foreign one
+    ("سئول", "se?ul"), ("لئو", "le?o"), ("نوئل", "no?el"), ("سئو", "se?o"), ("سائو", "sA?o"), ("نئو", "ne?o"),
+    ("سی_دی", "sidi"), ("بیت_کوین", "bitkoyn"), ("بوش", "buS"), ("مش", "maS"),
+    # what is written down beats a guess
+    ("نیوجرسی", "niyujersi"), ("آلفا", "?AlfA"), ("راگبی", "rAgbi"), ("تایم", "tAym"), ("لوپز", "lopez"), ("پاتر", "pAter"), ("برایان", "berAyAn"),
+    # خود, دوران, the article
+    ("خودکشی", "xodkoSi"), ("خودمختار", "xodmoxtAr"), ("دوران", "dowrAn"), ("دورانی", "dowrAni"), ("نورالدین", "nuroddin"), ("العمل", "?ol?amal"), ("الانوار", "?ol?anvAr"),
+    ("ملی_گرا", "melligerA"), ("واقع_گرایی", "vAqe?gerAyi"),
+    # the verb "-aS" is no rival of a verbal noun
+    ("گسترش", "gostareS"), ("پرورش", "parvareS"), ("بلند", "boland"), ("بروند", "beravand"),
+    ("پلیموث", "pelimus"),
+    ("عمان", "?omAn"), ("بدو", "badv"), ("طیب", "tayyeb"), ("مصرع", "mesra?"), ("هزاره", "hezAre"), ("نبی", "nabi"), ("یکم", "yekom"), ("مفتخر", "moftaxar"), ("یوحنا", "yuhannA"),
+    ("کشتی", "keSti"), ("کشتی_کار", "koStikAr"), ("کشتی_کاران", "koStikArAn"), ("ناوگان", "nAvgAn"), ("تیرانداز", "tirandAz"),
+])
+def test_first_readings_that_the_audit_corrected(lex, word, phones):
+    assert first(lex, word).phones == phones
+
+
+@pytest.mark.parametrize("word, phones", [
+    ("قومیت", "qowmiyyat"), ("ذهنیت", "zehniyyat"), ("جنسیت", "jensiyyat"), ("محققان", "mohaqqeqAn"), ("اطلاعات", "?ettelA?At"), ("مسرت", "masarrat"),
+    ("بعلت", "be?ellat"), ("تقویت", "taqviyat"), ("تولیت", "towliyat"), ("تربیت", "tarbiyat"), ("ادبیات", "?adabiyyAt"), ("مالیات", "mAliyAt"),
+])
+def test_doubled_consonants_of_arabic_patterns(lex, word, phones):
+    assert first(lex, word).phones == phones
+
+
+def test_gera_and_gara_are_one_word(lex):
+    for word, stem in (("ملی_گرا", "melli"), ("درونگرا", "darun")):
+        readings = {r.phones: r for r in lex.readings(z(word))}
+        assert readings[stem + "garA"].feats["VariantOf"] == stem + "gerA"
+
+
+@pytest.mark.parametrize("word, phones", [("کارگران", "kArgarAn"), ("بازیگران", "bAzigarAn"), ("تماشاگران", "tamASAgarAn"), ("ملی_گرایان", "melligerAyAn")])
+def test_gar_is_not_gera(lex, word, phones):
+    assert first(lex, word).phones == phones
+
+
+def test_the_hand_written_variant_wins(lex):
+    readings = {r.phones: r for r in lex.readings("کشتی") if r.pos == "NOUN"}
+    assert readings["kaSti"].feats["VariantOf"] == "keSti" and "VariantOf" not in readings["koSti"].feats
+
+
+def test_a_stem_judged_by_hand_decides_its_forms(lex):
+    for word, phones in (("ادعاهای", "?edde?AhA"), ("کمپین_های", "kampeynhA"), ("چشم_اندازی", "CeSmandAzi"), ("سنسورهای", "sensorhA")):
+        assert first(lex, word).phones == phones
+
+
+@pytest.mark.parametrize("word", ["ناوگان", "بزرگان", "سازندگان", "گذشتگان", "بیگانگان", "وابستگان", "فرهیختگان", "محکومان"])
+def test_people_are_nouns(lex, word):
+    assert first(lex, word).pos == "NOUN"
+
+
+@pytest.mark.parametrize("word, main, variant", [
+    ("نقاط", "noqAt", "neqAt"), ("علاوه", "?alAve", "?elAve"), ("فیلسوفان", "filsufAn", "filasufAn"), ("نوامبر", "novAmbr", "novambr"), ("خلا", "xala?", "xalA"),
+    ("کشتی_ها", "keStihA", "kaStihA"), ("کشتیهای", "keStihA", "kaStihA"), ("کشتی_هایشان", "keStihAyeSAn", "kaStihAyeSAn"),
+])
+def test_a_second_sound_of_one_word_is_a_variant(lex, word, main, variant):
+    readings = {r.phones: r for r in reversed(lex.readings(z(word)))}
+    assert lex.readings(z(word))[0].phones == main and "VariantOf" not in readings[main].feats
+    assert readings[variant].feats["VariantOf"] == main
+
+
+@pytest.mark.parametrize("word, phones", [
+    ("لوپز", "lopez"), ("رئال", "re?Al"), ("نئو", "ne?o"), ("بمبئی", "bamba?i"), ("نمودهای", "nemudhA"), ("گوستاو", "gustAv"), ("کپنهاگ", "kopenhAg"), ("ترا", "torA"),
+    ("منثور", "mansur"), ("تشیع", "taSayyo?"), ("کشتیرانی", "keStirAni"), ("کشتی_سازی", "keStisAzi"), ("دسامبر", "desAmbr"),
+])
+def test_wrong_sounds_that_the_writers_found(lex, word, phones):
+    assert first(lex, word).phones == phones
+
+
+@pytest.mark.parametrize("word, wrong", [("پرده", "porde"), ("قوس", "qus"), ("نکن", "nakan"), ("نام_های", "nAme?i"), ("برگ_های", "barge?i")])
+def test_a_denied_sound_is_no_reading(lex, word, wrong):
+    assert wrong not in {r.phones for r in lex.readings(z(word))}
+
+
+@pytest.mark.parametrize("word, sounds", [
+    ("ترکان", ["torkAn", "tarkAn"]), ("صدیقی", ["seddiqi", "sadiqi"]), ("استن", ["?estan", "?oston"]), ("هزاره", ["hezAre", "hazAre"]), ("کشتی", ["keSti", "koSti"]),
+    ("کشتی_ها", ["keStihA", "koStihA"]),
+])
+def test_two_words_stay_a_choice(lex, word, sounds):
+    readings = [r for r in lex.readings(z(word)) if "VariantOf" not in r.feats]
+    assert [r.phones for r in readings if r.phones in sounds][:2] == sounds
+    assert all(r.sense for r in readings if r.phones in sounds)
+
+
+def test_ship_and_wrestling(lex):
+    sense = {r.phones: r.sense for r in lex.readings("کشتی") if r.pos == "NOUN"}
+    assert "ship" in sense["keSti"] and "wrestling" in sense["koSti"]
+
+
+def test_relations_of_sounds():
+    assert _relations("mAn=man,men | -mun,min") == ({"man": "mAn", "men": "mAn"}, {"mun", "min"})
+
+
+def test_every_relation_names_a_living_main_reading(lex):
+    for word, (variants, wrong) in lex.related.items():
+        sounds = {strict(r.phones) for r in lex.readings(word)}
+        assert {strict(m) for m in variants.values()} <= sounds and not sounds & wrong, word
+
+
+@pytest.mark.parametrize("word, phones", [
+    ("جریان_های", "jarayAnhA"), ("ایالت_های", "?eyAlathA"), ("یادگاری", "yAdegAri"), ("سینما", "sinemA"), ("تهیه", "tahiyye"), ("رایانه", "rAyAne"), ("سوزان", "suzAn"),
+])
+def test_the_main_reading_comes_before_its_variant(lex, word, phones):
+    assert first(lex, word).phones == phones and "VariantOf" not in first(lex, word).feats

@@ -7,7 +7,8 @@ Input, one JSON object per line:
 
 What the writers do and the lexicon needs otherwise:
 * a written ezafe («وزرای»، «کتاب‌های») is given without its -ye, or with it; here always "phones+ye";
-* an inflected form also teaches its stem («ارکسترهای» -> «ارکستر»): the grammar builds the other forms of it;
+* an inflected form also teaches its stem («مشروطه‌خواهان» -> «مشروطه‌خواه») when no other source lists the stem: the grammar
+  builds the other forms of it. Its gloss stays behind: "his or her face" is no meaning of «صورت»;
 * a free variant points to the main reading (`VariantOf`), a reading the reviewer rejects has the weight 0.
 """
 from __future__ import annotations
@@ -16,11 +17,14 @@ import collections
 import json
 import re
 import sys
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "src")]
+sys.path[:0] = [str(HERE.parents[1] / "src"), str(HERE)]
+from convert import regular
+
 from pve.lexicon.nouns import ENDINGS, sound_class
 from pve.lexicon.pool import strict
 from pve.lexicon.spelling import ZWNJ, consistent, fold, well_formed
@@ -61,6 +65,14 @@ def written_ezafe(word: str, ph: str) -> str:
     return ph + "+ye"
 
 
+def ends_well(word: str, ph: str) -> bool:
+    """Is the last sound one that the last letter can write? The ending was cut off without its vowel in surat-eS -> surate,
+    hame-aS -> hama, kufti-am -> kuftiy."""
+    if ph.endswith("iy") or ph[-1] == "a" and len(word) > 2:
+        return False
+    return ph[-1] not in "aeo" or word[-1] == "و" or word[-1] == "ه" and ph[-1] != "o"
+
+
 def stem_of(word: str, stem: str, ph: str) -> str | None:
     """The sound of `stem`, when `word` is that stem with an ending of the grammar."""
     ezafe = ph.endswith("+ye")
@@ -82,12 +94,13 @@ def stem_of(word: str, stem: str, ph: str) -> str | None:
             if not ph.endswith(tail):
                 continue
             base = ph[: len(ph) - len(tail)] + ("e" if end.phones[:1] == "<" else "")
-            if ENDINGS[sound_class(stem, base)] is table and consistent(stem, base) and well_formed(base):
+            if ENDINGS[sound_class(stem, base)] is table and consistent(stem, base) and well_formed(base) and ends_well(stem, base):
                 found[base] = max(found.get(base, 0.0), end.weight)
     return max(found, key=found.__getitem__) if found else None
 
 
-def build(directory: Path, problems: list[str] | None = None) -> dict[str, list[Row]]:
+def build(directory: Path, problems: list[str] | None = None, listed: Collection[str] = ()) -> dict[str, list[Row]]:
+    """`listed`: the words of the other sources, which need no stem from here."""
     problems = [] if problems is None else problems
     out: dict[str, list[Row]] = {}
     stems: dict[str, dict[str, Row]] = collections.defaultdict(dict)
@@ -96,7 +109,7 @@ def build(directory: Path, problems: list[str] | None = None) -> dict[str, list[
         word, got = fold(d["word"]), []
         given = {r["phones"]: r.get("phones_full") or r["phones"] for r in d["readings"]}
         for r in d["readings"]:
-            ph = written_ezafe(word, r.get("phones_full") or r["phones"])
+            ph = regular(word, written_ezafe(word, r.get("phones_full") or r["phones"]))
             bare = ph.removesuffix("+ye")
             spelled = word[:-1].rstrip(ZWNJ) if ph != bare else word
             if not is_valid(bare) or not consistent(spelled, bare):
@@ -109,16 +122,31 @@ def build(directory: Path, problems: list[str] | None = None) -> dict[str, list[
             usual = float(r.get("usual") or 0.0) if real else 0.0
             feats = {}
             if v := r.get("variant_of"):
-                feats["VariantOf"] = written_ezafe(word, given.get(v, v)).removesuffix("+ye")
+                feats["VariantOf"] = regular(word, written_ezafe(word, given.get(v, v))).removesuffix("+ye")
+                if feats["VariantOf"] == bare:
+                    del feats["VariantOf"]
             if word.startswith("ال") and r.get("kind") == "fragment" and bare[:2] in ("?o", "?a"):
                 feats["Liaison"] = "1"                       # «حجت الاسلام»: the ? goes after a word
             row: Row = [ph, POS.get(r["pos"], r["pos"]), usual * (SURE if sure else UNSURE), REGISTER.get(r.get("register", ""), ""),
                         sense_of(r) if real else "", feats]
             got.append(row)
+        if len({g[0] for g in got}) < len(got):              # two spellings of one reading that are the same now: gerA, garA
+            merged: dict[str, Row] = {}
+            for g in sorted(got, key=lambda g: ("VariantOf" in g[5], -g[2])):
+                if g[0] in merged:
+                    merged[g[0]][2] += g[2]
+                else:
+                    merged[g[0]] = g
+            got = list(merged.values())
         main = {g[0].removesuffix("+ye") for g in got if g[2] > 0 and "VariantOf" not in g[5]}
         for g in got:                                        # a variant of a variant, or of a reading that is not there
             if "VariantOf" in g[5] and g[5]["VariantOf"] not in main:
                 del g[5]["VariantOf"]
+        by = {g[0]: g for g in got}
+        for g in got:                                        # begozArad is the word, begzArad the quick way to say it
+            full = by.get(g[5].get("VariantOf", ""))
+            if full and g[0].startswith(("begz", "bogz")) and g[2] > full[2]:
+                g[2], full[2] = full[2], g[2]
         return got
 
     for kind in ("words", "senses"):
@@ -128,7 +156,7 @@ def build(directory: Path, problems: list[str] | None = None) -> dict[str, list[
             word, got = fold(d["word"]), readings(d)
             if not got or not any(g[2] > 0 for g in got):
                 continue
-            lemma = {strict(r.get("phones_full") or r["phones"]): fold(r.get("lemma") or d.get("stem") or "") for r in d["readings"]}
+            lemma = {strict(regular(word, r.get("phones_full") or r["phones"])): fold(r.get("lemma") or d.get("stem") or "") for r in d["readings"]}
             for g in got:
                 bare = strict(g[0].removesuffix("+ye"))
                 stem = lemma.get(bare) or lemma.get(bare + "ye") or ""
@@ -144,14 +172,13 @@ def build(directory: Path, problems: list[str] | None = None) -> dict[str, list[
                 feats = {}
                 if "VariantOf" in g[5] and (main := stem_of(word, stem, g[5]["VariantOf"] + ("+ye" if g[0].endswith("+ye") else ""))):
                     feats["VariantOf"] = main
-                sense = g[4] if kind == "senses" else ""
                 if old is None or old[2] < g[2]:
-                    stems[stem][strict(base)] = [base, g[1], g[2], g[3], sense or (old[4] if old else ""), feats]
+                    stems[stem][strict(base)] = [base, g[1], g[2], g[3], "", feats]
             if word in out:                                  # in both lists: the second look has the glosses
                 problems.append(f"{word}\t-\tin both lists")
             out[word] = got
     for stem, by in stems.items():
-        if stem not in out:                                  # seen in one form: that says nothing about the other readings of the stem
+        if stem not in out and stem not in listed:           # seen in one form: that says nothing about the other readings of the stem
             out[stem] = [[ph, pos, 0.5 * w, reg, sense, {**feats, "Part": "1"}] for ph, pos, w, reg, sense, feats in by.values()]
     return out
 

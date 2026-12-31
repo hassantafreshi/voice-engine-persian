@@ -51,10 +51,11 @@ def respell(key: str) -> list[str]:
     if "یی" in key:
         out.append(key.replace("یی", "ئی", 1))
         out.append(key.replace("یی", "یء", 1))
-    if "ئ" in key:
-        out.append(key.replace("ئ", "ی"))
-        out.append(key.replace("ئ", "ا"))
-        out.append(key.replace("ئو", "و"))
+    if "ئ" in key:                          # «سئول», «لئو», «دوئل»: between other vowels it is a sound of its own
+        out.append(re.sub("ئ(?=ی)|(?<=[ای])ئ(?!و)", "ی", key))
+        out.append(re.sub("(?<!و)ئ(?=[هتل])", "ا", key))
+        out.append(re.sub("ئو", "وو", key))
+        out.append(re.sub("وئو", "وو", key))
     if "وو" in key:
         out += [key.replace("وو", "ئو", 1), key.replace("وو", "و", 1)]
     if key.endswith("ا"):
@@ -64,6 +65,34 @@ def respell(key: str) -> list[str]:
     if "ات" in key[-3:] and "یات" in key:
         out.append(key.replace("یات", "یئت"))
     return [k for k in dict.fromkeys(out) if k and k != key]
+
+
+def respelled(key: str, phones: str) -> str:
+    """The reading that a listed word gives to `key`, which is spelled a little differently; "" = it is another word:
+    «سی‌دی» is no «سیدی», «اس‌اس» no «اساس». The two halves have to sound on their own."""
+    if "ائ" in key:
+        phones = re.sub("Ay(?=[eo])", "A?", phones)
+    head, mark, tail = key.partition(ZWNJ)
+    if not mark or tail in _ENDING or tail.startswith(("ها", "تر", "ات", "ان", "گ")) or head in ("می", "نمی"):
+        return phones
+    for k in range(1, len(phones)):
+        a, b = phones[:k], phones[k:]
+        onset = b[0] in "?aeoA" and (b[0] != "A" or tail[0] == "آ") if tail[0] in "اآ" else b[0] not in "aeoAiu"
+        if (onset and consistent(head, a) and consistent(tail, b)
+                and any(v in b for v in "aeoAiu") and (a[-1] not in "aeo" or head[-1] in "هو")):
+            return phones
+    return ""
+
+
+_ENDING = {"ای", "ام", "ات", "اش", "اند", "ایم", "اید", "است", "ی", "یی", "م", "ت", "ش", "مان", "تان", "شان", "ان", "ست", "ند", "یم", "ید"}
+_AFTER_HE = re.compile(f"ه{ZWNJ}ا(ی|یی|م|ت|ش|ند|یم|ید)$")
+_HA = re.compile(r"hA(y|yi|m|t|S|nd|yim|yid)?$")
+
+
+def false_plural(word: str, phones: str) -> bool:
+    """«نامه‌ای» is a letter, never the names (nAmhA) of «نام‌های»: a ه before the half-space belongs to the word.
+    And «نهادهای» are institutions: nobody who means nahAde?i writes it so."""
+    return bool(_AFTER_HE.search(word) and _HA.search(phones)) or word.endswith("های") and phones.endswith("e?i")
 
 
 # --------------------------------------------------------------------------------------------- align

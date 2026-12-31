@@ -20,7 +20,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "src")]
 import own as own_words
-from convert import corpus_reading, dictionary_reading, latin_reading, marked_ow
+from convert import (
+    corpus_reading,
+    dictionary_reading,
+    latin_reading,
+    marked_ow,
+    regular,
+)
 
 from pve.lexicon.pool import loose as pool_key
 from pve.lexicon.spelling import ZWNJ, fold, well_formed
@@ -37,9 +43,13 @@ def loose(ph: str) -> str:
     return pool_key(ph).replace("ow", "o")
 
 
+def slot_of(ph: str, apart: str = "") -> str:
+    return loose(ph.replace("+ye", "")) + ("+" if ph.endswith("+ye") else "") + apart
+
+
 def add(t: Table, word: str, ph: str, pos: str, weight: float, register: str = "", sense: str = "", apart: str = "") -> None:
-    key = loose(ph.replace("+ye", "")) + ("+" if ph.endswith("+ye") else "") + apart
-    slot = t.setdefault(word, {}).setdefault(key, [collections.Counter(), collections.Counter(), 0.0, register, ""])
+    ph = regular(word, ph)
+    slot = t.setdefault(word, {}).setdefault(slot_of(ph, apart), [collections.Counter(), collections.Counter(), 0.0, register, ""])
     slot[0][ph] += weight
     if pos:
         slot[1][pos] += weight
@@ -68,19 +78,43 @@ def write(t: Table, path: Path, digits: int = 2) -> tuple[int, int, int]:
     return len(lines), sum(len(s) for s in t.values()), path.stat().st_size
 
 
+def words_of(data: Path, *names: str) -> set[str]:
+    """The words that have a reading in these files."""
+    files = (data / f"{n}.tsv" for n in names)
+    return {line.partition("\t")[0].lstrip("=") for f in files if f.exists()
+            for line in f.read_text("utf-8").splitlines() if line[:1] not in ("", "#", "~", "!")}
+
+
 _NO_GLOSS = re.compile(r"\b(form|stem|spelling|plural|degree|participle|transliteration|name of the letter|singular|abbreviation|contraction|"
                        r"synonym|misspelling|infinitive) (of|in|for)\b|\b(first|second|third)-person\b|a transliteration")
 
 
-def gloss(text: str | None) -> str:
-    """A short meaning; "plural of X", "third-person singular" say what the grammar knows already."""
-    if not text:
-        return ""
-    g = re.sub(r"\(.*?\)", "", text).split(";")[0].split(",")[0].strip(" .:|")
-    g = re.sub(r"[\t\n|]+", " ", g)
-    if _NO_GLOSS.search(g):
-        return ""
-    return g if len(g) <= 32 else g[:32].rsplit(" ", 1)[0]
+_STEM = re.compile(r"\bpresent stem (form )?of\b")
+_PLURAL = re.compile(r"\bplural of ([\u0600-\u06ff\u200c]+)")
+LONG_GLOSS = 60
+
+
+def gloss(*texts: str | None) -> str:
+    """A short meaning from the senses of one or more entries: the first sense of each, then the second ones, while there is
+    room. «نماز» is "regular, prescribed prayer", so a sense is cut at a comma only when it is long; "plural of X",
+    "third-person singular" say what the grammar knows already."""
+    senses: list[tuple[int, int, str]] = []
+    for i, text in enumerate(texts):
+        flat = re.sub(r"\([^()]*\)", "", re.sub(r"\([^()]*\)", "", text or ""))
+        flat = re.sub(r"\([^()]*$|[\t\n|]+", " ", flat)       # a bracket that the source cut off
+        for k, part in enumerate(re.split(r"[;:]", flat)):
+            part = re.sub(r"\s+(?=[,.])|(?<=\s)\s+", "", part).strip(" .,|")
+            if len(part) > LONG_GLOSS:
+                part = part[:LONG_GLOSS].rsplit(",", 1)[0] if "," in part[:LONG_GLOSS] else part[:LONG_GLOSS].rsplit(" ", 1)[0]
+            if len(part) > 1 and not _NO_GLOSS.search(part):
+                senses.append((k, i, part))
+            elif k == 0 and part:                            # "past stem of X: ..." explains a form, all of it
+                break
+    out: list[str] = []
+    for _, _, part in sorted(senses):
+        if part.lower() not in "; ".join(out).lower() and len("; ".join([*out, part])) <= LONG_GLOSS:
+            out.append(part)
+    return "; ".join(out)
 
 
 # ------------------------------------------------------------------------------------------- sources
@@ -135,10 +169,14 @@ def records(path: Path):
 def wiktionary(src: Path) -> Table:
     out: Table = {}
     seen = set()
+    senses: dict[tuple[str, str], list[tuple[bool, str]]] = collections.defaultdict(list)
+    plurals: dict[tuple[str, str], str] = {}
+    only_stem: set[tuple[str, str]] = set()
     # Readings that only differ in a doubled consonant or in o/ow are two words when no entry has both (seri/serri).
     entries: dict[tuple[str, str], dict[str, set[str]]] = collections.defaultdict(lambda: collections.defaultdict(set))
     for d in records(src / "wiktionary_en.jsonl"):
         ph = dictionary_reading(fold(d["word"]), d["ph"], d["ph_ow"])
+        ph = regular(fold(d["word"]), ph or "")
         if ph and d["dialect"] in ("iranian-modern", "unspecified"):
             entries[fold(d["word"]), loose(ph)][ph.replace("?", "")].add(d["group"])
     apart = {k for k, v in entries.items() if len(v) > 1 and not set.intersection(*v.values())}
@@ -150,13 +188,31 @@ def wiktionary(src: Path) -> Table:
             if not ph or not w or not PERSIAN.match(word):
                 continue
             pos = _POS.get(d["pos"] or "", d["pos"] or "")
+            ph = regular(word, ph)
             own = ph.replace("?", "") if (word, loose(ph)) in apart else ""
             if own and own not in entries[word, loose(ph)]:
                 continue
             key = (name, word, loose(ph), own, pos)
+            if name == "wiktionary_en" and d["gloss"]:
+                if _STEM.search(d["gloss"]) and pos == "VERB":      # «تاب» is a noun, and only then a piece of تابیدن
+                    pos, only_stem = "", {*only_stem, (word, slot_of(ph, own))}
+                if m := _PLURAL.search(d["gloss"]):
+                    plurals.setdefault((word, slot_of(ph, own)), fold(m[1]))
+                minor = pos in ("PART", "classifier") or d["gloss"].startswith("classifier")
+                senses[word, slot_of(ph, own)].append((minor, d["gloss"]))
             weight = w[0] if key not in seen else 0.0       # a second etymology with the same sound is no second witness
             seen.add(key)
-            add(out, word, ph, pos if pos.isupper() else "", weight, w[1], gloss(d["gloss"]) if name == "wiktionary_en" else "", own)
+            add(out, word, ph, pos if pos.isupper() else "", weight, w[1], "", own)
+    for (word, slot), texts in senses.items():
+        major = [t for minor, t in texts if not minor]       # a hand is no "classifier for a set"
+        out[word][slot][4] = gloss(*(major or [t for _, t in texts]))
+    for word, slot in only_stem:
+        if not out[word][slot][1]:
+            out[word][slot][1]["VERB"] = 1.0
+    for (word, slot), single in plurals.items():
+        mine = max(out.get(single, {}).values(), key=lambda s: s[2], default=None)
+        if not out[word][slot][4] and mine and mine[4] and "(plural)" not in mine[4]:
+            out[word][slot][4] = mine[4].split(";")[0] + " (plural)"
     return out
 
 
@@ -180,6 +236,7 @@ def geonames(src: Path) -> Table:
         word = fold(d["word"])
         ph = dictionary_reading(word, d["ph"], d["ph_ow"])
         if ph and PERSIAN.match(word) and well_formed(ph):
+            ph = regular(word, ph)
             add(out, word, ph, "PROPN", 0.0)
             slot = out[word][loose(ph)]
             slot[2] = max(slot[2], 0.15 if d["confidence"] > 0.5 else 0.06)
@@ -269,10 +326,6 @@ def main() -> None:
     src, want = a.dicts / "src", {x for x in (a.shards + "," + a.extra).split(",") if x}
     a.out.mkdir(parents=True, exist_ok=True)
     report = {}
-    if "own" in want and a.own:
-        problems: list[str] = []
-        report["own"] = own_words.write(own_words.build(a.own, problems), a.out / "own.tsv")
-        print(f"own: {len(problems)} entries whose spelling does not show the reading (kept)")
     if "cc0" in want:
         table, counts = corpus(a.homorich, a.rows)
         for d in records(src / "wikidata.jsonl"):
@@ -284,6 +337,10 @@ def main() -> None:
         print("verbs", dict(top.most_common(12)), "never seen:", sum(1 for v in top.values() if v == 0))
     if "wiktionary" in want:
         report["wiktionary"] = write(wiktionary(src), a.out / "wiktionary.tsv")
+    if "own" in want and a.own:                              # after the other two: it only adds the stems they do not have
+        problems: list[str] = []
+        report["own"] = own_words.write(own_words.build(a.own, problems, words_of(a.out, "curated", "cc0", "wiktionary")), a.out / "own.tsv")
+        print(f"own: {len(problems)} entries whose spelling does not show the reading (kept)")
     if "moein" in want:
         report["moein"] = write(classical(src, "moein", 0.3), a.out / "moein.tsv")
     if "dehkhoda" in want:

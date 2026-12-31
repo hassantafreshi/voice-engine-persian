@@ -61,6 +61,48 @@ def restore_ow(word: str, phones: str) -> str:
     return phones
 
 
+# Second halves of Arabic compounds, as they stand alone in «دستور العمل», «بحار الانوار», «ماوراء الطبیعه», «حجت الاسلام».
+_ARABIC_TAIL = "عمل|انوار|طبیعه|اسلام|اسلامی|ملل|مللی|دوله|سلطنه|ملک|زمان|فضل|قاسم|علما|شهدا|سیر|مثل|حال|تحریر|تاسیس|تاریخ|حرام|حرمین|نهرین"
+_SINGLE_IY = re.compile("مالیات|محتویات|مقتضیات|تجلیات|مشتهیات|فیات")
+
+
+def regular(word: str, ph: str) -> str:
+    """What the sources write in more than one way, in the way Tehran says it. Nothing here tells two words apart."""
+    ph, plus, tail = ph.partition("+")
+    if len(ph) < 4:
+        return ph + plus + tail
+    ph = re.sub(r"iy(?=$|h)", "i", ph)                                        # qeyrenezAmi, not qeyrenezAmiy
+    if ("یت" in word or "یات" in word) and not _SINGLE_IY.search(word) and not re.match(
+            r"t(a[^aeoAiu]|ow)[^aeoAiu]iya", ph):                             # but taqviyat, towliyat, tarbiyat are other nouns
+        ph = re.sub(r"(?<=[^aeoAiuy])iy(?=at|At)", "iyy", ph)                 # one abstract -iyyat for all: qowmiyyat
+    if word.startswith("خود") and len(word) > 3:
+        ph = re.sub("^xud", "xod", ph)
+    if word.startswith("دوران"):
+        ph = re.sub("^durAn", "dowrAn", ph)
+    if re.search("گرا(?!ن)", word):                                                         # gerA; the engine adds garA as a variant
+        at = re.search(f"گرا(?=$|ی|ئ|ها|{ZWNJ}|ن$)", word)
+        if at and not word.startswith("گرام") and (at.start() or len(word) < 7):
+            ph = re.sub(r"g[ao]rA(?=$|y|\?i|h)", "gerA", ph)
+    if "کشتی" in word:                                                        # a ship is keSti today; koSti, wrestling, stays
+        ph = ph.replace("kaSti", "keSti")
+    if "الدین" in word[1:]:
+        ph = re.sub(r"[ae](?=ddin)", "o", ph)                                 # nuroddin, badroddin
+    if "الله" in word[1:] and "بسم" not in word:
+        ph = re.sub(r"(?<=[^aeoAiu?])a(?=llAh)", "o", ph)                     # ?AyatollAh
+    if re.fullmatch(f"ال(?:{_ARABIC_TAIL})", word):
+        ph = "?o" + ph[2:] if ph[:2] in ("?a", "?e") else ph
+    if re.match("ا[تطد][^اوی]", word):
+        ph = re.sub(r"^\?e([td])(?=e[^aeoAiu]+A)", r"?e\1\1", ph)            # ?ettelA?At, ?eddeAhA
+    # muhaqqiq, mutafakkir, tafakkur: the middle letter of these patterns is always double
+    if re.match("م[^ای]{3}", word):
+        ph = re.sub(r"^(mo[^aeoAiu]a)([^aeoAiu])(?=[ae][^aeoAiu])", r"\1\2\2", ph)
+    if re.match("مت[^ای]{3}", word):
+        ph = re.sub(r"^(mot[ae][^aeoAiu]a)([^aeoAiu])(?=[ae][^aeoAiu])", r"\1\2\2", ph)
+    if re.match("ت[^ای]{3}", word):
+        ph = re.sub(r"^(ta[^aeoAiu]a)([^aeoAiu])(?=o[^aeoAiu])", r"\1\2\2", ph)
+    return ph + plus + tail
+
+
 _DIGRAPH = (("kh", "x"), ("sh", "S"), ("zh", "Z"), ("ch", "C"), ("gh", "q"))
 _V = "aeoAiu"
 

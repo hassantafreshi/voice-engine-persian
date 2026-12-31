@@ -129,7 +129,7 @@ def by_zwnj(word: str, find: Find, tail: Find) -> list[Analysis]:
 
 def arabic_pair(word: str, find: Find) -> list[Analysis]:
     """«دارالفنون» dArolfonun, «حق‌الزحمه» haqqozzahme, «فوق‌العاده»: two nouns joined by the Arabic article.
-    Before a sun letter its l becomes that letter. Persian says -ol-, after an adverbial first word -al- too."""
+    Before a sun letter its l becomes that letter. Persian says -ol-; -al- is a rarity."""
     out: list[Analysis] = []
     k = word.find("ال", 2)
     while k > 0:
@@ -141,7 +141,7 @@ def arabic_pair(word: str, find: Find) -> list[Analysis]:
                         continue
                     joint = SUN.get(b[0], "l")
                     rest = y.phones if b[0] in SUN or y.phones[0] != "?" or b[0] == "ع" else y.phones[1:]
-                    for vowel, share in (("o", 0.8), ("a", 0.2)):
+                    for vowel, share in (("o", 0.95), ("a", 0.05)):
                         out.append(Analysis(x.phones + vowel + joint + rest, "NOUN", word, {}, 0.02 * share * p * q
                                             * (x.weight * y.weight) ** 0.25, "", "morph:compound"))
         k = word.find("ال", k + 1)
@@ -158,7 +158,7 @@ def article(word: str, find: Find) -> list[Analysis]:
     for st, p in _shared(find(word[2:]), 2):
         if st.pos == "VERB" or st.phones[:2] == joint * 2:
             continue
-        for vowel, share in (("o", 0.6), ("a", 0.4)):
+        for vowel, share in (("o", 0.9), ("a", 0.1)):
             out.append(Analysis("?" + vowel + joint + st.phones, st.pos, word, {**st.feats, "Liaison": "1"},
                                 0.006 * share * p * st.weight ** 0.5, "", "morph:compound"))
     return out

@@ -4,6 +4,8 @@
 # Finite verb forms come from the verb generator and are listed only when they are irregular.
 # "=" before a word closes it: no dictionary and no morphology may add a reading.
 # "~" before a word gives a meaning only (phones POS meaning | ...): it adds no reading and no share.
+# "!" before a word relates the sounds that the other sources give (main=variant,variant | -wrong,wrong): the variants are
+#     other ways to say the main reading, the wrong ones are no readings of the word.
 #
 # --- function words -------------------------------------------------------------------------------
 =به	be ADP 99.9 to | beh NOUN 0.05 quince | bah INTJ 0.05 wow
@@ -95,7 +97,6 @@
 =که‌ای	ke?i PRON 100 who_are_you
 =کیه	kiye PRON 100c who_is_it
 =کیست	kist PRON 97 who_is | kist NOUN 3 cyst
-=کیو	kiyo PRON 97c whom | kiyu NOUN 3 letter_Q
 =چه	Ce PRON 100 what
 =چی	Ci PRON 100c what
 =چیه	Ciye PRON 100c what_is_it
@@ -219,7 +220,6 @@
 =یک	yek NUM 98 one | yak NOUN 0.1 yak
 =یه	ye NUM 100c one
 =یکی	yeki PRON 100 one
-=یکم	yekom ADJ 45 first | yekam ADV 55c a_little
 =یکمی	yekami ADV 100c a_little
 =دو	do NUM 99 two | dow NOUN 1 running
 =دوم	dovvom ADJ 99 second
@@ -331,7 +331,6 @@
 =برید	borid VERB 45 cut VerbForm=Fin,Person=3,Number=Sing,Tense=Past | berid VERB 45c go VerbForm=Fin,Person=2,Number=Plur,Tense=Pres,Mood=Sub | barid NOUN 5l courier | barid VERB 5l carry VerbForm=Fin,Person=2,Number=Plur,Tense=Pres
 =کنه	kone VERB 97c do VerbForm=Fin,Person=3,Number=Sing,Tense=Pres | kane NOUN 2 tick | konh NOUN 1 essence | kane VERB 0.3c dig VerbForm=Fin,Person=3,Number=Sing,Tense=Pres
 # --- homographs: nouns, adjectives, names (verb readings come from the generator) ---------------------
-کشتی	kaSti NOUN 62 ship | koSti NOUN 34 wrestling | keSti NOUN 0.5l ship
 گل	gol NOUN 90 flower,goal | gel NOUN 9 mud
 کرم	kerem NOUN 45 cream | kerm NOUN 30 worm | karam NOUN 22 generosity | kerem ADJ 1 cream_coloured | korom NOUN 1 chrome
 شکر	Sekar NOUN 65 sugar | Sokr NOUN 33 thanks | Sakar NOUN 0.5l sugar
@@ -437,7 +436,6 @@
 فرار	farAr NOUN 98 escape | farrAr ADJ 2 volatile
 فراری	farAri NOUN 88 fugitive | ferAri PROPN 12 Ferrari
 فرق	farq NOUN 98 difference | feraq NOUN 2 sects
-فن	fann NOUN 95 technique | fan NOUN 5 fan
 فوت	fowt NOUN 60 death | fut NOUN 40 foot_(unit),puff
 فک	fakk NOUN 75 jaw | fok NOUN 25 seal_(animal)
 قدم	qadam NOUN 98.5 step | qedam NOUN 0.5l antiquity
@@ -453,7 +451,6 @@
 مجاز	mojAz ADJ 92 allowed | majAz NOUN 8 metaphor
 مجازی	majAzi ADJ 98 virtual | mojAzi NOUN 1 permission
 مجازات	mojAzAt NOUN 100 punishment
-محقق	mohaqqeq NOUN 72 researcher | mohaqqaq ADJ 28 realised
 مد	mod NOUN 72 fashion | madd NOUN 28 tide
 مراجع	marAje? NOUN 78 authorities,references | morAje? NOUN 22 client
 مشرف	moSref ADJ 75 overlooking | moSarraf ADJ 25 honoured
@@ -489,7 +486,6 @@
 کش	keS NOUN 70 elastic | koS NOUN 0.5 -killer | kaS NOUN 0.5l bosom
 کشت	keSt NOUN 55 cultivation
 کل	koll NOUN 97 whole | kal NOUN 2 bald,quarrel | kel NOUN 1 ululation
-کلی	kolli ADJ 98 general | kali NOUN 1c a_lot
 کلا	kollan ADV 100c totally
 کلفت	koloft ADJ 65 thick | kolfat NOUN 35 maid
 کمی	kami ADV 97 a_little | kammi ADJ 3 quantitative
@@ -519,7 +515,6 @@
 آشغال	?ASqAl NOUN 100 rubbish
 اشکال	?eSkAl NOUN 62 problem | ?aSkAl NOUN 38 shapes
 اعمال	?a?mAl NOUN 60 deeds | ?e?mAl NOUN 40 applying
-المان	?elemAn NOUN 40 element | ?AlmAn PROPN 60 Germany
 آلمان	?AlmAn PROPN 100 Germany
 امل	?ommol ADJ 80 old-fashioned | ?amal NOUN 20 hope
 امین	?amin NOUN 72 trustworthy,Amin | ?Amin INTJ 28 amen
@@ -528,12 +523,10 @@
 آه	?Ah INTJ 100 alas
 اوا	?evA INTJ 60c oh_my | ?AvA NOUN 40 sound
 آوا	?AvA NOUN 100 sound
-اپل	?apel PROPN 93 Apple | ?epol NOUN 7 shoulder_pad
 ببر	babr NOUN 40 tiger
 بخار	boxAr NOUN 97 steam
 بخور	boxor VERB 90 eat! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | boxur NOUN 9 incense,inhalation
 بدهی	bedehi NOUN 82 debt | bedahi VERB 18 give VerbForm=Fin,Person=2,Number=Sing,Tense=Pres,Mood=Sub
-بدو	badv NOUN 55 beginning | bodo VERB 43c run! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | bedu ADP 2l to_him
 بردار	bardAr VERB 60 pick_up! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | bordAr NOUN 40 vector
 برده	barde NOUN 45 slave
 برس	beres VERB 45 arrive! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | boros NOUN 55 brush
@@ -568,7 +561,6 @@
 رحم	rahm NOUN 55 mercy | rahem NOUN 45 womb
 رد	radd NOUN 72 rejection | rad NOUN 28 trace
 رس	ros NOUN 88 clay | ras NOUN 2 ripening
-رسی	rosi ADJ 60 of_clay
 رشد	roSd NOUN 99 growth
 رم	rom PROPN 60 Rome,rum | ram NOUN 35 stampede,RAM
 رود	rud NOUN 60 river
@@ -612,7 +604,6 @@
 گاو	gAv NOUN 100 cow
 نو	now ADJ 99 new
 نوی	novi NOUN 97 newness
-پیر	pir ADJ 100 old
 پیرو	peyrow NOUN 88 follower | piro ADJ 10c the_old_one
 پیروی	peyravi NOUN 97 following
 پیری	piri NOUN 100 old_age
@@ -807,7 +798,6 @@
 کلم	kalam NOUN 100 cabbage
 کلمه	kaleme NOUN 100 word
 کلید	kelid NOUN 100 key
-کلیه	koliye NOUN 72 kidney | kolliyye DET 28 all
 کم	kam ADJ 100 little
 کمد	komod NOUN 100 wardrobe
 کمک	komak NOUN 100 help
@@ -935,7 +925,6 @@
 نیم‌رخ	nimrox NOUN 100 profile
 وجد	vajd NOUN 100 ecstasy
 وحدت	vahdat NOUN 100 unity
-ورد	verd NOUN 100 incantation
 وزن	vazn NOUN 99 weight
 وزنه	vazne NOUN 100 weight
 وزر	vezr NOUN 100l sin
@@ -1049,7 +1038,6 @@
 پرده	parde NOUN 98 curtain
 پرتو	partow NOUN 97 ray | parto NOUN 1c off
 پرچم	parCam NOUN 100 flag
-پله	pelle NOUN 98 step
 پنبه	panbe NOUN 100 cotton
 پنجه	panje NOUN 100 claw
 پند	pand NOUN 100 advice
@@ -1147,7 +1135,6 @@
 همانطور	hamAntowr ADV 100 just_as
 همون‌طور	hamuntowr ADV 100c just_as
 رستوران	restorAn NOUN 92 restaurant | resturAn NOUN 8 restaurant
-فعالیت	fa?Aliyat NOUN 100 activity
 آشنا	?ASnA ADJ 70 familiar | ?ASenA ADJ 30 familiar
 خانواده	xAnevAde NOUN 100 family
 محبت	mohabbat NOUN 98 affection
@@ -1204,7 +1191,6 @@
 خاطرات	xAterAt NOUN 100 memories
 نهی	nahy NOUN 97 prohibition | nahi VERB 1l you_put
 کمپینگ	kamping NOUN 100 camping
-کمپین	kampeyn NOUN 100 campaign
 هدیه	hedye NOUN 92 gift | hediye NOUN 8 gift
 مهمه	mohemme ADJ 100c it_is_important
 متفاوت	motefAvet ADJ 97 different | motafAvet ADJ 3l different
@@ -1273,7 +1259,6 @@
 مدنظر	maddenazar ADJ 100 in_view
 شکوه	Sokuh NOUN 90 glory | Sekve NOUN 10 complaint
 حرکات	harekAt NOUN 90 movements | harakAt NOUN 10 movements
-قطعات	qata?At NOUN 60 parts | qeta?At NOUN 40 parts
 تجربه	tajrobe NOUN 100 experience
 تجربیات	tajrobiyyAt NOUN 100 experiences
 تهیه	tahiyye NOUN 100 preparing
@@ -1374,7 +1359,6 @@
 درج	darj NOUN 100 insertion
 نوک	nok NOUN 75 tip | nuk NOUN 25 tip
 پرستاره	porsetAre ADJ 100 starry
-بور	bur ADJ 100 blond
 بستری	bastari ADJ 97 in_hospital
 فریزر	ferizer NOUN 100 freezer
 ول	vel ADJ 100c loose
@@ -1386,7 +1370,6 @@
 واتساپ	vAtsAp PROPN 100 WhatsApp
 یوتیوب	yutiyub PROPN 100 YouTube
 رویت	ro?yat NOUN 97 sighting
-رویا	royA NOUN 85 dream,Roya | ro?yA NOUN 15 dream
 وب‌سایت	vebsAyt NOUN 100 website
 وبسایت	vebsAyt NOUN 100 website
 سایت	sAyt NOUN 100 site
@@ -1428,7 +1411,6 @@
 حسادت	hesAdat NOUN 85 envy | hasAdat NOUN 15 envy
 رزومه	rezume NOUN 100 CV
 دانلود	dAnlod NOUN 100 download
-اتو	?otu NOUN 100 iron_(for_clothes)
 وگرنه	vagarna SCONJ 80 otherwise | vagarne SCONJ 20 otherwise
 قیمه	qeyme NOUN 100 split-pea_stew
 هدفون	hedfon NOUN 100 headphones
@@ -1529,7 +1511,6 @@
 لندن	landan PROPN 100 London
 پاریس	pAris PROPN 100 Paris
 برلین	berlin PROPN 100 Berlin
-مسکو	moskow PROPN 100 Moscow
 دبی	dobey PROPN 95 Dubai | debi NOUN 5 discharge_(flow)
 استانبول	?estAnbol PROPN 100 Istanbul
 نجف	najaf PROPN 100 Najaf
@@ -1566,7 +1547,6 @@
 کبری	kobrA PROPN 100 Kobra
 صغری	soqrA PROPN 100 Soghra
 لیلا	leylA PROPN 100 Leila
-لیلی	leyli PROPN 100 Leyli
 نرگس	narges NOUN 100 narcissus,Narges
 الهام	?elhAm NOUN 100 inspiration,Elham
 الله	?allAh PROPN 100 God
@@ -1794,12 +1774,695 @@
 برین	barin ADJ 40 supreme,_of_heaven | berin VERB 60c go!_(plural)
 # --- brands ----------------------------------------------------------------------------------------------
 ورساچه	versACe PROPN 100 Versace
+# --- found by an audit of the 20,000 most frequent words of the Persian Wikipedia ---------------------------
+=یکم	yekom ADJ 85 first | yekam ADV 15c a_little
+=گری	geri PROPN 50 Gary | gari NOUN 45 -ing,_-ism_(detached_suffix) | gerey PROPN 5 Grey
+=نت	not NOUN 60 musical_note | net NOUN 40 internet,_the_net
+=وو	vu PROPN 100 Wu,_Woo_(East_Asian_surname)
+=یگان	yegAn NOUN 92 military_unit | yagAn NOUN 8l units,_ones_(arithmetic)
+=بوش	buS PROPN 80 Bush_(surname) | boS PROPN 18 Bosch
+=برت	bert PROPN 60 Bert,_Burt | beret PROPN 30 Brett | barat NOUN 10l your_side,_around_you
+=مش	maS PROPN 65 Mash,_short_for_Mashhadi | meS NOUN 35 mesh;_highlights_in_hair
+=حلی	halli NOUN 50 a_solution | helli PROPN 50 Hilli,_from_Hillah
+=اوژن	?oZen PROPN 100 Eugene_(French)
+=سئو	se?o NOUN 100 SEO;_Seo_(Korean_name)
+=سای	sAy PROPN 100 Psy,_Sai
+=ربی	rabbi NOUN 85 rabbi;_my_Lord | robi PROPN 15 Robbie
+=دوو	devu PROPN 80 Daewoo | devo PROPN 20 Daewoo VariantOf=devu
+=هزاره	hezAre NOUN 75 millennium | hazAre PROPN 25 Hazara_(people)
+=اسپری	?esperey NOUN 80 spray | ?espri NOUN 20 spray VariantOf=?esperey
+=المان	?elemAn NOUN 85 element | ?AlmAn PROPN 15 Germany
+=یادمان	yAdmAn NOUN 80 memorial | yAdemAn NOUN 20 our_memory
+=دوگانگی	dogAnegi NOUN 70 duality | dugAnegi NOUN 30 duality VariantOf=dogAnegi
+=ولش	velS PROPN 60 Welsh,_Welch | veleS ADJ 40c leave_it,_let_go_of_it
+=رسی	rosi ADJ 85 of_clay | resi VERB 15l you_arrive VerbForm=Fin,Person=2,Number=Sing,Mood=Sub
+=هوجو	hojo PROPN 100 Hojo_(Japanese_clan)
+=استرآبادی	?estarAbAdi ADJ 70 of_Astarabad_(Gorgan) | ?astarAbAdi ADJ 30 of_Astarabad_(Gorgan) VariantOf=?estarAbAdi
+=حصین	hasin ADJ 80 fortified;_a_name | hoseyn PROPN 20 Husayn_(Arab_name)
+=کیان	kiyAn PROPN 80 Kian_(name);_essence,_being | kayAn PROPN 20 the_Kayanids
+=آستون	?Aston PROPN 80 Aston | ?Astun PROPN 20 Aston VariantOf=?Aston
+=سندباد	sandbAd PROPN 70 Sinbad | sendbAd PROPN 30 Sinbad VariantOf=sandbAd
+=ساول	sAvol PROPN 100 Saul
+=کامپتن	kAmpton PROPN 100 Compton
+=قدیانی	qadyAni PROPN 100 Ghadyani_(surname);_Qadiani
+=جناغ	jenAq NOUN 80 breastbone,_wishbone | janAq NOUN 20 breastbone,_wishbone VariantOf=jenAq
+=پلیموث	pelimus PROPN 100 Plymouth
+=قطعات	qata?At NOUN 70 parts,_pieces | qeta?At NOUN 30 parts,_pieces VariantOf=qata?At
+=سمفونی	samfoni NOUN 85 symphony | samfuni NOUN 15 symphony VariantOf=samfoni
+=مغول	moqol PROPN 85 Mongol | moqul PROPN 15 Mongol VariantOf=moqol
+=عمان	?omAn PROPN 90 Oman | ?ammAn PROPN 10 Amman
+=بدو	badv NOUN 80 beginning,_outset | bodo VERB 18c run! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | bedu ADP 2l to_him
+=استن	?estan PROPN 80 Stan | ?oston NOUN 20l pillar
+=طیب	tayyeb PROPN 90 Tayyeb_(name);_pure,_good | tib NOUN 10l perfume
+=انستیتو	?anstitu NOUN 90 institute | ?anstito NOUN 10 institute VariantOf=?anstitu
+=برمن	bermen PROPN 75 Bremen | barman ADP 15l upon_me | baraman ADP 10c my_side
+=ارتوپدی	?ortopedi NOUN 90 orthopaedics | ?ortupedi NOUN 10 orthopaedics VariantOf=?ortopedi
+=راکتور	re?Aktor NOUN 75 reactor | rAktor NOUN 25 reactor VariantOf=re?Aktor
+=سرسی	sersi PROPN 100 Cersei
+=مبرد	mobarred NOUN 95 coolant;_al-Mubarrad | mebrad NOUN 5l file,_rasp
+=ادوبی	?adobi PROPN 100 Adobe
+=گلکار	golkAr NOUN 75 florist;_Golkar_(surname) | gelkAr NOUN 25 mud_plasterer
+=عیلام	?ilAm PROPN 85 Elam | ?eylAm PROPN 15 Elam VariantOf=?ilAm
+=عیلامی	?ilAmi ADJ 85 Elamite | ?eylAmi ADJ 15 Elamite VariantOf=?ilAmi
+=خاندان	xAndAn NOUN 90 family,_dynasty | xAnedAn NOUN 10 family,_dynasty VariantOf=xAndAn
+=خاندانی	xAndAni ADJ 90 dynastic,_of_a_family;_a_dynasty | xAnedAni ADJ 10 dynastic,_of_a_family;_a_dynasty VariantOf=xAndAni
+=سندز	sandz PROPN 100 Sands
+=کلرمون	kelermon PROPN 100 Clermont
+=کین	keyn PROPN 50 Kane_(surname) | kin NOUN 50l hatred,_revenge
+=پیر	pir ADJ 75 old;_spiritual_leader | piyer PROPN 25 Pierre
+=دهی	dehi NOUN 75 -giving_(detached_suffix);_a_village | dahi VERB 25l you_give VerbForm=Fin,Person=2,Number=Sing,Mood=Sub
+=ایوان	?eyvAn NOUN 50 porch,_vaulted_hall | ?ivAn PROPN 50 Ivan
+=کری	keri PROPN 45 Kerry,_Carrey | kari NOUN 40 deafness;_Curry_(surname) | korri NOUN 15c boasting,_trash_talk
+=لین	lin PROPN 60 Lynn,_Lin | leyn PROPN 35 Lane | layyen ADJ 5l soft_(Arabic)
+=خوان	xu?An PROPN 50 Juan | xAn NOUN 50l table,_large_tray;_stage_of_a_trial
+=لیلی	leyli PROPN 80 Leyli,_Layla | lili PROPN 20 Lily
+=ایر	?eyr PROPN 93 Air_(in_airline_names) | ?ir ADJ 7l noble
+=رویا	ro?yA NOUN 60 dream;_Roya_(name) | royA NOUN 40 dream;_Roya_(name) VariantOf=ro?yA
+=خلا	xala? NOUN 85 vacuum,_void | xalA NOUN 15 vacuum,_void VariantOf=xala?
+=پله	pelle NOUN 75 step,_stair | pele PROPN 25 Pelé_(footballer)
+=کراس	kerAs NOUN 100 cross_(motocross,_crossover);_Cross_(surname)
+=اتو	?oto PROPN 55 Otto | ?otu NOUN 45 clothes_iron
+=دون	don PROPN 50 Don_(title,_name,_river) | dun ADJ 50l low,_base
+=بور	bur ADJ 55 blond | bor PROPN 45 Bohr;_boron
+=لوون	levon PROPN 65 Levon_(Armenian_name) | luven PROPN 35 Leuven
+=اله	?elAh NOUN 100 god,_deity
+=مطلبی	matlabi NOUN 85 a_piece_of_writing,_some_matter | motallebi PROPN 15 Motallebi_(surname)
+=بول	bowl NOUN 50 urine | bul PROPN 50 Bull,_Boole
+=الک	?alak NOUN 60 sieve | ?alek PROPN 40 Alec
+=دیم	deym NOUN 95 dry_farming,_rain-fed | dim NOUN 5l face
+=کودی	kodi PROPN 65 Cody | kudi ADJ 35 of_fertiliser;_a_fertiliser
+=مول	mol NOUN 95 mole_(unit_of_substance) | mul NOUN 5l paramour
+=سلوکی	seluki ADJ 65 Seleucid | soluki ADJ 35 behavioural
+=سلوکیان	selukiyAn PROPN 90 the_Seleucids | solukiyAn PROPN 10 the_Seleucids VariantOf=selukiyAn
+=ورد	verd NOUN 70 incantation | vord PROPN 30 Microsoft_Word
+=بیو	biyo NOUN 100 bio-;_profile_bio
+=لولا	lulA NOUN 50 hinge | lolA PROPN 50 Lola
+=دهگان	dahgAn NOUN 75 tens_(place_value) | dehgAn NOUN 25 villager,_landowner
+=کلش	kelaS PROPN 75 Clash | kolaS NOUN 25 straw,_stubble
+=آرون	?Aron PROPN 80 Aaron,_Aron | ?Arun PROPN 20 Aaron,_Aron VariantOf=?Aron
+=اوساکا	?osAkA PROPN 65 Osaka | ?usAkA PROPN 35 Osaka VariantOf=?osAkA
+=بلوم	bolum PROPN 55 Bloom | belum PROPN 45 Bloom VariantOf=bolum
+=هنری	honari ADJ 75 artistic,_of_art | henri PROPN 25 Henry
+=کلیه	kolliyye DET 80 all,_the_whole_of | kolye NOUN 12 kidney | koliye NOUN 8 kidney VariantOf=kolye
+=کنت	kont NOUN 70 count_(nobleman) | kent PROPN 30 Kent
+=بصری	basari ADJ 85 visual | basri PROPN 15 of_Basra
+=استون	?eston PROPN 50 Stone | ?aston PROPN 25 Aston | ?aseton NOUN 25 acetone
+=گرین	gerin PROPN 95 Green | gereyn NOUN 5 grain_(unit)
+=دیو	div NOUN 80 demon,_ogre | deyv PROPN 20 Dave
+=زند	zand PROPN 75 Zand_(dynasty);_commentary_on_the_Avesta | zanad VERB 25l he_hits VerbForm=Fin,Person=3,Number=Sing,Mood=Sub
+=بک	bek PROPN 60 Beck;_Bek_(Turkic_title) | bak NOUN 40 back_(football)
+=جولی	juli PROPN 60 Julie | joli PROPN 40 Jolie
+=کوهن	kohen PROPN 80 Cohen | kuhn PROPN 20 Kuhn
+=کبدی	kabedi ADJ 60 hepatic,_of_the_liver | kabadi NOUN 40 kabaddi_(sport)
+=کارن	kAren PROPN 95 Karen_(name,_noble_house) | kAran PROPN 5 Karan_(name)
+=اوستا	?avestA PROPN 90 Avesta | ?ustA NOUN 10c master_craftsman
+=کرت	kert PROPN 50 Kurt | kart NOUN 35 plot_of_land | keret PROPN 15 Crete
+=لیو	liyo PROPN 60 Liu;_Leo | liv PROPN 40 Liv
+=نیا	niyA NOUN 93 ancestor;_-nia_in_surnames | nayA VERB 7c do_not_come! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp,Polarity=Neg
+=برنت	berent PROPN 80 Brent | bernet PROPN 20 Burnett,_Bernat
+=کلین	kelin ADJ 100 clean_(clean_room);_Klin
+=متی	mattA PROPN 65 Matthew_(evangelist) | mati PROPN 35 Matti
+=ابوت	?abot PROPN 65 Abbott | ?obovvat NOUN 35l fatherhood
+=رزین	rezin NOUN 93 resin | razin ADJ 7l firm,_dignified
+=روتر	ruter NOUN 90 router | rowter NOUN 10 router VariantOf=ruter
+=جیش	jeyS NOUN 88 army_(Arabic) | jiS NOUN 12c pee
+=ادل	?adel PROPN 80 Adele | ?edel PROPN 20 Adele VariantOf=?adel
+=دوما	dumA PROPN 70 Dumas;_the_Duma | dovvoman ADV 30 secondly
+=رون	ron PROPN 80 Ron;_Rhône | run NOUN 20 rune
+=قرا	qarA PROPN 55 Qara-_(Turkic_names) | qorA NOUN 40l villages | qorrA NOUN 5l reciters
+=تروی	teroy PROPN 95 Troy | taravi VERB 5l that_you_go VerbForm=Fin,Person=2,Number=Sing,Mood=Sub
+=مود	mud NOUN 65 mood | mod NOUN 35 mode;_game_mod
+=ادم	?edem NOUN 60 oedema | ?Adam NOUN 40c person,_human
+=ملکه	maleke NOUN 97 queen | malake NOUN 3l ingrained_faculty
+=ریو	riyo PROPN 100 Rio
+=تونی	toni PROPN 100 Tony
+=دوئل	do?el NOUN 60 duel | du?el NOUN 40 duel VariantOf=do?el
+=نورالدین	nuroddin PROPN 97 Nur_al-Din | nureddin PROPN 3 Nur_al-Din VariantOf=nuroddin
+=روزبه	ruzbeh PROPN 100 Ruzbeh_(name)
+=کمپرسور	komperesor NOUN 100 compressor
+=یون	yon NOUN 100 ion
+=کمپین	kampeyn NOUN 100 campaign
+=هورمون	hormon NOUN 100 hormone
+=سنسور	sensor NOUN 100 sensor
+=برآورد	barAvard NOUN 85 estimate | barAvard VERB 15l estimated,_fulfilled VerbForm=Fin,Tense=Past,Mood=Ind,Person=3,Number=Sing | barAvarad VERB 3l that_he_fulfils VerbForm=Fin,Tense=Pres,Mood=Sub,Person=3,Number=Sing,Polarity=Pos
+=متدیست	metodist ADJ 100 Methodist
+=هامیلتون	hAmilton PROPN 100 Hamilton
+=نوترون	notron NOUN 100 neutron
+=خوجالی	xojAli PROPN 100 Khojaly
+=چشم‌انداز	CeSmandAz NOUN 100 view,_outlook,_perspective
+=ادعا	?edde?A NOUN 100 claim
+=استقرا	?esteqrA NOUN 100 induction_(logic)
+=محقق	mohaqqeq NOUN 99 researcher,_scholar | mohaqqaq ADJ 1l certain,_realised
+=ناصرالدین	nAseroddin PROPN 100 Naser_al-Din
+=حاتم	hAtam PROPN 100 Hatam_(name)
+=امویان	?omaviyAn PROPN 100 the_Umayyads
+=مسکو	mosko PROPN 100 Moscow
+=کشتی	keSti NOUN 57 ship | koSti NOUN 32 wrestling | kaSti NOUN 6 ship VariantOf=keSti | koSti VERB 5 you_killed VerbForm=Fin,Tense=Past,Mood=Ind,Person=2,Number=Sing,Polarity=Pos
+=المان‌های	?elemAnhA NOUN 100 elements Ezafe=ye
+=همجنس‌گرایی	hamjensgerAyi NOUN 88 homosexuality | hamjensgarAyi NOUN 12 homosexuality VariantOf=hamjensgerAyi
+=همجنسگرایی	hamjensgerAyi NOUN 88 homosexuality | hamjensgarAyi NOUN 12 homosexuality VariantOf=hamjensgerAyi
+=زی	zi NOUN 100 way_of_life,_guise;_-living_(suffix)
+=فعالیت	fa??Aliyyat NOUN 100 activity
+=کردهای	kordhA NOUN 90 Kurds Ezafe=ye | kardehA NOUN 10c things_done Ezafe=ye
+=نمودهای	nemudhA NOUN 100 manifestations,_expressions Ezafe=ye
+=فن	fann NOUN 92 technique,_skill;_-logy | fan NOUN 4 fan,_blower | fon PROPN 4 von_(in_German_names)
+=کلی	kolli ADJ 90 general;_a_lot | keli PROPN 9 Kelly_(name) | kali NOUN 1c baldness
+=اپل	?apel PROPN 87 Apple | ?opel PROPN 9 Opel_(car_maker) | ?epol NOUN 4 shoulder_pad
+=پرت	part ADJ 90 thrown;_remote;_irrelevant,_distracted | pert NOUN 6 waste,_loss;_Perth_(city) | port PROPN 4 Port_(in_place_names)
+=بحرانی	bohrAni ADJ 95 critical,_of_crisis | bahrAni PROPN 5 Bahrani_(surname),_of_Bahrain
+=نگران	negarAn ADJ 100 worried,_anxious
+=بت	bot NOUN 95 idol | bet PROPN 4 Beth,_Bette
+=انستیتوی	?anstitu NOUN 90 institute Ezafe=ye | ?anstito NOUN 10 institute Ezafe=ye,VariantOf=?anstitu
+=قطعاتی	qata?Ati NOUN 70 some_pieces,_parts | qeta?Ati NOUN 30 some_pieces,_parts VariantOf=qata?Ati
+=جیمز	jeymz PROPN 97 James | jimz PROPN 3 James VariantOf=jeymz
+=دیگران	digarAn PRON 100 others,_other_people
+=کشتی‌کار	koStikAr NOUN 100 wrestler
+=کشتی‌گیر	koStigir NOUN 100 wrestler
+=کشتیگیر	koStigir NOUN 100 wrestler
+=عناصر	?anAser NOUN 100 elements
+=طراح	tarrAh NOUN 100 designer
+=الکتریکی	?elektriki ADJ 100 electric,_electrical
+=رایگان	rAygAn ADJ 100 free_of_charge
+=فعال	fa??Al ADJ 100 active
+=ولز	velz PROPN 100 Wales;_Welles
+=دست‌کم	dastekam ADV 75 at_least | dastkam ADV 25 at_least VariantOf=dastekam
+=کی‌یف	kiyef PROPN 100 Kyiv
+=سوپرانو	soprAno NOUN 100 soprano
+=رئوس	ro?us NOUN 100 heads,_main_points
+=بتی	beti PROPN 80 Betty | boti NOUN 20 an_idol
+=شئ	Sey NOUN 100 thing,_object
+=مای	mAy PROPN 100 My,_Mai_(in_names)
+=ولنتاین	velentAyn PROPN 100 Valentine
+=چن	Cen PROPN 100 Chen
+=هو	hu PROPN 85 Hu;_He,_God_(Sufi) | how NOUN 15l booing,_jeering
+=پیکره	peykare NOUN 90 body,_statue;_corpus | pikare NOUN 10 body,_statue;_corpus VariantOf=peykare
+=اسپرانتو	?esperAnto PROPN 100 Esperanto
+=طارمی	tAremi PROPN 60 Taremi_(surname) | tAromi PROPN 40 of_Tarom
+=کشتی‌ها	keStihA NOUN 95 ships | koStihA NOUN 5 wrestling_bouts
+=لرد	lord NOUN 97 lord | lerd NOUN 3l dregs,_sediment
+=برون	borun NOUN 100 outside,_outer
+=هوی	hoy INTJ 40 (های_و_هوی)_uproar | huy PROPN 30 Hui | havA NOUN 30l desire,_passion Ezafe=ye
+=ماموریت‌های	ma?muriyyathA NOUN 100 missions Ezafe=ye
+=مأموریت‌های	ma?muriyyathA NOUN 100 missions Ezafe=ye
+=شبه‌جزیره	Sebhejazire NOUN 100 peninsula
+=بوسیله	bevasile ADP 100 by_means_of
+=کنگ	kong PROPN 100 Kong,_Kung_(in_Hong_Kong)
+=ترا	torA PRON 98l you_(object,_=_to_rA) | tarA NOUN 2l Tara,_Terra
+=تشیع	taSayyo? NOUN 100 Shi'ism
+=هیون	hiyun PROPN 75 Hyun_(Korean_name) | hayun NOUN 25l dromedary
+=نیسان	nisAn PROPN 85 Nissan_(car) | neysAn NOUN 15l Nisan_(month_of_spring)
+=کیو	kiyu PROPN 85 Q;_Kyu;_Kew | kiyo PRON 15c whom_(ki_ro)
+=زهکشی	zehkeSi NOUN 100 drainage_of_land Ezafe=ye
+=دوحه	dowhe PROPN 90 Doha | duhe PROPN 10 Doha VariantOf=dowhe
+=قطری	qatari ADJ 62 of_Qatar | qotri ADJ 36 of_a_diameter,_diagonal | qatri ADJ 2l of_drops
+=شورلت	Sevrolet PROPN 85 Chevrolet | Surolet PROPN 15 Chevrolet VariantOf=Sevrolet
+=گراش	gerAS PROPN 100 Gerash_(town_in_Fars)
+=گندزدایی	gandzodAyi NOUN 100 disinfection
+=عضدالدوله	?azododdowle PROPN 100 Azod_od-Dowleh_(Buyid_ruler)
+=جمادی‌الثانی	jamAdiyossAni PROPN 60 sixth_lunar_month | jomAdiyossAni PROPN 40 sixth_lunar_month VariantOf=jamAdiyossAni
+=علی‌البدل	?alalbadal ADJ 100 substitute,_alternate
+=برندسازی	berandsAzi NOUN 100 branding
+=کنفدراسیون‌ها	konfederAsiyonhA NOUN 100 confederations
+=حسام	hesAm PROPN 98 Hesam_(man's_name);_sword | hosAm PROPN 2l sword VariantOf=hesAm
+=بدوی	badavi ADJ 97 Bedouin,_primitive | bedavi VERB 3 (that)_you_run Person=2,Number=Sing,Mood=Sub
+=لوور	luvr PROPN 100 Louvre
+=سدیم	sodiyom NOUN 100 sodium
+=نوامبر	novAmbr PROPN 75 November | novambr PROPN 25 November VariantOf=novAmbr
+=دسامبر	desAmbr PROPN 85 December | desAmber PROPN 15 December VariantOf=desAmbr
+=سپتامبر	septAmbr PROPN 95 September | septAmber PROPN 5 September VariantOf=septAmbr
+=گوستاو	gustAv PROPN 100 Gustav
+=کپنهاگ	kopenhAg PROPN 100 Copenhagen
+=جراحات	jerAhAt NOUN 95 wounds,_injuries | jarAhAt NOUN 5 wounds VariantOf=jerAhAt
+=کشتی‌ها	keStihA NOUN 93 ships Number=Plur | koStihA NOUN 5 wrestling_bouts Number=Plur | kaStihA NOUN 2 ships VariantOf=keStihA,Number=Plur
+=کشتی‌ران	keStirAn NOUN 100 ship's_pilot,_sailor
+=کشتیران	keStirAn NOUN 100 ship's_pilot,_sailor
+=کشتی‌بان	keStibAn NOUN 100 captain,_shipmaster
+=کشتیبان	keStibAn NOUN 100 captain,_shipmaster
+=کشتی‌ساز	keStisAz NOUN 100 shipbuilder
+=کشتی‌سازی	keStisAzi NOUN 100 shipbuilding;_shipyard
+=کشتیسازی	keStisAzi NOUN 100 shipbuilding;_shipyard
+=کشتی‌شکسته	keStiSekaste NOUN 100 shipwrecked
+=کشتی‌شکستگان	keStiSekastegAn NOUN 100 the_shipwrecked Number=Plur
+=کشتی‌کج	koStikaj NOUN 100 professional_wrestling
+=کشتی‌جنگی	keStijangi NOUN 100 warship
+=کشتی‌های	keStihA NOUN 90 ships Number=Plur,Ezafe=ye | koStihA NOUN 8 wrestling_bouts Number=Plur,Ezafe=ye | kaStihA NOUN 2 ships VariantOf=keStihA,Number=Plur,Ezafe=ye
+=خلافت	xelAfat NOUN 90 caliphate | xalAfat NOUN 10 caliphate VariantOf=xelAfat
+=مأخذ	ma?xaz NOUN 100 source,_reference
+=ماخذ	ma?xaz NOUN 100 source,_reference
+=تمبر	tambr NOUN 100 postage_stamp
+=بتل	batel PROPN 100 Battle_(in_names,_games)
+=ماهیت	mAhiyyat NOUN 100 nature,_essence
+=موروثی	mowrusi ADJ 95 hereditary | murusi ADJ 5 hereditary VariantOf=mowrusi
+=نیوجرسی	niyujersi PROPN 100 New_Jersey
+=آلفا	?AlfA NOUN 100 alpha
+=تایم	tAym NOUN 100 time_(Time_magazine,_half-time)
+=لوپز	lopez PROPN 100 Lopez
+=سفلی	soflA ADJ 100 lower
+=غدد	qodad NOUN 100 glands
+=نبی	nabi NOUN 100 prophet
+=برومند	borumand ADJ 100 fruitful;_surname
+=اتابک	?atAbak NOUN 100 atabeg
+=مفتخر	moftaxar ADJ 100 honoured,_proud
+=راگبی	rAgbi NOUN 100 rugby
+=درایور	derAyver NOUN 100 driver
+=یوحنا	yuhannA PROPN 100 John_(biblical)
+=ریتینگ	reyting NOUN 100 rating
+=لگو	lego PROPN 100 Lego
+=آیزنشتاین	?AyzenStAyn PROPN 100 Eisenstein
+=ختن	xotan PROPN 100 Khotan
+=دی‌جی	dijey NOUN 100 DJ
+=تیزر	tizer NOUN 100 teaser,_trailer
+=هرمسی	hermesi ADJ 100 Hermetic
+=سریع‌السیر	sari?osseyr ADJ 100 express,_fast-moving
+=بیت‌کوین	bitkoyn NOUN 100 Bitcoin
+=دیریکله	dirikle PROPN 100 Dirichlet
+=نوترکیب	nowtarkib ADJ 100 recombinant
+=بستک	bastak PROPN 100 Bastak_(town)
+=پواسون	pu?Ason PROPN 100 Poisson
+=برانگیز	barangiz ADJ 100 -provoking
+=اسکوبی	?eskubi PROPN 100 Scooby
+=پولشویی	pulSuyi NOUN 100 money_laundering
+=ترموالکتریک	termo?elektrik ADJ 100 thermoelectric
+=سوکت	soket NOUN 100 socket
+=جروم	jerom PROPN 100 Jerome
+=اکلیپس	?eklips PROPN 100 Eclipse
+=بدافزار	bad?afzAr NOUN 100 malware
+=شروین	Servin PROPN 100 Shervin
+=کاپیتولاسیون	kApitulAsiyon NOUN 100 capitulation
+=آروین	?Arvin PROPN 100 Arvin
+=کاستنر	kAstner PROPN 100 Costner,_Kastner
+=حاتمی	hAtami PROPN 100 Hatami_(surname)
+=لردگان	lordegAn PROPN 100 Lordegan_(city)
+=نقدینگی	naqdinegi NOUN 100 liquidity
+=نیچه	niCe PROPN 100 Nietzsche
+=رستگاری	rastegAri NOUN 100 salvation
+=ممیز	momayyez NOUN 100 decimal_point;_auditor
+=مسرت	masarrat NOUN 100 joy
+=یونجه	yonje NOUN 100 alfalfa
+=هوفمان	hofmAn PROPN 100 Hoffmann
+=انسفالوپاتی	?ensefAlopAti NOUN 100 encephalopathy
+=الکتروفورز	?elektroforez NOUN 100 electrophoresis
+=سرکشی	sarkeSi NOUN 100 rebellion;_inspection_visit
+=ضراب	zarrAb NOUN 100 minter;_Zarrab
+=لورنتس	lorents PROPN 100 Lorentz
+=استپاناکرت	?estepAnAkert PROPN 100 Stepanakert
+=خودکش	xodkoS ADJ 100 suicidal,_self-killing_(in_خودکشی)
+=العمل	?ol?amal NOUN 100 reaction/instruction_(in_aksol?amal,_dasturol?amal)
+=نوترونی	notroni ADJ 100 neutron_(adj.)
+=برامس	berAms PROPN 100 Brahms
+=اوترخت	?utrext PROPN 100 Utrecht
+=چهاروجهی	CahArvajhi NOUN 100 tetrahedron
+=لطف‌الله	lotfollAh PROPN 100 Lotfollah_(male_name)
+=آینتراخت	?AyntrAxt PROPN 100 Eintracht
+=باوئر	bAv?er PROPN 100 Bauer
+=چاقالو	CAqAlu ADJ 100 fatty,_chubby
+=مصرع	mesra? NOUN 100 hemistich
+=اسکرتسو	?eskertso NOUN 100 scherzo
+=الانوار	?ol?anvAr NOUN 100 the_lights_(in_behArol?anvAr)
+=قرچک	qarCak PROPN 100 Qarchak_(city)
+=ماینتس	mAynts PROPN 100 Mainz
+=شیعیان	Si?ayAn NOUN 100 Shiites
+=برایان	berAyAn PROPN 100 Brian,_Bryan_(name)
+=نیو	niyu PROPN 100 New_(in_place_names)
+=بازده	bAzdeh NOUN 100 yield,_efficiency,_output
+=مورگان	morgAn PROPN 100 Morgan_(name)
+=سائو	sA?o PROPN 100 São_(in_São_Paulo)
+=پاتر	pAter PROPN 100 Potter_(surname)
+=بعلت	be?ellat ADP 100 because_of
+=قریش	qoreyS PROPN 100 Quraysh_(tribe)
+=روزنبرگ	rozenberg PROPN 100 Rosenberg_(surname)
+=اس‌ام	?es?em NOUN 100 S-M_(letter_names,_as_in_اس‌ام‌اس)
+=استیم	?estim PROPN 100 Steam_(game_platform);_steam
+=مک‌کانهی	makkAnehi PROPN 100 McConaughey_(surname)
+=استات	?asetAt NOUN 100 acetate
+=یورگن	yurgen PROPN 100 Jürgen_(German_name)
+=آران‌ای	?Ar?en?ey NOUN 100 RNA
+=تقی	taqi PROPN 100 Taqi_(male_name);_pious
+=نئو	ne?o ADJ 100 neo-_(prefix:_Neo-Nazi,_neoclassic)
+=برهم	barham ADV 100 together,_on_each_other_(bar_ham)
+=پژو	peZo PROPN 100 Peugeot
+=لوید	loyd PROPN 100 Lloyd_(name)
+=کلاینت	kelAyent NOUN 100 client_(computing)
+=سپه	sepah NOUN 100 army_(poetic_form_of_sepAh;_Bank_Sepah)
+=جووانی	jovAni PROPN 100 Giovanni_(name)
+=ازون	?ozon NOUN 100 ozone
+=پدرو	pedro PROPN 100 Pedro_(name)
+=حکام	hokkAm NOUN 100 rulers_(plural_of_hAkem)
+=اوون	?oven PROPN 100 Owen_(name)
+=اریش	?eriS PROPN 100 Erich_(German_name)
+=اسپرم	?esperm NOUN 100 sperm
+=پالاس	pAlAs PROPN 100 Palace_(Crystal_Palace);_Pallas
+=تئو	te?o PROPN 100 Theo_(name);_theo-
+=آلفردو	?Alferedo PROPN 100 Alfredo_(name)
+=طارم	tArom PROPN 100 Tarom_(county_in_Zanjan)
+=بالون	bAlon NOUN 100 balloon
+=مطالبه	motAlebe NOUN 100 demand,_claim
+=سایفر	sAyfer PROPN 100 Cipher,_Cypher_(name)
+=ارجاعات	?erjA?At NOUN 100 references,_referrals
+=لوئب	lo?eb PROPN 100 Loeb_(surname)
+=ویکی‌مپیا	vikimapiyA PROPN 100 Wikimapia
+=رودستر	rodester NOUN 100 roadster_(car_type)
+# --- sounds that are one word, or none: judged after the writers of the training sentences had tried them -----
+!فیلسوفان	filsufAn=filasufAn,filosofAn,filasofAn
+!ویکی‌پدیای	vikipedyA=vikipediyA
+!خدای	xodA=xodAy
+!رفاه	refAh=rafAh
+!ثبات	sobAt=sabAt
+!زلزله	zelzele=zalzale
+!سانتیگراد	sAntigrAd=sAntigerAd
+!عشایری	?aSAyeri=?eSAyeri
+!طهماسب	tahmAsb=tahmAseb
+!مرمت	marammat=maremmat
+!فیس‌بوک	feysbuk=fisbuk
+!اسلواکی	?eslovAki=?oslovAki
+!نصرالله	nasrollAh=nasrolle
+!کاریکاتور	kArikAtur=kArikAtor
+!اژدهای	?eZdehA=?aZdahA
+!سیبری	siberi=sibri
+!رولینگ	rolling=ruling
+!گودال	gowdAl=gudAl
+!چهاردهمین	CahArdahomin=CehArdahomin
+!سانتی‌گراد	sAntigrAd=sAntigerAd
+!نهال	nahAl=nehAl
+!ترکی	-tarki
+!فروند	-forunad
+!بالغ	-bAloq
+!سیم	-siom
+!کاشت	-kASat
+!عالمان	-?AlamAn
+!روسای	-rusA
+!سقط	seqt=saqt,soqt
+!بیگانگان	-biyegAnegAn
+!خازن	-xAzan
+!بای	-bA
+!اصالتا	-?esAlatA
+!بسته	-basete
+!ایل	-?Ayel
+!روزنامه‌نگاران	ruznAmenegArAn=ruznAmehnegArAn
+!کیم	-keyam
+!وارنر	vArner=vAraner,vArener,vAroner,vAranar
+!دشت	-doSt
+!استرالیایی	?ostorAliyAyi=?osterAlyAyi
+!گرایی	-garAyi
+!ارامنه	?arAmene=?arAmane
+!فرو	-foro
+!بمبئی	bamba?i=bombey
+!آیت‌الله	?AyatollAh=?Ayatolle
+!مردگان	-mardegAn
+!برکلی	-barkoli
+!اژدها	?eZdehA=?aZdahA
+!نویس	nevis=navis
+!قلی	-qeli
+!اتفاقاتی	-?ettefaqAti
+!ترکمن	torkaman=torkman
+!لیام	-liyam
+!محمدجواد	mohammadjavAd=mohammadjavad
+!آکوستیک	?Akustik=?Akostik
+!ترکمان	torkamAn=torkmAn
+!تماما	-tamAmA
+!سیالات	-siyAlAt
+!نموده‌اند	namude?and=nemude?and
+!سنگال	-sangAl
+!زنگنه	zangane=zangene
+!تاد	-ta?d,tayAd,ta?Ad
+!اشعاری	-?eS?Ari
+!ارغوانی	?arqavAni=?arqovAni
+!بشدت	-beSadat,beSadet
+!حیدریه	-heydareye
+!پراکنش	parAkaneS=parAkoneS,perAkoneS,parAkeneS,porAkoneS
+!الدین	?oddin=?addin
+!تکرار	tekrAr=takrAr
+!توماس	tomAs=tumAs
+!مین	-mayn
+!ست	-satt
+!اورشلیم	?orSalim=?uraSalim
+!ابوالقاسم	?abolqAsem=?abulqAsem,?abvAlqAsm
+!مترجمان	motarjemAn=moterjemAn
+!لغت	-laqat
+!گمان	-gamAn
+!یورش	yureS=yoreS
+!تم	-tam
+!شفاهی	SafAhi=SefAhi
+!متغیرهای	moteqayyerhA=motaqayyerhA
+!گو	-gow
+!خلع	-xala?
+!اراده	-?arrAde
+!اندرسون	?Andereson=?Anderson
+!ه	-ha
+!کیتی	-kiyyati
+!ادای	-?edA
+!تد	-tad
+!جنوبگان	jonubegAn=jonubgAn
+!رستاخیز	rastAxiz=restAxiz
+!منیزیم	manyaziyom=manyazyom
+!زنجیر	zanjir=zenjir
+!رای‌گیری	ra?ygiri=rAygiri
+!وون	von=vun
+!مادها	-mAddehA
+!برده‌داری	-bordedAri
+!ملاحظه‌ای	molAheze?i=molAhaze?i
+!خوشه‌ای	-xoSe?e?i
+!رومانیایی	rumAniyAyi=romAniyAyi
+!فری	-farri
+!کشمیر	-keSmir
+!راندمان	-rAnademAn
+!پهلو	-pahlow
+!آلومینیم	?Aluminiyom=?Alominiyom
+!عراقی‌ها	?erAqihA=?arAqihA
+!تزئینات	taz?inAt=tazyinAt
+!چریکی	Ceriki=Cariki
+!ستوده	sotude=setude
+!ورنر	verner=veraner,verener,varnar,varner,vorner
+!مخالفت	moxAlefat=moxAlafat
+!آلیاژ	?AliyAZ=?AlyAZ
+!سپهبد	sepahbod=sepahbad
+!برسند	beresand=berasand
+!شجاعت	SojA?at=SajA?at
+!مصلحت	maslahat=maslehat
+!مناظره	monAzere=monAzare
+!آخرالزمان	?AxerozzamAn=?AxarAlzamAn
+!اندلس	?andalos=?andolos
+!متعارف	mote?Aref=mota?Aref
+!پهلوانی	pahlavAni=pahlevAni
+!مقاومتی	moqAvemati=moqAvamati
+!سرای	sarAy=sarA
+!زودرس	zudras=zudres
+!سوسیالیست‌های	sosiyAlisthA=susiyAlisthA
+!حسابرسی	hesAbresi=hesAbrasi
+!بلگراد	belgerAd=belgrAd
+!عام	-?eynAm
+!سل	-sal
+!فقهی	-feqhe
+!دیگو	-digo
+!پخته	-paxte
+!تنبیه	-tanbihe
+!نیافت	-nayoft
+!اسلم	-?Aslam
+!روبن	-ruban
+!ین	-?in
+!گراند	-gerAnad,garAnad,ger?end
+!اروین	-?Arvin
+!کروم	-korum
+!صدساله	-sadsale
+!خازن‌های	-xAzanhA
+!نقاط	noqAt=neqAt
+!سعودی	sa?udi=so?udi
+!نوزدهم	nuzdahom=nozdahom
+!پهلوان	pahlevAn=pahlavAn
+!استودیوی	?estudiyo=?estodiyo
+!کنسولگری	konsulgari=konsolgari
+!آلومینیوم	?Aluminiyom=?Aluminiyum,?Alominiyom
+!آمستردام	?AmsterdAm=?AmesterdAm
+!سیاوش	siyAvaS=siyAvoS
+!قیمتی	qeymati=qimati
+!مازندرانی	mAzandarAni=mAzanderAni
+!ارسطو	?arastu=?Arasto
+!نارنجی	nAranji=nArenji
+!سومالی	somAli=sumAli
+!پرتره	portere=portre | -portare
+!استوایی	?ostovAyi=?estevAyi
+!انوشیروان	?anuSirvAn=?anuSiravAn
+!پتاسیم	potAsiyom=potAsyom
+!نخجوان	naxjavAn=naxjovAn,naxjevAn
+!پادگان	pAdegAn=pAdgAn
+!میخائیل	mixA?il=mixA?yel
+!خسروی	xosravi=xosrowi
+!جلال‌الدین	jalAloddin=jalAladdin,jolloloddin | jalAloddin=jalAladdin | -jalAladdeyn,jaloladdin,jaloloddin,jollaladdin,jolloladdin,jolloloddin
+!بولیوی	bolivi=bulivi
+!گریگوری	gerigori=geriguri
+!اقیانوسی	?oqyAnusi=?oqyAnosi
+!آلومینیومی	?Aluminiyomi=?Alominiyomi,?Aluminiyumi
+!بنای	-benA
+!یانگ	-yayAng,yAneg
+!کردها	-kardehA
+!اندرو	?Andru=?Andrev | -?andaro
+!گاردین	-gArdin,gArdiyn
+!استار	-?astAr
+!پنی	-pani
+!شانگهای	-SAnghA
+!سنجی	-senji
+!ارس	-?ars
+!امنای	-?amnA
+!سواد	-sovAd
+!نابودگر	-nAbudger,nAbudegar,nAbudegger
+!تریسی	terisi=tarisi,tereysi | -terisA,tarisA
+!وارون	-vAravan
+!شرکای	-SorkA
+!ابطال	-?abtAl
+!دلم	-dolom
+!اف	-?af
+!فقه	-faqe,feqhe
+!ویکی‌پدیا	vikipedyA=vikipediyA
+!مولکولی	molekuli=molkuli
+!آلبرت	-?Alberat
+!کریستوفر	keristofer=keristofor
+!قره	-qere
+!وست	-vesat
+!حومه	hume=howme
+!ضربات	zarabAt=zarbAt
+!کلسیم	kalsiyom=kalsim
+!هولوکاست	holokAst=hulokAst
+!ورشو	-varSu
+!برجسته‌ترین	barjastetarin=barjestetarin
+!مغولان	moqolAn=moqulAn
+!برزیلی	berezili=barazili
+!اختراع‌های	?exterA?hA=?extera?hA,?extarA?hA
+!نویز	no?iz=noyz
+!تورات	towrAt=turAt
+!آریا	?AriyA=?AryA
+!مرتبه	-morattabe
+!تزئینی	taz?ini=tazyini
+!آریایی	?AriyAyi=?AryAyi
+!ژول	-Zol
+!روغنی	rowqani=ruqani
+!جیکوب	jeykub=jikub
+!م‌م	-mimmim
+!جمعا	-jam?A
+!اورانیوم	?urAniyom=?orAniyom
+!خاکسپاری	xAksepAri=xAksopAri
+!گروه‌بندی	goruhbandi=gorowhbandi
+!دمشق	dameSq=demaSq
+!پرده	-porde
+!نوزاد	-nuzAd
+!آمریکایی‌های	?AmrikAyihA=?AmerikAyihA
+!آمریکاییان	?AmrikAyiyAn=?AmerikAyiyAn
+!پروس	-peros
+!شوالیه‌های	SovAliyehA=SovAlyehA
+!الف	-?Alef
+!بتنی	-batani
+!زدایی	-zadAyi
+!گروگان	gerowgAn=gerugAn
+!رسد	-rasad
+!کلن	-kollan
+!ثور	-sur
+!قوس	-qus
+!کلینتون	-kelinetun
+!رزم	-rozam
+!الکترونی	?elekteroni=?elektroni | -?elektoruni,?elektruni
+!دژ	deZ=daZ
+!بیضایی	-bizAyi
+!آرت	-?Arat
+!حجت	-hajjat
+!خیام	-xeyAm,xiyam
+!جهات	jahAt=jehAt
+!ربع	-rab?
+!بقعه	-baq?e,baqe?e,boqa?e
+!بخارست	-boxArast
+!عرشه	-?araSe
+!آرد	-?Arad
+!آرم	-?Aram
+!برهان	-barhAn,berahAn
+!رانش	-rAnaS
+!متین	-metin
+!فرخ	-farx
+!روانشناختی	-ravanSenAxti
+!اسپورت	-?espurt
+!استوا	-?estevA
+!کوبه‌ای	-kowbe?i
+!خانقاه	xAneqAh=xAnqAh
+!نکن	-nakan,nokan
+!برمه	-barme
+!فخرالدین	-faxaroddin,faxeroddin,faxraddin
+!بازرسان	-bAzaresAn,bAzarsAn,bAzoresAn,bAzorsAn,bAzrsAn
+!توافقنامه	-tavafoqnAme
+!اکسایش	-?oksAyS
+!ائمه	-?a?imme
+!لائوس	lA?us=lA?os | -la?us
+!پدرشان	pedarSAn=pedareSAn
+!ملوانان	malavAnAn=malvAnAn
+!متهمان	-motehamAn
+!متحدین	-motahdin,motehedin
+!منثور	-mensur
+!بروزرسانی	-boruzresAni
+!نشات	-neSa?at
+!نشأت	-neSa?at
+!بیت‌المقدس	beytolmoqaddas=beytolmaqdas
+!سایبان	sAyebAn=sAybAn
+!دسکتاپ	-dasaktAp,desakatAp,desaktAp,desektAp
+!اردبیلی	?ardebili=?ardabili
+!اقلیدسی	?oqlidosi=?oqlidesi
+!شهرستانک	-SahrastAnk
+!بیستون	bisotun=bistun
+!نفوذپذیری	-nofuzapaziri
+!کثرت	kasrat=kesrat
+!موتورسواری	-motorsavari
+!برسیم	-berasim
+!الحسین	?alhoseyn=?olhoseyn,?elhoseyn
+!سکوهای	sakkuhA=sekuhA
+!رهن	-rahan
+!ترابی	-tarAbi
+!تنبک	tonbak=tanbak
+!تشعشعات	-taSa??oSAt
+!حسابرسان	-hesAbrasAn
+!گوجه	gowje=guje
+!کلاسهای	-kalAsehA,kelAsehA,kelAsh?i,kolAsehA
+!کلاس‌های	-kalAsehA,kelAsehA,kelAsh?i,kolAsehA
+!موقوفات	mowqufAt=muqufAt
+!صورتی‌که	-surtike
+!سارتر	-sArtar
+!اشعری	-?aS?ri
+!الرشید	?arraSid=?orraSid | -?arSid,?areSid
+!عطارد	-?atArod
+!سالک	-sAlak
+!آرنج	?Aranj=?Arenj
+!فرعون	fer?own=fer?un
+!پلک	-pelak
+!کوشکی	-kuSaki
+!حکمرانان	-hokmrAnAn
+!نمونه‌گیری	-nome?negiri
+!پلیمریزاسیون	-palimerizAsiyon,pelimerizAsiyon
+!زیرسرده	-zirasarde,zirasrede,ziresarde,ziresrde,ziresrede
+!توشیح	towSih=toSih | -taveSih,tuSih
+!ایوب	?ayyub=?eyyub
+!تلگرافی	telegerAfi=telgerAfi,telegrAfi
+!برادرانش	barAdarAnaS=barAdarAneS
+!یارانش	yArAnaS=yArAneS
+!جانش	jAnaS=jAneS
+!بودنش	budanaS=budaneS
+!خوانین	-xAnin
+!پروتئین‌ها	-porute?iynhA
+!پروتئین‌های	-porute?iynhA
+!علاوه	?alAve=?elAve
+!کنسرسیوم	-konsersivm
+!اکسیداسیون	-?oksidAsivn
+!دستیاران	-dasti?arrAn,dastiyArrAn
+!نفی	-nafi
+!تزیینات	-taziynAt
+!طاعون	-tA?evn
+!بیعت	bey?at=bi?at
+!پیکسل	-peyksel
+!غیرت	-qeyret
+!وصلت	-vaslet
+!کلیات	-kolyAt
+!محمدیان	-mohammade?i?An
+!نیازمندی‌ها	-neyAzmandihA
+!منازعات	-monAza?At
+!کردان	-kardAn
 # --- meanings only, for words that no source explains ------------------------------------------------------
 ~تحت	taht ADP under, below
 ~سیاه	siyAh ADJ black
 ~نقاط	noqAt NOUN points, spots, places | neqAt NOUN points, spots, places
 ~اسکار	?oskAr PROPN the Oscar award
-~نوامبر	novambar PROPN November | novAmbr PROPN November
 ~قرن	qeran NOUN union, conjunction of stars (old)
 ~فقه	feqh NOUN Islamic law | feqhe NOUN Islamic law
 ~اعضا	?a?zA NOUN members, limbs
@@ -1809,9 +2472,7 @@
 ~محبت	mohabbat NOUN kindness, love | mohebbat NOUN kindness, love
 ~فارغ‌التحصیل	fAreqottahsil NOUN graduate
 ~بین‌الملل	beynolmelal ADJ between nations, international
-~بدست	badast ADV into the hand, by hand | bedast ADV into the hand, by hand
 ~تزئین	taz?in NOUN decoration | taz?iyn NOUN decoration
-~مغول	moqol NOUN Mongol | moqul NOUN Mongol
 ~فردا	fardan ADV individually
 ~ست	set NOUN a set, matching pieces | sat NOUN she, lady (Arabic)
 ~جلال‌الدین	jalAloddin PROPN a man's name
@@ -1824,7 +2485,6 @@
 ~هجری	hejri ADJ of the Islamic calendar, after the Hijra
 ~کهنه	kohne ADJ old, worn; a rag | kahane NOUN priests of old temples
 ~عشایر	?aSAyer NOUN nomads, tribes
-~ولز	velz PROPN Wales | valz NOUN waltz
 ~ابوالقاسم	?abolqAsem PROPN a man's name | ?abulqAsem PROPN a man's name
 ~متون	motun NOUN texts
 ~لوک	luk PROPN Luke, a man's name | lok NOUN a male camel
@@ -1836,7 +2496,6 @@
 ~آیت‌الله	?AyatollAh NOUN ayatollah, high cleric | ?AyatallAh NOUN ayatollah, high cleric
 ~مین	min NOUN land mine | mayn PROPN the river Main
 ~بابت	bAbat NOUN account, reason: because of | bAbet NOUN account, reason: because of
-~کشتی‌گیر	koStigir NOUN wrestler
 ~رئال	re?Al ADJ realistic; Real (football club) | re?Al PROPN Real (football club)
 ~اعراب	?a?rAb NOUN the Arabs | ?e?rAb NOUN vowel signs, case endings
 ~میشل	miSel PROPN Michel, a name
@@ -1851,24 +2510,19 @@
 ~خورشت	xoreS NOUN stew | xoreSt NOUN stew eaten with rice
 ~توماس	tomAs PROPN Thomas, a name | tumAs PROPN Thomas, a name
 ~نقطه	noqte NOUN point, dot, spot
-~هو	how NOUN booing, jeering | hu PRON He, God (Sufi) | hav NOUN rumour, uproar
-~اسپری	?esperey NOUN spray | ?esperi NOUN spray
 ~سعودی	sa?udi ADJ Saudi | so?udi ADJ Saudi
 ~سعود	sa?ud PROPN Saud, a man's name | so?ud PROPN Saud, a man's name
 ~ارمنی	?armani ADJ Armenian
 ~روانشناس	ravAnSenAs NOUN psychologist
 ~سقط	seqt NOUN miscarriage, abortion | soqt NOUN miscarriage, abortion | saqt NOUN miscarriage, abortion | saqat ADJ dead (of an animal); worthless goods
 ~بی‌عدالتی	bi?edAlati NOUN injustice | biyedAlati NOUN injustice
-~بوسیله	bevasile ADP by means of | bevosile ADP by means of
 ~شعبه	So?be NOUN branch office | So?abe NOUN branch office
 ~کلارک	kelArk PROPN Clark, a name | kelArek PROPN Clark, a name
 ~اراده	?erAde NOUN will, determination | ?arrAde NOUN gun carriage, wheel
-~الکساندر	?aleksAndr PROPN Alexander | ?AleksAnder PROPN Alexander | ?aleksAnder PROPN Alexander | ?eleksAnder PROPN Alexander
 ~کادر	kAdr NOUN staff; frame
 ~کریستوفر	keristofer PROPN Christopher | kiristofer PROPN Christopher
 ~بی‌رحم	birahm ADJ cruel, merciless
 ~ارامنه	?arAmene NOUN Armenians
-~سریع‌السیر	sari?osseyr ADJ express, fast (train) | sari?ossir ADJ express, fast (train)
 ~بی‌حس	bihess ADJ numb, without feeling
 ~سیکل	sikl NOUN cycle; lower secondary school certificate
 ~آنتی	?Anti NOUN anti-
@@ -1883,7 +2537,6 @@
 ~دیفرانسیل	diferAnsiyel NOUN differential | difrAnsiyel NOUN differential
 ~اورشلیم	?urSalim PROPN Jerusalem | ?uraSalim PROPN Jerusalem
 ~هیدروژن	hidroZen NOUN hydrogen | hidruZen NOUN hydrogen
-~ممیز	momayyez NOUN decimal point; auditor
 ~خلع	xal? NOUN removal, deposing
 ~تراز	tarAz NOUN level, balance
 ~متاسفم	mote?assefam ADJ I am sorry
@@ -1898,7 +2551,6 @@
 ~نویز	noyz NOUN noise | no?iz NOUN noise | naviz NOUN noise
 ~کوپر	kuper PROPN Cooper, a name | koper PROPN Cooper, a name
 ~کتک	kotak NOUN a beating
-~هورمون	hormon NOUN hormone | hurmun NOUN hormone
 ~نوا	navA NOUN tune, melody | novA PROPN a name (Nova)
 ~زیارتگاه	ziyAratgAh NOUN shrine, place of pilgrimage | ziyAratgah NOUN shrine
 ~متال	metAl NOUN metal music | matAl PROPN a name
@@ -1908,12 +2560,10 @@
 ~خوزه	xoze PROPN José, a name
 ~شهدا	SohadA NOUN martyrs
 ~بنز	benz PROPN Mercedes-Benz
-~سمفونی	samfoni NOUN symphony | samfuni NOUN symphony | semfoni NOUN symphony
 ~فیلد	fild NOUN field (of data, of study) | fiyeld NOUN field
 ~جیم	jim NOUN the letter jim; slipping away
 ~تد	ted PROPN Ted; the TED talks | tad PROPN Ted, a name
 ~اتفاق	?ettefAq NOUN event; agreement
-~خلا	xala? NOUN vacuum, emptiness | xalA NOUN vacuum, emptiness
 ~نانویی	nAnvAyi NOUN bakery
 ~مردگان	mordegAn NOUN the dead
 ~دانیال	dAniyAl PROPN Daniel
@@ -1936,7 +2586,6 @@
 ~جودی	judi PROPN Judy; Mount Judi
 ~درباره	darbAre ADP about, concerning
 ~لند	land PROPN Land (in names) | lond NOUN muttering
-~حاتم	hAtam PROPN a man's name, model of generosity | hAtem PROPN a man's name, model of generosity
 ~روحانیون	ruhAniyun NOUN clergy | ruhAniyyun NOUN clergy | rowhAniyun NOUN clergy
 ~خواجه	xAje NOUN master, lord; eunuch
 ~انور	?anvar PROPN a man's name; brighter (Arabic)
@@ -1945,12 +2594,9 @@
 ~قربان	qorbAn NOUN sacrifice; "sir"
 ~مه‌آلود	meh?Alud ADJ foggy | mehAlud ADJ foggy
 ~نرماندی	normAndi PROPN Normandy
-~استن	?esten PROPN Stan, a name | ?estan PROPN Stan, a name
 ~استر	?ester NOUN ester; Esther | ?astar NOUN lining | ?estar NOUN mule
 ~اندرسون	?Anderson PROPN Anderson | ?Andereson PROPN Anderson
 ~روس	rus NOUN Russian
-~گرین	gerin PROPN Green, a name | gereyn NOUN grain (unit)
-~لین	leyn NOUN lane, line | layyen ADJ soft (Arabic) | lin PROPN Lynn, a name
 ~اندرو	?Andru PROPN Andrew | ?Andrev PROPN Andrew
 ~بنک	bank NOUN bank | benk NOUN bank
 ~بازپرس	bAzpors NOUN examining magistrate
@@ -1981,7 +2627,6 @@
 ~بازگریستن	bAzgeristan VERB to weep again
 ~بازدادن	bAzdAdan VERB to give back
 ~خامنه	xAmene PROPN a town in Azerbaijan
-~نبی	nabi NOUN prophet | nobi NOUN the Koran (old)
 ~ریوکیو	riyukiyu PROPN the Ryukyu islands
 ~مارتین	mArtin PROPN Martin, a name
 ~خدمه	xadame NOUN crew, servants
@@ -1994,16 +2639,860 @@
 ~هریس	heris PROPN Heris, a town | haris PROPN Harris, a name
 ~ریک	rik PROPN Rick, a name
 ~جفری	jefri PROPN Geoffrey | jafri PROPN Geoffrey
-~لرد	lord NOUN lord
 ~نصرالله	nasrollAh PROPN Nasrallah, a man's name
 ~بشار	baSSAr PROPN Bashar, a man's name | baSAr PROPN Bashar, a man's name
 ~گلدن	golden PROPN Golden (in names) | goldan PROPN Golden (in names)
 ~تیک	tik NOUN tick mark; nervous twitch
 ~کنگو	kongo PROPN Congo
 ~اسکات	?eskAt PROPN Scott
-~مورگان	morgAn PROPN Morgan | murgAn PROPN Morgan
 ~رابرت	rAbert PROPN Robert | robert PROPN Robert
 ~دن	dan PROPN Dan, a name | don PROPN the river Don
 ~وایت	vAyt PROPN White, a name
 ~یزدی	yazdi ADJ of Yazd
 ~نفرت	nefrat NOUN hatred
+~صورت	surat NOUN face; form, manner / چهره؛ شکل، حالت
+~زمان	zamAn NOUN time / وقت، هنگام
+~انجام	?anjAm NOUN doing, carrying out; end / اجرا، پایان
+~دهه	dahe NOUN decade / دوره ده‌ساله
+~اولیه	?avvaliyye ADJ primary, initial / نخستین، ابتدایی
+~اصفهان	?esfahAn PROPN Isfahan (city) / شهر اصفهان
+~دوست	dust NOUN friend / رفیق، یار
+~شدت	Seddat NOUN intensity, severity / سختی، تندی
+~قبلی	qabli ADJ previous, former / پیشین
+~دل	del NOUN heart; belly / قلب، شکم
+~اسم	?esm NOUN name / نام
+~قدیم	qadim ADJ old, ancient; old times / کهن، گذشته
+~چهره	Cehre NOUN face; figure, personality / صورت؛ شخصیت
+~گوش	guS NOUN ear / اندام شنوایی
+~گرما	garmA NOUN heat, warmth / حرارت
+~شهرها	SahrhA NOUN cities / شهرها (جمع شهر)
+~خوش	xoS ADJ pleasant, good, happy / خوب، شاد
+~سکونت	sokunat NOUN residence, dwelling / اقامت
+~دهان	dahAn NOUN mouth / دهن
+~شکم	Sekam NOUN belly, stomach / دل، بطن
+~انگشت	?angoSt NOUN finger / انگشت دست یا پا
+~فرنگی	farangi ADJ European, Western, foreign / اروپایی، غربی
+~موبایل	mobAyl NOUN mobile phone / تلفن همراه
+~مهران	mehrAn PROPN Mehran (man's name; town in Ilam) / مهران
+~پروس	porus PROPN Prussia / پروس
+~نازی‌ها	nAzihA NOUN the Nazis / نازی‌ها
+~تخته	taxte NOUN board, plank / تخته
+~میکرو	mikro NOUN micro- / میکرو، ریز
+~کلارا	kelArA PROPN Clara (woman's name) / کلارا
+~عمو	?amu NOUN uncle (father's brother) / برادر پدر
+~لیام	liyAm PROPN Liam (man's name) / لیام
+~سنجی	sanji NOUN -metry, measuring (نظرسنجی) / سنجش
+~طبقاتی	tabaqAti ADJ class (adj.), of social classes / مربوط به طبقات
+~توس	tus PROPN Tus (city in Khorasan; hero of the Shahname); birch tree / توس
+~سواد	savAd NOUN literacy, education / توانایی خواندن و نوشتن
+~دلم	delam NOUN my heart; I (feel like) / دلِ من
+~شهرهایی	SahrhAyi NOUN cities (that), some cities / شهرهایی
+~دیرین	dirin ADJ ancient, long-standing / کهن، قدیمی
+~کشورمان	keSvaremAn NOUN our country / کشورِ ما
+~مایا	mAyA PROPN Maya (civilisation; woman's name) / مایا
+~قرنیه	qarniye NOUN cornea / قرنیهٔ چشم
+~خاش	xAS PROPN Khash (city in Sistan and Baluchestan) / خاش
+~آرین	?Ariyan PROPN Arian, Aryan (name) / آرین
+~سلما	salmA PROPN Salma (woman's name) / سلما
+~مارین	mArin PROPN Marin, Marine (name) / مارین
+~ایلیا	?iliyA PROPN Ilya, Elijah (name) / ایلیا
+~خر	xar NOUN donkey / الاغ
+~جاها	jAhA NOUN places / مکان‌ها
+~پادکست	pAdkast NOUN podcast / پادکست
+~جزییات	joz?iyyAt NOUN details / ریزه‌کاری‌ها
+~اطرافیان	?atrAfiyAn NOUN entourage, the people around one / نزدیکان، دور و بری‌ها
+~شمارنده	SomArande NOUN counter / شمارشگر
+~رونده	ravande ADJ going, moving; climbing (plant); goer / حرکت‌کننده
+~زیرین	zirin ADJ lower, underlying / پایینی
+~استانداری	?ostAndAri NOUN governorate, provincial governor's office / اداره استاندار
+~دست	dast NOUN hand / دست
+~زندگی	zendegi NOUN life / زندگی
+~حمله	hamle NOUN attack / حمله
+~فرزند	farzand NOUN child, offspring / فرزند
+~بدست	bedast ADV in hand, obtained (به دست) / به‌دست
+~درست	dorost ADJ correct, right; whole / درست
+~ویلیام	viliyAm PROPN William (name) / ویلیام
+~حرفه	herfe NOUN profession, trade / حرفه
+~پیام	payAm NOUN message; also male name Payam / پیام
+~معلم	mo?allem NOUN teacher / معلم
+~بچه	baCCe NOUN child, kid / بچه
+~کیم	kim PROPN Kim (Korean surname, given name) / کیم
+~امن	?amn ADJ safe, secure / امن
+~رابین	rAbin PROPN Robin (name) / رابین
+~خسته	xaste ADJ tired / خسته
+~دستان	dastAn NOUN hands (plural of dast); Dastan (epithet of Zal) / دستان
+~عمرانی	?omrAni ADJ civil, development (construction) / عمرانی
+~آرت	?Art NOUN art (Art in names, Pop Art); Art (name) / آرت
+~پیانیست	piyAnist NOUN pianist / پیانیست
+~فیش	fiS NOUN slip, receipt; plug (electrical) / فیش
+~زامبیا	zAmbiyA PROPN Zambia / زامبیا
+~منجی	monji NOUN saviour, rescuer / منجی
+~ریگا	rigA PROPN Riga (capital of Latvia) / ریگا
+~داونی	dAvni PROPN Downey (surname) / داونی
+~درویش	darviS NOUN dervish; poor (archaic) / درویش
+~فلزی	felezi ADJ metallic, of metal / فلزی
+~جنسیت	jensiyyat NOUN gender / جنسیت
+~عنوان	?onvAn NOUN title / نام، سمت
+~توسط	tavassot ADP by, by means of / به‌دستِ
+~قرار	qarAr NOUN arrangement, agreement; being placed (in قرار دادن) / پیمان، جای‌گرفتن
+~بازی	bAzi NOUN game, play, match; acting / سرگرمی، مسابقه، نقش‌آفرینی
+~شرکت	Serkat NOUN company; taking part / بنگاه؛ همکاری در کاری
+~داشتن	dAStan NOUN to have, to own / مالک بودن
+~دادن	dAdan NOUN to give / بخشیدن
+~بودن	budan NOUN to be, to exist / وجود داشتن
+~شدن	Sodan NOUN to become; to be done (passive) / گردیدن
+~کردن	kardan NOUN to do, to make / انجام دادن
+~گرفتن	gereftan NOUN to take, to get; to catch / ستاندن، به دست آوردن
+~رفتن	raftan NOUN to go, to leave / راهی شدن
+~آمدن	?Amadan NOUN to come / به این‌جا رسیدن
+~ساختن	sAxtan NOUN to make, to build / درست کردن
+~زدن	zadan NOUN to hit; to play (an instrument) / ضربه وارد کردن، نواختن
+~گفتن	goftan NOUN to say, to tell / بیان کردن
+~توانستن	tavAnestan NOUN to be able, can / توان کاری را داشتن
+~شناختن	SenAxtan NOUN to know, to recognise / آشنا بودن
+~یافتن	yAftan NOUN to find, to obtain / پیدا کردن
+~گردیدن	gardidan NOUN to become; to turn, to go round / شدن؛ چرخیدن
+~رسیدن	residan NOUN to arrive, to reach / وارد شدن، به جایی یا چیزی دست یافتن
+~پرداختن	pardAxtan NOUN to pay; to deal with / پول دادن؛ مشغول کاری شدن
+~دریافتن	daryAftan NOUN to understand, to find out / فهمیدن
+~بردن	bordan NOUN to carry, to take away; to win / با خود رساندن؛ پیروز شدن
+~درگذشتن	dargozaStan NOUN to pass away, to die / مردن
+~برد	bord NOUN win; range / پیروزی؛ فاصله رسیدن تیر
+~بین	beyn ADP between, among / میان
+~حال	hAl NOUN state, condition; the present / وضع، اکنون
+~بیرون	birun NOUN outside / خارج
+~دارای	dArA ADJ having, possessing / صاحبِ
+~داده	dAde NOUN data; (what is) given / اطلاعات خام؛ بخشیده
+~بار	bAr NOUN load; time, occasion / محموله؛ دفعه
+~همراه	hamrAh NOUN companion; together with, along with / کسی که با دیگری است؛ به اتفاقِ
+~تنها	tanhA ADV only; alone / فقط؛ بی‌کس
+~منتشر	montaSer ADJ published, spread / پخش‌شده
+~میان	miyAn NOUN middle; among, between / وسط، بین
+~ماه	mAh NOUN month; moon / یک‌دوازدهم سال؛ قمر
+~وابسته	vAbaste ADJ dependent, affiliated / متکی، مربوط
+~طراحی	tarrAhi NOUN design, drawing / کشیدن طرح
+~اثر	?asar NOUN work (of art); effect, trace / کار هنری یا علمی؛ نتیجه، نشانه
+~باعث	bA?es NOUN cause, reason / سبب
+~نفر	nafar NOUN person (counting word) / واحد شمارش آدم
+~بیش	biS ADV more / بیشتر
+~اینکه	?inke SCONJ that, the fact that / این موضوع که
+~سطح	sath NOUN surface, level / رویه، تراز
+~یکم	yekom ADJ first / اول
+~قابل	qAbel ADJ capable, -able / شایسته، شدنی
+~وارد	vAred ADJ entered, arriving / داخل‌شده
+~اشاره	?eSAre NOUN pointing out, mention, hint / نشان دادن، یاد کردن
+~حدود	hodud NOUN about, approximately; limits, borders / تقریباً؛ مرزها
+~حد	hadd NOUN limit, extent / مرز، اندازه
+~زیادی	ziyAdi ADJ much, many (a); too much / بسیار
+~زیاد	ziyAd ADJ much, many / بسیار
+~برابر	barAbar ADJ equal; times (multiple); against, opposite / مساوی؛ چندان؛ روبه‌رو
+~اطلاعات	?ettelA?At NOUN information / آگاهی‌ها، داده‌ها
+~اطلاع	?ettelA? NOUN information, notice / خبر، آگاهی
+~کارگردانی	kArgardAni NOUN directing (a film or play) / هدایت فیلم یا نمایش
+~واقع‌شده	vAqe?Sode ADJ situated / قرارگرفته
+~واقع	vAqe? ADJ situated; real, fact / قرارگرفته؛ حقیقت
+~جام	jAm NOUN cup, trophy; pane / پیاله، نشان مسابقه؛ شیشه
+~زمانی	zamAni ADJ of time; a time when / مربوط به وقت؛ وقتی که
+~بازیگر	bAzigar NOUN actor / کسی که نقش بازی می‌کند
+~پیدا	peydA ADJ found, visible / آشکار، یافته‌شده
+~نظامی	nezAmi ADJ military; Nezami (poet) / ارتشی؛ نام شاعر
+~اجتماعی	?ejtemA?i ADJ social / مربوط به جامعه
+~مواد	mavAd NOUN materials, substances / ماده‌ها
+~دیگری	digari PRON another (one), someone else / کسی یا چیزی غیر از این
+~دیگر	digar DET other; any more / غیر از این؛ از این پس
+~معمولا	ma?mulan ADV usually / بیشتر وقت‌ها
+~گفته	gofte NOUN statement, what was said / سخن
+~سید	seyyed NOUN Seyyed (title of the Prophet's descendants) / عنوان فرزندان پیامبر
+~درگذشتگان	dargozaStegAn NOUN the deceased / مردگان
+~مدیریت	modiriyyat NOUN management / اداره کردن
+~جشنواره	jaSnvAre NOUN festival / فستیوال
+~سوی	su NOUN direction, towards / طرف
+~سو	su NOUN direction, side; eyesight / طرف؛ توان دیدن
+~خواننده	xAnande NOUN singer; reader / آوازخوان؛ کسی که می‌خواند
+~ویژه	viZe ADJ special / خاص
+~مقابل	moqAbel ADJ opposite, facing / روبه‌رو
+~المپیک	?olampik PROPN the Olympics / بازی‌های جهانی ورزشی
+~قهرمانی	qahremAni NOUN championship; heroism / مقام اول؛ دلاوری
+~هوایی	havAyi ADJ aerial, of air / مربوط به هوا
+~مثال	mesAl NOUN example / نمونه
+~علت	?ellat NOUN cause, reason / سبب
+~برتر	bartar ADJ superior, better / بالاتر
+~اقتصادی	?eqtesAdi ADJ economic / مربوط به اقتصاد
+~اقتصاد	?eqtesAd NOUN economy, economics / دانش یا وضع تولید و مصرف
+~هنگام	hengAm NOUN time, moment / وقت
+~هنگامی	hengAmi NOUN (at) a time, when / وقتی
+~سایر	sAyer DET the other, the rest of / دیگر
+~شوروی	Sowravi PROPN the Soviet Union, Soviet / کشور پیشین
+~زمینه	zamine NOUN field, background, ground / بستر، موضوع
+~شرایط	SarAyet NOUN conditions, circumstances / وضعیت، شرط‌ها
+~ویدئویی	vide?oyi ADJ of video / مربوط به فیلم ضبط‌شده
+~دانش‌آموختگان	dAneSAmuxtegAn NOUN graduates / فارغ‌التحصیلان
+~ابتدا	?ebtedA NOUN beginning, at first / آغاز
+~میزان	mizAn NOUN amount, extent; scales / اندازه؛ ترازو
+~پخش	paxS NOUN broadcasting, distribution; spread / رساندن به همه جا
+~رشته	reSte NOUN field (of study), discipline; string, thread / شاخه درس یا ورزش؛ نخ
+~طرح	tarh NOUN plan, design, project / نقشه
+~خان	xAn NOUN Khan (title), Mr / لقب بزرگان
+~پانویس	pAnevis NOUN footnote / یادداشت پایین صفحه
+~وقتی	vaqti SCONJ when / زمانی که
+~وقت	vaqt NOUN time / زمان
+~خدمات	xadamAt NOUN services / کارهایی که برای دیگران می‌کنند
+~بخشی	baxSi NOUN a part, partly / یک قسمت
+~امور	?omur NOUN affairs, matters / کارها
+~وزیر	vazir NOUN minister / عضو کابینه
+~جوایز	javAyez NOUN prizes, awards / جایزه‌ها
+~موارد	mavAred NOUN cases, instances / موردها
+~انواع	?anvA? NOUN kinds, types / نوع‌ها
+~تخیلی	taxayyoli ADJ fictional, imaginary / ساختهٔ خیال
+~منظور	manzur NOUN purpose, what is meant / هدف، مقصود
+~امپراتوری	?emperAturi NOUN empire / کشور زیر فرمان امپراتور
+~استاد	?ostAd NOUN professor, master / آموزگار دانشگاه، ماهر
+~نور	nur NOUN light / روشنایی
+~عهده	?ohde NOUN responsibility, charge / مسئولیت
+~تحصیل	tahsil NOUN study, education / درس خواندن
+~دیده	dide NOUN (what is) seen; eye / مشاهده‌شده؛ چشم
+~گذشته	gozaSte ADJ past, last / پیشین
+~پایین	pAyin ADV down, below / زیر، مقابل بالا
+~آلمانی	?AlmAni ADJ German / اهل آلمان
+~فرانسوی	farAnsavi ADJ French / اهل فرانسه
+~آمریکایی	?AmrikAyi ADJ American / اهل آمریکا
+~حفظ	hefz NOUN preservation, keeping; memorising / نگه‌داری؛ به خاطر سپردن
+~تمامی	tamAmi NOUN all, the whole / همه
+~انتشارات	?enteSArAt NOUN publishing house, publications / بنگاه چاپ کتاب
+~انتشار	?enteSAr NOUN publication, spreading / پخش
+~دسامبر	desAmbr PROPN December / ماه دوازدهم میلادی
+~ژانویه	ZAnviye PROPN January / ماه اول میلادی
+~روستا	rustA NOUN village / ده
+~ساله	sAle ADJ -year-old, of … years / دارای سنِ
+~سپاه	sepAh NOUN army, corps; the IRGC / لشکر
+~موجب	mowjeb NOUN cause / سبب
+~یهودیان	yahudiyAn NOUN Jews / پیروان دین یهود
+~درون	darun NOUN inside, interior / داخل
+~اوایل	?avAyel NOUN the beginning, early (days of) / آغاز
+~بیشتری	biStari ADJ more / افزون‌تر
+~مقام	maqAm NOUN rank, position; official / رتبه، مرتبه
+~تحقیقات	tahqiqAt NOUN research, investigations / پژوهش‌ها
+~خارج	xArej NOUN outside; abroad / بیرون
+~علاوه	?alAve NOUN addition (علاوه بر: besides) / افزون
+~حضور	hozur NOUN presence / بودن در جایی
+~زاده	zAde NOUN offspring, -zadeh in names; born / فرزند
+~سر	sar NOUN head; top, end; at, over / کله، نوک
+~حرفه‌ای	herfe?i ADJ professional / ماهر، غیر آماتور
+~آمار	?AmAr NOUN statistics / عددهای گردآوری‌شده
+~طی	tey ADP during / در مدتِ
+~بن	bon NOUN root, base; voucher / ریشه؛ کوپن
+~بن	ben NOUN son of (Arabic names) / پسرِ
+~آذر	?Azar PROPN Azar (month; name) / ماه نهم سال
+~بعد	ba?d ADV after, then / پس
+~پی	pey NOUN foundation; after, pursuit / شالوده؛ دنبال
+~کنار	kenAr NOUN side, beside / پهلو
+~گونه	gune NOUN kind, species; cheek / نوع؛ لپ
+~دستگاه	dastgAh NOUN machine, device, apparatus / وسیله، ماشین
+~عالی	?Ali ADJ excellent, supreme / بسیار خوب، والا
+~خاطر	xAter NOUN mind, memory; sake (به خاطرِ) / ذهن، یاد
+~چندین	Candin DET several / چند تا
+~محیط	mohit NOUN environment, surroundings / پیرامون
+~هیئت	hey?at NOUN board, delegation, committee / گروه نمایندگان
+~جمعیت	jam?iyyat NOUN population; crowd; society / شمار مردم؛ گروه
+~نزدیک	nazdik ADJ near, close / نه دور
+~حاضر	hAzer ADJ present; ready / موجود، آماده
+~فراهم	farAham ADJ provided, gathered / آماده
+~مناسب	monAseb ADJ suitable, appropriate / درخور
+~عربی	?arabi ADJ Arabic, Arab / زبان عرب‌ها
+~مربیان	morabbiyAn NOUN coaches, trainers / آموزش‌دهندگان ورزش
+~عملکرد	?amalkard NOUN performance, functioning / نحوه کار کردن
+~مدتی	moddati NOUN a while, some time / زمانی کوتاه یا بلند
+~گروهی	goruhi NOUN a group; collective / چند نفر؛ جمعی
+~شرح	Sarh NOUN description, account / توضیح
+~دسته	daste NOUN group, category; handle / گروه؛ جای گرفتن با دست
+~بسته	baste ADJ closed; package / نه باز؛ چیز پیچیده
+~سبز	sabz ADJ green / رنگ برگ
+~نظام	nezAm NOUN system, order; the military / سامان، ارتش
+~اضافه	?ezAfe NOUN addition, extra / افزوده
+~ظاهر	zAher NOUN appearance, outside / نمای بیرونی
+~اکشن	?akSen ADJ action (film) / فیلم پرتحرک
+~محسوب	mahsub ADJ counted, considered / به‌شمارآمده
+~حاصل	hAsel NOUN result, product / نتیجه
+~آموزشی	?AmuzeSi ADJ educational / مربوط به آموزش
+~سرانجام	sarAnjAm ADV finally, in the end / در پایان
+~مشکلات	moSkelAt NOUN problems, difficulties / دشواری‌ها
+~مشکل	moSkel NOUN problem, difficulty; difficult / دشواری؛ سخت
+~به‌عنوان	be?onvAn ADP as, in the role of / در مقامِ
+~اساسی	?asAsi ADJ basic, fundamental / پایه‌ای
+~رباتیک	robAtik NOUN robotics / دانش ساخت ربات
+~روحانی	rowhAni ADJ clerical, spiritual; cleric; Rouhani / مربوط به دین و روح؛ نام خانوادگی
+~عثمانی	?osmAni PROPN Ottoman / دولت پیشین ترکیه
+~دسترسی	dastresi NOUN access / توان رسیدن به چیزی
+~استاندارد	?estAndArd NOUN standard / معیار
+~آبی	?Abi ADJ blue; of water / رنگ آسمان؛ مربوط به آب
+~صنایع	sanAye? NOUN industries / صنعت‌ها
+~منتقدان	montaqedAn NOUN critics / نقدکنندگان
+~حداقل	hadde?aqal ADV at least, minimum / دست‌کم
+~آینده	?Ayande NOUN future / زمان پیش رو
+~قیمت	qeymat NOUN price / بها
+~نیمه	nime NOUN half, middle / نصف
+~دچار	doCAr ADJ afflicted by, suffering / گرفتار
+~فرماندهی	farmAndehi NOUN command, leadership / هدایت سپاه
+~مجموع	majmu? NOUN total, sum / روی‌هم‌رفته
+~توانایی	tavAnAyi NOUN ability / قدرت انجام کار
+~فنی	fanni ADJ technical / مربوط به فن
+~فردی	fardi ADJ individual; a person / شخصی؛ یک نفر
+~باستان	bAstAn NOUN ancient times, antiquity / روزگار کهن
+~ورودی	vorudi NOUN entrance, input / جای داخل شدن
+~خورشید	xorSid NOUN sun / آفتاب
+~پایگاه	pAygAh NOUN base, station / مرکز
+~پیوست	peyvast NOUN attachment, appendix / ضمیمه
+~مختلفی	moxtalefi ADJ various, different / گوناگون
+~ناشی	nASi ADJ resulting (from); inexperienced / به‌وجودآمده از؛ ناوارد
+~نگهداری	negahdAri NOUN keeping, maintenance / حفظ
+~مهم‌ترین	mohemtarin ADJ most important / پراهمیت‌ترین
+~سینما	sinemA NOUN cinema / هنر فیلم‌سازی
+~خصوص	xosus NOUN regard (در خصوص: about) / باره
+~نزدیکی	nazdiki NOUN nearness, vicinity / کمی فاصله
+~پیشین	piSin ADJ former, previous / قبلی
+~شناسایی	SenAsAyi NOUN identification, recognition / پی بردن به هویت
+~طولانی	tulAni ADJ long / دراز
+~گیاه	giyAh NOUN plant / رستنی
+~گیاهان	giyAhAn NOUN plants / رستنی‌ها
+~فیلمی	filmi NOUN a film / یک فیلم
+~کارشناسی	kArSenAsi NOUN bachelor's degree; expert work / دوره لیسانس
+~عباس	?abbAs PROPN Abbas / نام مردانه
+~مدرن	modern ADJ modern / امروزی
+~دیوید	deyvid PROPN David / نام مردانه
+~آنکه	?Anke PRON the one who / کسی که
+~اجرایی	?ejrAyi ADJ executive / مربوط به اجرا
+~عبارتند	?ebAratand NOUN (they) are, consist (of) / چنین‌اند
+~استادان	?ostAdAn NOUN professors, masters / آموزگاران دانشگاه
+~بهره	bahre NOUN benefit, share; interest (bank) / سود
+~دیدار	didAr NOUN meeting, visit / ملاقات
+~بزرگترین	bozorgtarin ADJ biggest, greatest / بیش از همه بزرگ
+~جوانان	javAnAn NOUN young people / افراد کم‌سن
+~نرم‌افزار	narmafzAr NOUN software / برنامه رایانه
+~مفهوم	mafhum NOUN concept, meaning / معنا
+~به‌شمار	beSomAr ADV (به شمار رفتن) to be counted as / به حساب
+~دار	dAr NOUN gallows; tree; house of / چوبه اعدام؛ درخت؛ خانه
+~ترانه	tarAne NOUN song; Taraneh (name) / آواز
+~پرورش	parvareS NOUN raising, training, breeding / بزرگ کردن، تربیت
+~سخت	saxt ADJ hard, difficult / سفت، دشوار
+~سلطنتی	saltanati ADJ royal / مربوط به شاه
+~تک	tak ADJ single, sole / یگانه
+~مایکل	mAykel PROPN Michael / نام مردانه
+~اهداف	?ahdAf NOUN goals, targets / هدف‌ها
+~کننده	konande NOUN doer, -er / انجام‌دهنده
+~فدرال	federAl ADJ federal / مربوط به حکومت چندایالتی
+~بیمار	bimAr NOUN patient; ill / ناخوش
+~براساس	barAsAs ADP based on / بر پایهٔ
+~رخ	rox NOUN face; (رخ دادن) to happen; rook / چهره
+~جستارها	jostArhA NOUN topics, essays / مطلب‌ها
+~کاری	kAri NOUN a work; of work; effective / یک عمل؛ مؤثر
+~کارگردان	kArgardAn NOUN director (film, theatre) / هدایت‌کننده فیلم
+~تا	tA ADP until, up to; than; unit / به پایان زمانی یا جایی؛ عدد
+~تنظیم	tanzim NOUN adjusting, setting; arrangement / مرتب کردن
+~شکل	Sekl NOUN shape, form / ریخت
+~اس	?es NOUN letter S; text message / نام حرف انگلیسی؛ پیام
+~ناوگان	nAvgAn NOUN fleet / کشتی‌ها یا خودروهای یک سازمان
+~ولایت	velAyat NOUN guardianship, rule; province / سرپرستی، استان
+~ضبط	zabt NOUN recording; confiscation / ثبت صدا؛ توقیف
+~بالاتر	bAlAtar ADJ higher, above / بلندتر
+~برنامه‌ریزی	barnAmerizi NOUN planning / تعیین کارها از پیش
+~راک	rAk NOUN rock (music) / سبکی در موسیقی
+~سیاستمداران	siyAsatmadArAn NOUN politicians / اهل سیاست
+~توابع	tavAbe? NOUN dependencies, surrounding places; functions / پیرامون یک شهر؛ تابع‌ها
+~کالج	kAlej NOUN college / مدرسه عالی
+~ابن	?ebn NOUN son of / پسرِ
+~دانشمندان	dAneSmandAn NOUN scientists, scholars / عالمان
+~دانشمند	dAneSmand NOUN scientist, scholar / عالم
+~دریا	daryA NOUN sea; Darya (name) / آب پهناور شور
+~زده	zade ADJ struck, hit; affected / ضربه‌خورده
+~راست	rAst ADJ right; true; straight / مقابل چپ؛ درست
+~اوراق	?owrAq NOUN papers, sheets, bonds / برگه‌ها
+~اقتباس	?eqtebAs NOUN adaptation / گرفتن از اثر دیگری
+~برگزاری	bargozAri NOUN holding (an event) / انجام مراسم
+~جا	jA NOUN place / مکان
+~قرمز	qermez ADJ red / سرخ
+~بازیگری	bAzigari NOUN acting / حرفه نقش‌آفرینی
+~غذایی	qazAyi ADJ of food, nutritional / مربوط به غذا
+~جمع‌آوری	jam?Avari NOUN gathering, collecting / گرد آوردن
+~بازسازی	bAzsAzi NOUN reconstruction / از نو ساختن
+~جنایی	jenAyi ADJ criminal, crime (film) / مربوط به جرم
+~باب	bAb NOUN chapter, gate; the Báb; Bob / فصل کتاب، در
+~شهید	Sahid NOUN martyr / کشته‌شده در راه دین
+~نوری	nuri ADJ of light; Nouri (surname) / مربوط به نور
+~پژوهشی	paZuheSi ADJ of research / مربوط به پژوهش
+~واشینگتن	vASington PROPN Washington / پایتخت آمریکا
+~تهیه‌کننده	tahiyekonande NOUN producer / مدیر ساخت فیلم
+~تهیه‌کنندگان	tahiyekonandegAn NOUN producers / مدیران ساخت فیلم
+~تهیه‌کنندگی	tahiyekonandegi NOUN producing (of a film) / کار تهیه‌کننده
+~شهرداری	SahrdAri NOUN municipality, city hall / اداره شهر
+~دانشجویان	dAneSjuyAn NOUN university students / شاگردان دانشگاه
+~دانشجو	dAneSju NOUN university student / شاگرد دانشگاه
+~تازه	tAze ADJ fresh, new; just now / نو؛ همین حالا
+~تخصصی	taxassosi ADJ specialised / مربوط به یک رشته ویژه
+~سیتی	siti PROPN City (in names) / شهر، در نام‌ها
+~ایفا	?ifA NOUN playing (a role), fulfilling / انجام دادن
+~کشیده	keSide ADJ long, drawn; slap / دراز؛ سیلی
+~برنامه‌نویسی	barnAmenevisi NOUN programming / نوشتن برنامه رایانه
+~امنیتی	?amniyyati ADJ of security / مربوط به امنیت
+~خانم	xAnom NOUN lady, Mrs / زن
+~پهلوی	pahlavi PROPN Pahlavi (dynasty, language) / سلسله و زبان
+~خطوط	xotut NOUN lines / خط‌ها
+~گشتن	gaStan NOUN to turn, to become; to search, to wander / شدن، چرخیدن؛ جست‌وجو کردن
+~بندی	bandi NOUN tying, -ing (in compounds); prisoner / بستن؛ زندانی
+~اسناد	?asnAd NOUN documents / سندها
+~دریافت‌کنندگان	daryAftkonandegAn NOUN recipients / گیرندگان
+~رمانتیک	romAntik ADJ romantic / عاشقانه
+~رسیده	reside ADJ arrived; ripe / آمده؛ پخته
+~کمپانی	kompAni NOUN company / شرکت
+~برگزیده	bargozide ADJ chosen, selected / انتخاب‌شده
+~امید	?omid NOUN hope; Omid (name) / آرزو
+~نواحی	navAhi NOUN regions, areas / منطقه‌ها
+~دهنده	dahande NOUN giver, -ing / کسی که می‌دهد
+~توجهی	tavajjohi NOUN attention (قابل توجهی: considerable) / دقت
+~راهی	rAhi ADJ setting out, on the way; a way / روانه
+~هنرمند	honarmand NOUN artist / اهل هنر
+~فیلم‌نامه‌نویسان	filmnAmenevisAn NOUN screenwriters / نویسندگان متن فیلم
+~حقوقی	hoquqi ADJ legal / مربوط به قانون
+~خانگی	xAnegi ADJ home-made, domestic / مربوط به خانه
+~ابتدایی	?ebtedAyi ADJ elementary, primary / آغازین
+~گراف	gerAf NOUN graph / نمودار
+~درمانی	darmAni ADJ therapeutic / مربوط به درمان
+~ماجراجویی	mAjarAjuyi NOUN adventure / دنبال ماجرا رفتن
+~کمدین	komediyan NOUN comedian / بازیگر خنده‌دار
+~خوانده	xAnde ADJ read, called; defendant / خوانده‌شده
+~اندازه‌گیری	?andAzegiri NOUN measurement / تعیین اندازه
+~ریچارد	riCArd PROPN Richard / نام مردانه
+~ادوارد	?edvArd PROPN Edward / نام مردانه
+~پیش‌بینی	piSbini NOUN prediction, forecast / گفتن آینده
+~میانه	miyAne NOUN middle, moderate; Mianeh (city) / وسط
+~مدیره	modire ADJ managing (هیئت مدیره: board of directors) / اداره‌کننده
+~اداری	?edAri ADJ administrative, of the office / مربوط به اداره
+~ویندوز	vindoz PROPN Windows / سیستم‌عامل
+~بزرگتر	bozorgtar ADJ bigger, older / بزرگ‌تر از دیگری
+~پایانی	pAyAni ADJ final / آخری
+~مدارس	madAres NOUN schools / مدرسه‌ها
+~نایب	nAyeb NOUN deputy, vice- / جانشین
+~مانده	mAnde ADJ remaining, left / باقی
+~اعداد	?a?dAd NOUN numbers / عددها
+~جزایر	jazAyer NOUN islands / جزیره‌ها
+~موزیکال	muzikAl ADJ musical / همراه موسیقی
+~دلایل	dalAyel NOUN reasons / دلیل‌ها
+~خبری	xabari ADJ of news / مربوط به خبر
+~راه‌اندازی	rAhAndAzi NOUN launching, setting up / به کار انداختن
+~دلهره‌آور	delhore?Avar ADJ thrilling, suspense / ترس‌آور
+~حسابداری	hesAbdAri NOUN accounting / کار حسابدار
+~تألیف	ta?lif NOUN writing, compiling (a book) / نوشتن کتاب
+~فیلم‌برداری	filmbardAri NOUN filming / ضبط فیلم
+~فیلمبرداری	filmbardAri NOUN filming / ضبط فیلم
+~صورتی	surati ADJ pink; facial / رنگ گل محمدی
+~دختران	doxtarAn NOUN girls, daughters / دخترها
+~سنگین	sangin ADJ heavy / پروزن
+~ستاد	setAd NOUN headquarters / مرکز فرماندهی
+~میشیگان	miSigAn PROPN Michigan / ایالتی در آمریکا
+~سازنده	sAzande NOUN maker, builder; constructive / کسی که می‌سازد
+~سازندگان	sAzandegAn NOUN makers, builders / سازنده‌ها
+~فرهیخته	farhixte ADJ cultured, educated / بافرهنگ
+~نشست	neSast NOUN meeting, session / جلسه
+~گذشت	gozaSt NOUN forgiveness; passage / بخشش؛ سپری شدن
+~راندمان	rAndemAn NOUN efficiency / بازده
+~ژول	Zul PROPN Jules; joule / نام فرانسوی؛ واحد انرژی
+~ترکان	tarkAn PROPN Tarkan (Turkic title, name) / لقب ترکی
+~گودال	gowdAl NOUN pit, hollow / چاله
+~رستاخیز	rastAxiz NOUN resurrection / قیامت
+~پرتره	portere NOUN portrait / چهره‌نگاره
+~آخرالزمان	?AxerozzamAn NOUN the end of time / پایان جهان
+~نسخ	nosax NOUN copies, manuscripts / نسخه‌ها
+~الف	?alef NOUN letter alef / نام حرف ا
+~کشتی‌سازی	keStisAzi NOUN shipbuilding / ساختن کشتی
+~حجر	hajar NOUN stone (Arabic) / سنگ
+~برتری	bartari NOUN superiority, advantage / بالاتر بودن
+~عمران	?omrAn NOUN civil development, construction; Imran / آبادانی
+~صداگذاری	sedAgozAri NOUN sound editing / گذاشتن صدا روی فیلم
+~جهنمی	jahannami ADJ hellish, infernal / مربوط به جهنم
+~نامنظم	nAmonazzam ADJ irregular, untidy / بی‌نظم
+~متکی	mottaki ADJ relying on, dependent / وابسته
+~آماتور	?AmAtor NOUN amateur / غیرحرفه‌ای
+~جانبه	jAnebe ADJ -sided (همه‌جانبه: all-sided)
+~آلیس	?Alis PROPN Alice
+~آدامز	?AdAmz PROPN Adams
+~کتابشناسی	ketAbSenAsi NOUN bibliography / فهرست کتاب‌ها
+~بیسائو	bisA?o PROPN Bissau
+~فیوز	fiyuz NOUN fuse / قطع‌کنندهٔ برق
+~تاپ	tAp NOUN top (clothing); top / لباس بی‌آستین
+~روبل	rubl NOUN rouble / پول روسیه
+~بته	bote NOUN bush, shrub / بوته
+~آبراهام	?AbrAhAm PROPN Abraham
+~تابلوهای	tAblohA NOUN paintings, signs / نقاشی‌ها و تخته‌ها
+~می‌توان	mitavAn AUX one can, it is possible to
+~ژان	ZAn PROPN Jean
+~گردشگری	gardeSgari NOUN tourism
+~علائم	?alA?em NOUN signs, symptoms
+~رمان‌نویسان	romAnnevisAn NOUN novelists
+~شیکاگو	SikAgo PROPN Chicago
+~فاز	fAz NOUN phase
+~هسته	haste NOUN core, nucleus; stone of a fruit
+~مالکیت	mAlekiyyat NOUN ownership
+~صبح	sobh NOUN morning
+~کارکنان	kArkonAn NOUN staff, employees
+~مدال‌آوران	medAlAvarAn NOUN medallists
+~طبقه‌بندی	tabaqebandi NOUN classification
+~کارل	kArl PROPN Carl, Karl
+~هوانوردی	havAnavardi NOUN aviation
+~تصور	tasavvor NOUN imagination, idea
+~مبنی	mabni ADJ based (مبنی بر: to the effect that)
+~تام	tAmm ADJ complete, full; Tom
+~محمدعلی	mohammad?ali PROPN Mohammad-Ali
+~ذرات	zarrAt NOUN particles
+~مسکونی	maskuni ADJ residential, inhabited
+~کنون	konun ADV now
+~ناشر	nASer NOUN publisher
+~نوبل	nobel PROPN Nobel
+~مقادیر	maqAdir NOUN amounts, values
+~برعهده	bar?ohde ADV in the charge of (بر عهده)
+~ابعاد	?ab?Ad NOUN dimensions
+~جرج	jorj PROPN George
+~وقوع	voqu? NOUN occurrence
+~بهادار	bahAdAr ADJ valuable (اوراق بهادار: securities)
+~انتها	?entehA NOUN end
+~کنفرانس	konferAns NOUN conference
+~تغذیه	taqziye NOUN nutrition, feeding
+~عدالت	?edAlat NOUN justice
+~تشویق	taSviq NOUN encouragement
+~تک‌آهنگ	takAhang NOUN single (song)
+~تک‌آهنگ‌های	takAhanghA NOUN singles (songs)
+~عایق	?Ayeq NOUN insulator, insulating
+~گرافیک	gerAfik NOUN graphics
+~کارگران	kArgarAn NOUN workers
+~مهیج	mohayyej ADJ exciting, thriller
+~ایکس	?iks NOUN letter X
+~ژانر	ZAnr NOUN genre
+~شهروندان	SahrvandAn NOUN citizens
+~تهویه	tahviye NOUN ventilation
+~الکساندر	?AleksAnder PROPN Alexander
+~گرچه	garCe CCONJ although
+~نمایشنامه	nemAyeSnAme NOUN play (theatre)
+~ماساچوست	mAsACoset PROPN Massachusetts
+~مارول	mArvel PROPN Marvel
+~واگذار	vAgozAr ADJ handed over, assigned
+~مغناطیسی	meqnAtisi ADJ magnetic
+~کاپیتان	kApitAn NOUN captain
+~اهدا	?ehdA NOUN donation, awarding
+~دموکرات	demokrAt ADJ democrat, Democratic
+~نامگذاری	nAmgozAri NOUN naming
+~خواص	xavAss NOUN properties, qualities
+~اوقات	?owqAt NOUN times
+~تجدید	tajdid NOUN renewal
+~آیین	?Ayin NOUN rite, ceremony, creed
+~ریاست‌جمهوری	riyAsatjomhuri NOUN presidency
+~ناصر	nAser PROPN Naser
+~پلی‌استیشن	peli?esteySen PROPN PlayStation
+~به‌صورت	besurat ADP in the form of
+~پیاده‌سازی	piyAdesAzi NOUN implementation
+~افتتاح	?eftetAh NOUN opening, inauguration
+~کارآفرینان	kArAfarinAn NOUN entrepreneurs
+~کارآفرینی	kArAfarini NOUN entrepreneurship
+~موزیک	muzik NOUN music
+~هادی	hAdi PROPN Hadi; guide, conductor
+~لوئیس	lu?is PROPN Louis, Lewis
+~دبلیو	dabelyu NOUN letter W
+~بهره‌برداری	bahrebardAri NOUN exploitation, putting to use
+~مفاهیم	mafAhim NOUN concepts
+~دستیابی	dastyAbi NOUN achieving, access
+~ولز	velz PROPN Wales; Welles
+~پروفسور	porofosor NOUN professor
+~فاکس	fAks PROPN Fox
+~حروف	horuf NOUN letters
+~فانتزی	fAntezi NOUN fantasy
+~جورج	jorj PROPN George
+~هاروارد	hArvArd PROPN Harvard
+~جواد	javAd PROPN Javad
+~سوابق	savAbeq NOUN records, background
+~اضافی	?ezAfi ADJ extra, additional
+~پرسپولیس	perspolis PROPN Persepolis
+~خیال‌پردازی	xiyAlpardAzi NOUN fantasy, daydreaming
+~پروتکل	porotokol NOUN protocol
+~کریس	keris PROPN Chris
+~ویرجینیا	virjiniyA PROPN Virginia
+~کمیک	komik NOUN comic
+~جونز	jonz PROPN Jones
+~کریستین	keristiyan PROPN Christian
+~طایفه	tAyefe NOUN clan, tribe
+~مزایا	mazAyA NOUN advantages, benefits
+~برگرفته	bargerefte ADJ taken from, derived
+~منافع	manAfe? NOUN interests, benefits
+~کوانتومی	kovAntomi ADJ quantum
+~منتخب	montaxab ADJ elected, selected
+~ترجیح	tarjih NOUN preference
+~الیزابت	?elizAbet PROPN Elizabeth
+~زیست‌محیطی	zistmohiti ADJ environmental
+~انفجار	?enfejAr NOUN explosion
+~افشار	?afSAr PROPN Afshar
+~تومان	tumAn NOUN toman (ten rials)
+~مشاهیر	maSAhir NOUN famous people
+~موسوی	musavi PROPN Mousavi
+~جماهیر	jamAhir NOUN republics (اتحاد جماهیر شوروی: USSR)
+~نمی‌توان	nemitavAn AUX one cannot
+~اسمیت	?esmit PROPN Smith
+~مدیرعامل	modir?Amel NOUN managing director, CEO
+~وارنر	vArner PROPN Warner
+~اعطا	?e?tA NOUN granting, awarding
+~طباطبایی	tabAtabAyi PROPN Tabatabaei
+~اجزا	?ajzA NOUN components, parts
+~دیزنی	dizni PROPN Disney
+~تنوع	tanavvo? NOUN variety, diversity
+~زیست‌شناسی	zistSenAsi NOUN biology
+~محبوبیت	mahbubiyyat NOUN popularity
+~مونیخ	munix PROPN Munich
+~احزاب	?ahzAb NOUN parties
+~هرگونه	hargune DET any kind of
+~جمهور	jomhur NOUN republic, the people (رئیس جمهور: president)
+~ساعات	sA?At NOUN hours
+~نیشابور	neySAbur PROPN Nishapur
+~بازیابی	bAzyAbi NOUN recovery, retrieval
+~رساله	resAle NOUN treatise, thesis
+~مشروطه	maSrute NOUN constitutional (movement)
+~خانوار	xAnevAr NOUN household
+~بعنوان	be?onvAn ADP as, in the role of
+~محلول	mahlul NOUN solution (chemistry); soluble
+~ضریب	zarib NOUN coefficient
+~علامه	?allAme NOUN great scholar, Allameh
+~دی‌سی	disi PROPN DC
+~انفرادی	?enferAdi ADJ individual, solitary
+~کاندیدا	kAndidA NOUN candidate
+~علاقه‌مند	?alAqemand ADJ interested
+~جانسون	jAnson PROPN Johnson
+~بتمن	batman PROPN Batman
+~آرتور	?Artur PROPN Arthur
+~فلسفی	falsafi ADJ philosophical
+~حالیکه	hAlike CCONJ while (در حالی که)
+~به‌دست	bedast ADV by; (به دست آوردن) to obtain
+~خاک‌سپاری‌ها	xAksepArihA NOUN burials
+~بزرگراه	bozorgrAh NOUN motorway
+~جناح	jenAh NOUN wing, faction
+~شبیه‌سازی	SabihsAzi NOUN simulation; cloning
+~سیگنال	signAl NOUN signal
+~گردآوری	gerdAvari NOUN collection, compiling
+~هیتلر	hitler PROPN Hitler
+~معکوس	ma?kus ADJ reverse, inverse
+~فورد	ford PROPN Ford
+~مطالب	matAleb NOUN contents, matters, writings
+~بیلبورد	bilbord NOUN billboard; Billboard
+~اقتصاددانان	?eqtesAddAnAn NOUN economists
+~استیو	?estiv PROPN Steve
+~پیاده‌نظام	piyAdenezAm NOUN infantry
+~غیرنظامی	qeyrenezAmi ADJ civilian
+~شهردار	SahrdAr NOUN mayor
+~تولیدکننده	towlidkonande NOUN producer, manufacturer
+~تولیدکنندگان	towlidkonandegAn NOUN producers, manufacturers
+~تابعیت	tAbe?iyyat NOUN citizenship, nationality
+~چارلی	CArli PROPN Charlie
+~تفکر	tafakkor NOUN thinking, thought
+~منصور	mansur PROPN Mansour
+~بهینه‌سازی	behinesAzi NOUN optimisation
+~تثبیت	tasbit NOUN stabilisation
+~لوح	lowh NOUN tablet, plaque
+~پروتئین	perote?in NOUN protein
+~تصمیم‌گیری	tasmimgiri NOUN decision-making
+~فرکانس	ferekAns NOUN frequency
+~بیزانس	bizAns PROPN Byzantium
+~معرفی‌شده	mo?arrefiSode ADJ introduced
+~ویکتوریا	viktoriyA PROPN Victoria
+~دسته‌بندی	dastebandi NOUN grouping, categorisation
+~ترامپ	terAmp PROPN Trump
+~این‌که	?inke SCONJ that, the fact that
+~ذخیره‌سازی	zaxiresAzi NOUN storage
+~محمدحسین	mohammadhoseyn PROPN Mohammad-Hossein
+~سه‌گانه	segAne ADJ threefold, trilogy
+~یانگ	yAng PROPN Young, Yang
+~استراتژیک	?esterAteZik ADJ strategic
+~هال	hAl NOUN hall; Hall
+~رتبه‌بندی	rotbebandi NOUN ranking
+~فرانسیس	ferAnsis PROPN Francis
+~دونالد	donAld PROPN Donald
+~رینگ	ring NOUN ring (boxing); wheel rim
+~تأثیرگذار	tAsayregzza?rre ADJ influential, effective
+~کمبریج	kembrij PROPN Cambridge
+~جکسون	jakson PROPN Jackson
+~ویکتور	viktor PROPN Victor
+~آکسفورد	?Aksford PROPN Oxford
+~به‌ویژه	beviZe ADV especially
+~به‌طوری‌که	betowrike CCONJ so that
+~مهرداد	mehrdAd PROPN Mehrdad
+~بروجرد	borujerd PROPN Borujerd
+~مرا	marA PRON me
+~مجزا	mojazzA ADJ separate
+~سناتور	senAtor NOUN senator
+~متفقین	mottafeqin NOUN the Allies
+~هکتار	hektAr NOUN hectare
+~نمایشنامه‌نویسان	nemAyeSnAmenevisAn NOUN playwrights
+~به‌کارگیری	bekArgiri NOUN employing, use
+~عقاید	?aqAyed NOUN beliefs
+~منحنی	monhani NOUN curve
+~بنابر	banAbar ADP according to
+~آنالیز	?AnAliz NOUN analysis
+~قوه	qovve NOUN force, power; branch of government
+~دنیل	daniyel PROPN Daniel
+~مستعار	mosta?Ar ADJ pseudonymous, borrowed (نام مستعار: pen name)
+~گرافیکی	gerAfiki ADJ graphic
+~تماشاگران	tamASAgarAn NOUN spectators
+~میلر	miler PROPN Miller
+~اینگونه	?ingune ADV in this way
+~وسترن	vestern ADJ western (film)
+~ماتریس	mAtris NOUN matrix
+~ایرلندی‌تبار	?irlanditabAr ADJ of Irish descent
+~شهروند	Sahrvand NOUN citizen
+~تصفیه	tasfiye NOUN refining, purification
+~قواعد	qavA?ed NOUN rules
+~دروس	dorus NOUN lessons, courses
+~استحکام	?estehkAm NOUN strength, firmness
+~عهده‌دار	?ohdedAr ADJ in charge of
+~هواداران	havAdArAn NOUN fans, supporters
+~چراکه	CerAke CCONJ because
+~غیرفعال	qeyrefa?Al ADJ inactive
+~نا	nA NOUN strength, vigour; un-
+~غلظت	qelzat NOUN concentration, thickness
+~ذیل	zeyl NOUN below, the following
+~آلفرد	?Alfered PROPN Alfred
+~بیانگر	bayAngar ADJ expressing, indicating
+~حسب	hasb NOUN accordance (بر حسب: in terms of)
+~قبایل	qabAyel NOUN tribes
+~بروس	beros PROPN Bruce
+~زنجیره‌ای	zanjire?i ADJ chain, serial
+~بنیانگذار	bonyAngozAr NOUN founder
+~داگلاس	dAglAs PROPN Douglas
+~فیلم‌نامه‌نویس	filmnAmenevis NOUN screenwriter
+~اکسید	?oksid NOUN oxide
+~دیویس	divis PROPN Davis
+~روان‌شناختی	ravAnSenAxti ADJ psychological
+~آنتن	?Anten NOUN antenna
+~بیهوشی	bihuSi NOUN anaesthesia, unconsciousness
+~سخنگو	soxangu NOUN spokesperson
+~حسابرسی	hesAbresi NOUN auditing
+~دبیرکل	dabirekoll NOUN secretary general
+~عناوین	?anAvin NOUN titles
+~انقراض	?enqerAz NOUN extinction
+~محافظ	mohAfez NOUN protector, guard
+~رویال	royAl ADJ royal
+~جونیور	juniyor ADJ junior
+~پربیننده	porbinande ADJ most watched
+~ماهنامه	mAhnAme NOUN monthly (magazine)
+~گرامر	gerAmer NOUN grammar
+~نادرست	nAdorost ADJ incorrect, false
+~نادیده	nAdide ADJ unseen (نادیده گرفتن: to ignore)
+~مارشال	mArSAl NOUN marshal
+~به‌کار	bekAr ADV in use (به کار بردن: to use)
+~آموزان	?AmuzAn NOUN learners (in دانش‌آموزان)
+~اتومبیل	?otomobil NOUN car
+~الیاف	?alyAf NOUN fibres
+~آتش‌سوزی	?AtaSsuzi NOUN fire, blaze
+~افزون	?afzun ADV more, in addition
+~کناره‌گیری	kenAregiri NOUN resignation, withdrawal
+~مبانی	mabAni NOUN foundations, principles
+~دادستان	dAdsetAn NOUN prosecutor
+~آریزونا	?ArizonA PROPN Arizona
+~نام‌گذاری	nAmgozAri NOUN naming
+~مشهورترین	maShurtarin ADJ most famous
+~شهرسازی	SahrsAzi NOUN town planning
+~تخصیص	taxsis NOUN allocation
+~قائم	qA?em ADJ standing, vertical; al-Qa'im
+~پیاپی	payApey ADJ successive
+~هیچ‌یک	hiCyek PRON none, neither
+~شارژ	SArZ NOUN charge, charging
+~قره	qare PROPN Qara- (Turkic names)
+~کاراکتر	kArAkter NOUN character
+~احکام	?ahkAm NOUN rulings, verdicts
+~ارنست	?ernest PROPN Ernest, Ernst
+~گمشده	gomSode ADJ lost, missing
+~منتهی	montahi ADJ leading (to), ending
+~نساجی	nassAji NOUN textile industry
+~دلخواه	delxAh ADJ desired, arbitrary
+~خودروسازی	xodrowsAzi NOUN car making
+~شهروندی	Sahrvandi NOUN citizenship
+~دی‌اکسید	di?oksid NOUN dioxide
+~تولیدشده	towlidSode ADJ produced
+~تقسیم‌بندی	taqsimbandi NOUN division, partitioning
+~راجر	rAjer PROPN Roger
+~مشاغل	maSAqel NOUN jobs, occupations
+~تصاحب	tasAhob NOUN taking possession
+~جداسازی	jodAsAzi NOUN separation
+~بازماندگان	bAzmAndegAn NOUN survivors
+~کمودور	komodor PROPN Commodore
+~ریخته‌گری	rixtegari NOUN casting (metal)
+~علل	?elal NOUN causes
+~پایان‌یافته	pAyAnyAfte ADJ finished
+~طوایف	tavAyef NOUN tribes, clans
+~خودمختار	xodmoxtAr ADJ autonomous
+~آماده‌سازی	?AmAdesAzi NOUN preparation
+~سوپرمن	superman PROPN Superman
+~هافبک	hAfbak NOUN midfielder
+~فرانکفورت	ferAnkfort PROPN Frankfurt
+~تمایز	tamAyoz NOUN distinction
+~مجاورت	mojAverat NOUN vicinity, adjacency
+~رنو	renow PROPN Renault
+~مرسوم	marsum ADJ customary, usual
+~ناشناخته	nASenAxte ADJ unknown
+~ثانویه	sAnaviyye ADJ secondary
+~زندگینامه	zendeginAme NOUN biography
+~هندسی	hendesi ADJ geometric
+~علا	?alA PROPN Ala
+~یاهو	yAhu PROPN Yahoo
+~غلامحسین	qolAmhoseyn PROPN Gholam-Hossein
+~مصرف‌کننده	masrafkonande NOUN consumer
+~پایه‌گذاری	pAyegozAri NOUN founding
+~یونیکس	yuniks PROPN Unix
+~مادی	mAddi ADJ material
+~درحالی	darhAli CCONJ while (در حالی که)
+~به‌دلیل	bedalil ADP because of
+~سبزوار	sabzevAr PROPN Sabzevar
+~آندره	?Andre PROPN André
+~شهریار	SahriyAr PROPN Shahriar; sovereign
+~آمادگی	?AmAdegi NOUN readiness, preparation
+~پتروشیمی	petroSimi NOUN petrochemistry
+~اجسام	?ajsAm NOUN bodies, objects
+~ندرت	nodrat NOUN rarity (به ندرت: rarely)
+~بقایا	baqAyA NOUN remains
+~برعکس	bar?aks ADV on the contrary, vice versa
+~روایات	revAyAt NOUN narrations, traditions
+~اپیزود	?epizod NOUN episode
+~مزبور	mazbur ADJ the said, aforementioned
+~علیزاده	?alizAde PROPN Alizadeh
+~متناهی	motenAhi ADJ finite
+~حوالی	havAli NOUN vicinity, around
+~فیشر	fiSer PROPN Fischer, Fisher
+~راسل	rAsel PROPN Russell
+~شرکت‌کنندگان	SerkatkonandegAn NOUN participants
+~شرکت‌کننده	Serkatkonande NOUN participant
+~جنیفر	jenifer PROPN Jennifer
+~مزارع	mazAre? NOUN farms, fields
+~برکلی	barkli PROPN Berkeley
+~رادار	rAdAr NOUN radar
+~تگ	tag NOUN tag
+~فستیوال	festivAl NOUN festival
+~نوشتار	neveStAr NOUN writing, text
+~بروکسل	boruksel PROPN Brussels
+~محفظه	mahfaze NOUN chamber, compartment
+~هانس	hAns PROPN Hans
+~ستوان	sotvAn NOUN lieutenant
+~تعبیه	ta?biyye NOUN installing, fitting
+~کنسولگری	konsolgari NOUN consulate
+~باکتری	bAkteri NOUN bacterium
+~اقتدار	?eqtedAr NOUN authority, power
+~غیرخطی	qeyrexatti ADJ nonlinear
+~دینامیک	dinAmik NOUN dynamics; dynamic
+~هیچگونه	hiCgune DET no kind of
+~سیستماتیک	sistemAtik ADJ systematic
+~محتمل	mohtamel ADJ probable
+~فروید	foroyd PROPN Freud
+~اوراسیا	?urAsyA PROPN Eurasia
+~اردوغان	?ordoqAn PROPN Erdoğan
+~بنظر	benazar ADV it seems (به نظر رسیدن)
+~بی‌درنگ	biderang ADV immediately
+~تفاسیر	tafAsir NOUN commentaries, interpretations
+~مخاط	moxAt NOUN mucus, mucous membrane
+~فتق	fatq NOUN hernia
+~فوکس	foks NOUN focus; Fox
+~تفصیلی	tafsili ADJ detailed
+~نراقی	narAqi PROPN Naraqi
+~ماورایی	mAvarAyi ADJ supernatural
+~دوسویه	dosuye ADJ two-way, mutual
+~آیکون	?Aykon NOUN icon
+~تحدید	tahdid NOUN limitation
