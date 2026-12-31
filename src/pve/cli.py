@@ -121,11 +121,11 @@ def report(a) -> None:
     diagnosis, broken = _text_side(_scopes(a)).report(a.text, word, a.reading, a.ezafe, accept=a.accept, scope=a.scope)
     print(diagnosis)
     if diagnosis.golden and diagnosis.golden in broken:
-        print("not accepted: another correction or the grammar is stronger, so it would not repair its own sentence")
+        print("not accepted: a mark in the text, another correction or the grammar is stronger, so it would not repair its own sentence")
     elif broken:
         print("not accepted: these sentences would change\n    " + "\n    ".join(broken))
     elif a.accept:
-        print("accepted" if diagnosis.override else "recorded; no correction can repair this")
+        print("accepted" if diagnosis.override else "nothing to correct" if diagnosis.layer == "none" else "recorded; no correction can repair this")
 
 
 def _parser() -> argparse.ArgumentParser:

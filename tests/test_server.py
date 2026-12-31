@@ -255,6 +255,17 @@ def test_feedback_for_one_scope(start):
         assert ask("POST", "/feedback", {**case, "scope": bad})[0] == 400, bad
 
 
+def test_feedback_hears_a_glide(start):
+    ask = start(accept_feedback=True)
+    case = {"text": "زرلیو آمد.", "word": "زرلیو", "reading": "zarlio", "scope": "project:demo", "accept": True}
+    say = lambda: json.loads(ask("POST", "/analyze", {"text": case["text"], "scope": case["scope"]})[2])["notation"].split()[0].replace("'", "")
+    assert say() == "zarliyo"
+    d = json.loads(ask("POST", "/feedback", case)[2])
+    assert d["accepted"] and d["layer"] != "none" and say() == "zarlio"
+    d = json.loads(ask("POST", "/feedback", case)[2])
+    assert not d["accepted"] and d["layer"] == "none" and d["said"] == "zarlio"
+
+
 def test_scopes_of_the_whole_server(monkeypatch):
     monkeypatch.setenv("PVE_SCOPES", "project:one, doc:42")
     assert Config.from_env().scopes == ("project:one", "doc:42")

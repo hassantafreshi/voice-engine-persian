@@ -24,11 +24,13 @@ from collections.abc import Collection, Iterable
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
+from ..codegen.phones_speech import lines as spoken_lines
 from ..compiler import Compiler
-from ..ir import Reading, Utterance
+from ..ir import Ezafe, Reading, Utterance
 from ..lexicon import Overrides
+from ..passes.postlex import Style, surface
 from ..passes.view import Token, View, same_sound, sound_of
-from ..phonemes import ezafe_form, is_valid
+from ..phonemes import VOWELS, ezafe_form, is_valid
 from ..scopes import active, load_all
 
 LAYERS = {
@@ -40,6 +42,8 @@ LAYERS = {
     "scorer": "the reading was there and the context evidence chose another one",
     "ezafe": "the word is right, the ezafe is not",
     "ezafe constraint": "a rule of grammar forbids the ezafe that is wanted here",
+    "sound rule": "the reading is right, but beside its neighbours a rule of pronunciation says it otherwise",
+    "stress": "the phones are right, the stress is not; it follows from the grammar and a correction cannot move it",
 }
 _ADVICE = {
     "none": "nothing to do",
@@ -50,6 +54,8 @@ _ADVICE = {
     "scorer": "keep it as a training example; more sentences of this sense are the real cure",
     "ezafe": "keep it as a training example of the ezafe tagger",
     "ezafe constraint": "look at the word lists of data/grammar.tsv and Grammar.may_link",
+    "sound rule": "look at surface() in pve/passes/postlex.py",
+    "stress": "look at stress() in pve/codegen/phones_speech.py",
 }
 
 
@@ -99,12 +105,14 @@ class Calibrator:
     # ------------------------------------------------------------------------------------ report
     def report(self, text: str, word: str | int, reading: str = "", ezafe: bool | None = None, *, source: str = "user", weight: float = 1.0) -> Diagnosis:
         """`word`: the word as typed, or its index among the spoken words. `reading` in our phone alphabet without
-        ezafe (a trailing "-e" or "-ye" is understood as an ezafe)."""
+        ezafe (a trailing "-e" or "-ye" is understood as an ezafe). It is compared phone by phone: zarlio is not
+        zarliyo, banA is not bannA. The stress may be marked as `pve phones` marks it: zarli'o."""
         if source not in ("user", "speech"):
             raise ValueError('source is "user" or "speech"')
         for tail in ("-ye", "-e"):
             if reading.endswith(tail):
                 reading, ezafe = reading.removesuffix(tail), True
+        reading, stress = _unstressed(reading)
         if reading and not is_valid(reading):
             raise ValueError(f'"{reading}" is not written in the phone alphabet (pve.phonemes)')
         if not reading and ezafe is None:
@@ -112,19 +120,37 @@ class Calibrator:
         u = self._compile(text, self.overrides())
         tokens = _tokens(u)
         i = word if isinstance(word, int) else _find(tokens, word)
-        d = self._diagnose(u, tokens, i, word, reading, ezafe)
+        said = _said(u, tokens, self.compiler.options.style)[i] if 0 <= i < len(tokens) else ""
+        if said and reading and reading != said and reading[0] in VOWELS and not any(r.phones[0] in VOWELS for r in tokens[i].word.live):
+            reading = "?" + reading                                  # so are all words written that begin with a vowel
+        d = self._diagnose(u, tokens, i, word, reading, ezafe, said)
         d.scopes = sorted(self.scopes)
         d.source, d.weight = source, weight if source == "user" else min(max(weight, 0.0), 1.0)
-        if d.layer not in ("none", "normaliser"):
+        if d.layer not in ("none", "normaliser", "sound rule"):
             if source == "user":
                 d.override = self._override(tokens, d)
             d.golden = _golden(tokens, d)
+        if stress >= 0 and d.index >= 0:
+            self._check_stress(u, d, stress)
         _append(self.dir / "cases.jsonl", asdict(d))
         if d.index >= 0 and ":" not in self.scope:
             _append(self.dir / "examples.jsonl", {"text": text, "word": d.index, "reading": reading or d.got, "ezafe": ezafe, "source": source, "weight": round(d.weight, 3)})
         return d
 
-    def _diagnose(self, u: Utterance, tokens: list[Token], i: int, word: str | int, reading: str, ezafe: bool | None) -> Diagnosis:
+    def _check_stress(self, u: Utterance, d: Diagnosis, wanted: int) -> None:
+        if d.override:                                               # as it will be said with the correction
+            u = self._compile(d.text, self.overrides() + Overrides.of([d.override]))
+        word = _tokens(u)[d.index].word
+        said = next((x for line in spoken_lines(u, self.compiler.options.style, self.compiler.grammar) for x in line.words if x.source is word), None)
+        if said is None or (now := _vowel_number(said.phones, said.stress)) == wanted:
+            return
+        if d.layer == "none":
+            d.layer, d.reason = "stress", LAYERS["stress"]
+            d.got, d.want = _stressed(d.got, now), _stressed(d.want, wanted)
+        else:
+            d.reason += f"; a correction cannot move the stress, which stays {_stressed(said.phones, now)}"
+
+    def _diagnose(self, u: Utterance, tokens: list[Token], i: int, word: str | int, reading: str, ezafe: bool | None, said: str) -> Diagnosis:
         if not 0 <= i < len(tokens):
             spoken = " | ".join(t.form for t in tokens)
             return Diagnosis(u.text, str(word), -1, reading, ezafe, "", False, 0.0, "normaliser", f"{LAYERS['normaliser']}: {spoken}")
@@ -133,12 +159,12 @@ class Calibrator:
         assert got is not None, "every spoken word of a compiled text has a reading"
         make = lambda layer, reason="", p=w.p, ev=(): Diagnosis(
             u.text, w.text, i, reading, ezafe, got.phones, bool(w.ezafe.value), round(p, 4), layer, LAYERS[layer] + (f": {reason}" if reason else ""), evidence=list(ev))
-        right = _candidate(t, reading) if reading else got
-        if reading and right is not got and not same_sound(t, got, reading):
+        if reading and reading not in (got.phones, said):
             if got.hard:
                 return make("marks", ", ".join(got.sources), 0.0)
-            if right is None:
-                known = ", ".join(s.key for s in t.sounds)
+            right = _candidate(t, reading)
+            if right is None or right.phones != reading and same_sound(t, got, reading):       # not even as a variant of what was said
+                known = ", ".join(dict.fromkeys(r.phones for r in t.word.live))
                 return make("missing reading", f"it knows {known}", 0.0)
             weights = self._weights(u)
             ev = [(k, round(x, 2)) for k, x in ((k, weights.reading.get(k, 0.0) * (right.scores.get(k, 0.0) - got.scores.get(k, 0.0))) for k in right.scores | got.scores if k != "posterior") if x < -0.05]
@@ -157,6 +183,8 @@ class Calibrator:
             weights, sign = self._weights(u), 1.0 if ezafe else -1.0
             ev = sorted(((k, round(sign * weights.ezafe.get(k, 0.0) * x, 2)) for k, x in w.ezafe_logit.items()), key=lambda x: x[1])
             return make("ezafe", f"the engine gave the ezafe p={w.ezafe_p:.2f}", ev=[x for x in ev if x[1] < -0.05])
+        if reading and reading != said:
+            return make("sound rule", f"{got.phones} is said {said} here")
         return make("none")
 
     def _weights(self, u: Utterance):
@@ -206,15 +234,15 @@ class Calibrator:
 
     def _holds(self, line: str, everything: Overrides) -> bool:
         text, phones, *more = line.split("\t")
-        tokens = _tokens(self._compile(text, active(everything, _line_scopes(more))))
-        want = phones.split()
+        u = self._compile(text, active(everything, _line_scopes(more)))
+        tokens, want = _tokens(u), phones.split()
         if len(want) != len(tokens):
             return False
-        for t, x in zip(tokens, want):
+        for t, x, said in zip(tokens, want, _said(u, tokens, self.compiler.options.style)):
             if x == "_":
                 continue
             bare = x.removesuffix("-ye") if x.endswith("-ye") else x.removesuffix("-e")
-            if t.word.reading is None or not same_sound(t, t.word.reading, bare) or (bare != x) != bool(t.word.ezafe.value):
+            if t.word.reading is None or bare not in (t.word.reading.phones, said) or (bare != x) != bool(t.word.ezafe.value):
                 return False
         return True
 
@@ -245,8 +273,33 @@ def _find(tokens: list[Token], word: str) -> int:
     return -1
 
 
+def _said(u: Utterance, tokens: list[Token], style: Style) -> list[str]:
+    """What is heard of each token, without its ezafe: Sambe where the reading is Sanbe, haq where it is haqq."""
+    heard = {id(w): x.removesuffix(ezafe_form(w.reading.phones)) if w.ezafe is not Ezafe.NONE and w.reading else x for s in u.sentences for w, x in zip(s.words, surface(s, style))}
+    return [heard[id(t.word)] for t in tokens]
+
+
+def _unstressed(reading: str) -> tuple[str, int]:
+    """(phones, number of the vowel after the stress mark); -1 when none is marked."""
+    before, mark, after = reading.partition("'")
+    if mark and ("'" in after or not any(c in VOWELS for c in after)):
+        raise ValueError(f"\"{reading}\": one ' before the stressed vowel")
+    return before + after, sum(c in VOWELS for c in before) if mark else -1
+
+
+def _vowel_number(phones: str, place: int) -> int:
+    return sum(c in VOWELS for c in phones[:place]) if place >= 0 else -1
+
+
+def _stressed(phones: str, number: int) -> str:
+    v = [i for i, c in enumerate(phones) if c in VOWELS]
+    return phones[: v[number]] + "'" + phones[v[number] :] if 0 <= number < len(v) else phones
+
+
 def _candidate(t: Token, phones: str) -> Reading | None:
+    """The live reading with these phones, or the best one of the same sound."""
     rs = [r for r in t.word.live if same_sound(t, r, phones)]
+    rs = [r for r in rs if r.phones == phones] or rs
     return max(rs, key=lambda r: r.scores.get("posterior", -99.0) if "posterior" in r.scores else -50 + r.scores.get("lex", 0.0), default=None)
 
 

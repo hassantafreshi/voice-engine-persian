@@ -47,6 +47,47 @@ def test_report_in_a_scope(corrections, monkeypatch, capsys, caplog):
     assert "stronger" in report("bahradpor", "--scope", "project:two", "--accept")      # doc:42 is active and above a project
 
 
+@pytest.mark.parametrize("text, word, kind, wanted", [
+    ("زرلیو آمد.", "زرلیو", "glide", "zarlio"),
+    ("بنا آمد.", "بنا", "doubling: another word", "banA"),
+    ("محمد آمد.", "محمد", "doubling: a variant", "mohamad"),
+    ("چرغوس آمد.", "چرغوس", "doubling: a made-up word", "Carqqos"),
+    ("مسئول آمد.", "مسئول", "glottal stop left out", "masul"),
+    ("معلم آمد.", "معلم", "glottal stop left out", "moallem"),
+    ("خانه‌ها آمد.", "خانه‌ها", "glottal stop put in", "xAne?hA"),
+    ("جزء آمد.", "جزء", "glottal stop at the end", "joz"),
+    ("نو آمد.", "نو", "ow or o", "no"),
+])
+def test_every_difference_that_is_heard_can_be_corrected(corrections, capsys, text, word, kind, wanted):
+    def run(*args):
+        cli.main([*args, "--scope", "project:demo"])
+        return capsys.readouterr().out
+
+    said = lambda: run("phones", text).split()[0].replace("'", "")
+    before = said()
+    assert before != wanted, kind
+    assert "nothing to correct" in run("report", text, word, "--reading", before, "--accept")
+    assert not (corrections / "golden.tsv").exists()
+    out = run("report", text, word, "--reading", wanted, "--accept")
+    assert "layer: none" not in out and out.endswith("\naccepted\n"), out
+    assert said() == wanted
+    again = run("report", text, word, "--reading", wanted, "--accept")
+    assert "layer: none" in again and again.endswith("\nnothing to correct\n") and "no correction can" not in again
+    # the golden line is as exact: going back to the first form would change it
+    assert "not accepted" in run("report", text, word, "--reading", before, "--accept") and said() == wanted
+
+
+def test_the_stress_in_a_report(corrections, capsys):
+    def report(reading, *more):
+        cli.main(["report", "زرلیو آمد.", "زرلیو", "--reading", reading, "--accept", *more])
+        return capsys.readouterr().out
+
+    assert "cannot move the stress, which stays zarli'o" in (out := report("z'arlio")) and out.endswith("\naccepted\n")
+    assert report("zarli'o").endswith("\nnothing to correct\n")                  # as `pve phones` writes it
+    out = report("z'arlio")
+    assert "said zarli'o, wanted z'arlio\nlayer: stress" in out and out.endswith("no correction can repair this\n")
+
+
 def test_an_edited_file_of_corrections_is_read_again(corrections):
     import os
 

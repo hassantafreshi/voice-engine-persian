@@ -30,6 +30,27 @@ def test_missing_reading_is_repaired_by_an_override(loop):
     assert loop.check() == [] and loop.holds(f"چرغوس باز شد.\t{right} bAz Sod")
 
 
+def test_phones_are_compared_as_they_are_said(loop):
+    assert loop.report("شنبه آمد.", "شنبه", "Sambe").layer == "none"      # its reading is Sanbe
+    for text, word, reading, said in (("شنبه آمد.", "شنبه", "Sanbe", "Sambe"), ("او حق دارد.", "حق", "haqq", "haq"), ("زن و مرد آمدند.", "و", "va", "o")):
+        d = loop.report(text, word, reading)
+        assert d.layer == "sound rule" and d.override is None and f"{reading} is said {said} here" in d.reason
+        assert loop.report(text, word, said).layer == "none"
+    d = loop.report("آرش آمد.", "آرش", "AraS")
+    assert d.layer == "none" and d.want == "?AraS"                    # the first glottal stop is only spelling
+    d = loop.report("محمد آمد.", "محمد", "mohamad")
+    assert d.layer == "missing reading" and "mohammad" in d.reason and loop.accept(d) == []
+    assert loop.holds("محمد آمد.\tmohamad _") and not loop.holds("محمد آمد.\tmohammad _")
+    for bad in ("mohamad'", "m'oham'ad"):
+        with pytest.raises(ValueError):
+            loop.report("محمد آمد.", "محمد", bad)
+
+
+def test_a_mark_in_the_text_is_stronger(loop):
+    d = loop.report("بنّا آمد.", "بنّا", "banA")
+    assert d.layer == "marks" and loop.accept(d) == [d.golden] and not loop.overrides()
+
+
 def test_homograph_override_is_conditional(loop):
     d = loop.report("علی کشتی گرفت.", "کشتی", "kaSti")            # wrong on purpose: only the mechanism counts
     assert d.layer in ("scorer", "lexicon") and "when" in d.override
