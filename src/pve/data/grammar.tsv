@@ -91,7 +91,7 @@ with_preposition	قبل بعد پس پیش بیش کم کمتر بیشتر غی�
 # infinitives of the frequent spoken forms and imperatives that the lexicon files under themselves: infinitive:phones
 infinitive	کردن:kon,kone کندن:kan,kane دادن:bede,bedeh,bedam,bedi,bedin,bedid,bedan,bedahi,deh,daham,dahi شدن:beSe,beSam,beSi,beSan,Se گفتن:begam رفتن:beram,bere,berim,beri,beran,berin,berid,berand,ravim,taravi بردن:baram,barim,bari,barid,barand بریدن:boram,borim,bori,borid,borand خواستن:xAy,xAhad,xAham,xAhand,xAhi,xAhim,xAhid,xAyd,naxAhad,naxAham,naxAhand,naxAhi,naxAhim,naxAhid,mixAy ایستادن:vAysA,vAstA,vAystA,vAysin,vAysid,vAysam,vAyse,vAysAd,be?ist,be?isti برداشتن:bardAr خوردن:boxor نشستن:beSin گذشتن:begzare,begozare,bogzare گذاشتن:begzArid,bogzArid,begzArim,bogzArim کشتن:koSti رسیدن:beres,resi خواندن:bexAn,naxAn نهادن:naham زدن:zanad آوردن:?Arad,Arad دانستن:midAni,bedAn دویدن:bodo,bedavi کاستن:kAst آمدن:biyAn,nayA پاشدن:pASo,pASid
 # homographs that a word beside them settles, with no ezafe between the two; a pair with «و» counts as one. word:phones:neighbours
-sound_before	بعد:ba?d:از دور:dur:انداختن,ریختن,ماندن,نگه‌داشتن رو:ru:به_رو,در_رو,به_شمال,به_جنوب,به_شرق,به_غرب,به_قبله,به_زوال,به_افول,به_موت,به_انقراض,به_خاموشی دور:dowr:زدن بهت:boht:زده,آور,آمیز,زدگی,انگیز سری:sari:به,زدن سنت:sent:لوئیس,لویس,لارنس,پترزبورگ,وینسنت,هلن,هلنز,جان,جانز,جوزف,جورج,پل,پیتر,پیترزبورگ,اتین,ژرمن,لوسیا,مارتین,موریتس,اندروز,آندروز,دیوید,الیزابت,جیمز,مری,نیکلاس,کلر,پاول,کیتس گل:gel:و_لای,و_لجن,و_شل,آلود,آلوده,نشست,نشسته,نشستن,نشاند,نشاندند,گیر
+sound_before	کشتی:keSti:نجات,لنگر,پهلو,غرق,جنگی,تفریحی,مسافربری,باری,تجاری,بادبانی,نفتکش,کروز کشتی:koSti:گرفتن,فرنگی,آزاد,کج,باستانی بعد:ba?d:از دور:dur:انداختن,ریختن,ماندن,نگه‌داشتن رو:ru:به_رو,در_رو,به_شمال,به_جنوب,به_شرق,به_غرب,به_قبله,به_زوال,به_افول,به_موت,به_انقراض,به_خاموشی دور:dowr:زدن بهت:boht:زده,آور,آمیز,زدگی,انگیز سری:sari:به,زدن سنت:sent:لوئیس,لویس,لارنس,پترزبورگ,وینسنت,هلن,هلنز,جان,جانز,جوزف,جورج,پل,پیتر,پیترزبورگ,اتین,ژرمن,لوسیا,مارتین,موریتس,اندروز,آندروز,دیوید,الیزابت,جیمز,مری,نیکلاس,کلر,پاول,کیتس گل:gel:و_لای,و_لجن,و_شل,آلود,آلوده,نشست,نشسته,نشستن,نشاند,نشاندند,گیر
 sound_after	رو:ru:پیش,در_رو,به_رو بعد:bo?d:در سری:seri:این تو:tu:خاک خبره:xabare:چه برش:bareS:و_دور,و_دورو برن:beran:بین بره:bere:بین بری:beri:بین برم:beram:بین بریم:berim:بین
 # what stands before a noun and tells that it is one, beside the words of the class determiner
 determiner	یه یک اون این آن همین همون همان هر هیچ چند کدام کدوم چه
@@ -108,3 +108,8 @@ verb_object	بریدن:طناب,نخ,سیم,کیک,نوار,چسب,پارچه,ک
 cut_to	اندازه طول عرض قسمت تکه قطعه شکل صورت ابعاد دقت آرامی دو سه چهار پنج شش هشت ده دوازده چند وسیله کمک
 away	اینجا اونجا آنجا بیرون خانه خونه بالا پایین انبار آشپزخانه آشپزخونه همراه خود خودت خودتان خودتون برای واسه
 lies	نشستن خوابیدن ایستادن افتادن پریدن نشسته خوابیده ایستاده افتاده
+# to give or bring something to somebody: «کتاب رو به علی داد»
+gives	دادن بردن فرستادن رساندن رسوندن کشاندن کشوندن فروختن انداختن سپردن چسباندن چسبوندن بستن بخشیدن آویختن آوردن آورده
+surface	میز زمین دیوار تخت مبل صندلی شونه شانه سقف کاغذ پله نیمکت گاز اجاق آب یخ برف چمن فرش کاناپه تشک پل پشت‌بوم بالش کابینت طاقچه
+# done on something: «روش نوشته بود», «روش آب ریخت»
+put_on	نوشتن نوشته ریختن ریخته کشیدن کشیده پاشیدن پاشیده چسبوندن چسباندن چسبیده انداختن گذاشتن پوشوندن نشستن نشسته چاپ حک

@@ -99,6 +99,11 @@ def infinitive(r: Reading) -> str:
     return r.lemma if r.lemma.endswith(("دن", "تن")) else _infinitives().get(r.phones.removeprefix("?"), r.lemma)
 
 
+def is_spoken(r: Reading) -> bool:
+    """One of those colloquial forms, whatever lemma the lexicon gives it."""
+    return r.phones.removeprefix("?") in _infinitives()
+
+
 def main_phones(r: Reading) -> str:
     """The phones that stand for the reading: its own, or those of the reading it is a free variant of."""
     return r.feats.get("VariantOf") or r.phones
