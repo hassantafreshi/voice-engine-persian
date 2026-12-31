@@ -6,7 +6,8 @@ The plain interface:
     POST /stream     {"text"}      -> the same samples without a header, chunked, the rate in X-Sample-Rate
     GET  /health                   -> 200 "ok" once the voice is warm, 503 "loading" before
     optional fields: "voice", "style" (preset or object), "speed", "tone" (used when it is the name of a preset),
-    "emphasis", "notation", "accurate"; all other fields are ignored, so clients of other servers need no change.
+    "emphasis", "notation", "colloquial", "accurate", "scope" (an id or a list of ids like "project:NAME" or "doc:42", whose
+    corrections count for this request); all other fields are ignored, so clients of other servers need no change.
 
 The shape of ElevenLabs, so that a client changes only its base URL and key:
     POST /v1/text-to-speech/{voice_id}[/stream]?output_format=mp3_44100_128    {"text", "voice_settings": {"speed", "style"}}
@@ -14,7 +15,8 @@ The shape of ElevenLabs, so that a client changes only its base URL and key:
 
 And what is ours:
     GET  /voices                   voices with licence, attribution and whether their files are here
-    POST /analyze {"text"}         words, readings, probabilities, flags
+    GET  /credits                  who made the data, the voices and the models; "notices" is what a product must show
+    POST /analyze {"text"}         words, readings, probabilities, flags; optional "nbest", "scope"
     POST /feedback {"text", "word", "reading"?, "ezafe"?, "accept"?}     a mistake for the calibration
     POST /voices {"name", "audio_base64", "consent": {"granted": true, "speaker", "statement"}, "gender"?}
     DELETE /voices/{voice_id}
@@ -23,7 +25,9 @@ A request is answered whole or with an error, never with half a sentence and sta
 
 Environment: PORT (5000), PVE_HOST, PVE_VOICE, PVE_API_KEY (then every call but /health needs it, as "xi-api-key" or
 "Authorization: Bearer"), PVE_WORKERS (syntheses at once), PVE_QUEUE (requests that may wait), PVE_CORRECTIONS
-(directory for /feedback), PVE_ACCEPT_FEEDBACK=1 (a correction with "accept" is obeyed at once, by everyone's requests).
+(directory of the corrections, where /feedback writes the text it is sent; without it ~/.local/share/pve/corrections),
+PVE_SCOPES (ids separated by commas whose corrections count in every request), PVE_ACCEPT_FEEDBACK=1 (a correction with
+"accept" is obeyed at once, by everyone's requests).
 Making and deleting voices needs PVE_API_KEY to be set.
 """
 from __future__ import annotations
@@ -50,7 +54,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import numpy as np
 
-from .engine import Engine
+from .credits import credits
+from .engine import Engine, check_scopes
 from .models import DEFAULT_VOICE, ModelMissing, UnknownVoice
 from .synth import audio as dsp
 from .synth.clone import ClipError, ConsentError
@@ -77,6 +82,10 @@ class ClientGone(Exception):
     pass
 
 
+def scopes_from_env() -> tuple[str, ...]:
+    return tuple(x.strip() for x in os.environ.get("PVE_SCOPES", "").split(",") if x.strip())
+
+
 @dataclass
 class Config:
     host: str = "127.0.0.1"
@@ -86,6 +95,7 @@ class Config:
     workers: int = 2                         # syntheses at once
     waiting: int = 16                        # requests that may wait for one of them
     accept_feedback: bool = False
+    scopes: tuple[str, ...] = ()             # for Engine.load: ids whose corrections always count
     client_timeout: float = 30.0             # seconds a client may be silent
 
     @classmethod
@@ -94,7 +104,8 @@ class Config:
 
         e = os.environ
         c = cls(e.get("PVE_HOST", "127.0.0.1"), int(e.get("PORT", "5000")), e.get("PVE_VOICE", DEFAULT_VOICE), e.get("PVE_API_KEY", ""),
-                int(e.get("PVE_WORKERS", "0")) or max(1, (os.cpu_count() or 2) // threads()), int(e.get("PVE_QUEUE", "16")), e.get("PVE_ACCEPT_FEEDBACK", "") == "1")
+                int(e.get("PVE_WORKERS", "0")) or max(1, (os.cpu_count() or 2) // threads()), int(e.get("PVE_QUEUE", "16")), e.get("PVE_ACCEPT_FEEDBACK", "") == "1",
+                scopes_from_env())
         for k, v in given.items():
             if v is not None:
                 setattr(c, k, v)
@@ -295,6 +306,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/voices":
             r = self._engine().registry
             return self._json({"default": self.service.config.voice, "styles": list(PRESETS), "voices": [v.json() | {"ready": r.ready(v.id)} for v in self._engine().voices()]})
+        if path == "/credits":
+            return self._json(credits(self._engine().registry))
         if path == "/v1/voices":
             return self._json({"voices": [_eleven_voice(v) for v in self._engine().voices() if self._engine().registry.ready(v.id)]})
         if path == "/v1/models":
@@ -315,7 +328,7 @@ class Handler(BaseHTTPRequestHandler):
         engine = self._engine()
         d = self._object()
         if m[1] == "analyze":
-            return self._json(engine.analyse(_text(d), nbest=min(10, max(0, _whole(d.get("nbest", 0))))))
+            return self._json(engine.analyse(_text(d), nbest=min(10, max(0, _whole(d.get("nbest", 0)))), scopes=_scopes(d)))
         if m[1] == "feedback":
             return self._feedback(d, engine)
         r = _own_request(d, self.service.config.voice)
@@ -367,7 +380,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _feedback(self, d: dict[str, Any], engine: Engine) -> None:
         if engine.corrections is None:
-            raise Refused(501, "this server keeps no corrections: set PVE_CORRECTIONS to a directory", "not_supported")
+            raise Refused(501, "this engine was loaded without a directory for corrections", "not_supported")
         word, reading, ezafe = d.get("word"), d.get("reading", ""), d.get("ezafe")
         if isinstance(word, bool) or not isinstance(word, (str, int)) or not isinstance(reading, str) or ezafe not in (None, True, False):
             raise Refused(400, '"word" is the word as written or its number, "reading" its right phones, "ezafe" true or false')
@@ -414,6 +427,13 @@ def _text(d: dict[str, Any]) -> str:
     return text
 
 
+def _scopes(d: dict[str, Any]) -> frozenset[str]:
+    given = d.get("scope")
+    if not isinstance(given, (str, list, type(None))):
+        raise Refused(400, "scope must be an id or a list of ids")
+    return check_scopes(given or ())
+
+
 def _whole(x: Any) -> int:
     return x if isinstance(x, int) and not isinstance(x, bool) else 0
 
@@ -431,6 +451,8 @@ def _own_request(d: dict[str, Any], default: str) -> Speak:
     options: dict[str, Any] = {k: True for k in ("notation", "accurate", "colloquial") if d.get(k) is True}
     if isinstance(words := d.get("emphasis"), list) and all(isinstance(x, (str, int)) for x in words):
         options["emphasis"] = words
+    if scopes := _scopes(d):
+        options["scopes"] = scopes
     return Speak(text, voice, Style.of(style), options)
 
 

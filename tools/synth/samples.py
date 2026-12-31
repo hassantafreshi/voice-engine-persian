@@ -1,6 +1,7 @@
 """Render the sample sentences with every voice, for listening: python tools/synth/samples.py out/ [voice ...]"""
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -25,7 +26,11 @@ SAMPLES = [
 
 
 def main() -> None:
-    out, names = Path(sys.argv[1]), sys.argv[2:] or ["mana", "parisa", "reza_ibrahim"]
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("out", type=Path, help="directory; every voice gets one of its own inside")
+    ap.add_argument("voice", nargs="*", default=["mana", "parisa", "reza_ibrahim"])
+    a = ap.parse_args()
+    out, names = a.out, a.voice
     engine = Engine.load(voice=names[0])
     for v in names:
         (out / v).mkdir(parents=True, exist_ok=True)

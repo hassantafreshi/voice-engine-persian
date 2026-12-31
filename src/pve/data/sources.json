@@ -16,6 +16,50 @@
   "origin": "spelling statistics learned from cc0.tsv and own.tsv",
   "licence": "project licence"
  },
+ "scorers.npz": {
+  "origin": "trained by tools/passes/train.py on the training rows of HomoRich (CC0) and this project's own labelled sentences, some labels corrected; the readings to choose from are those of the published word lists",
+  "licence": "project licence",
+  "built_with": "built with data under CC BY-SA 4.0: words and readings of wiktionary.tsv"
+ },
+ "senses.npz": {
+  "origin": "trained by tools/passes/senses.py on the training rows of HomoRich (CC0) and this project's own labelled sentences, and on the meanings in the published word lists and in Persian Wiktionary",
+  "licence": "project licence",
+  "built_with": "built with data under CC BY-SA 4.0: words and meanings of Wiktionary"
+ },
+ "pairs.tsv": {
+  "origin": "collected by tools/passes/pairs.py from HomoRich (CC0) and the published word lists",
+  "licence": "project licence",
+  "built_with": "built with data under CC BY-SA 4.0: words and readings of wiktionary.tsv"
+ },
+ "compounds.tsv": {
+  "origin": "collected by tools/passes/compounds.py from the training rows of HomoRich (CC0), curated.tsv and wiktionary.tsv",
+  "licence": "project licence",
+  "built_with": "built with data under CC BY-SA 4.0: words and readings of wiktionary.tsv"
+ },
+ "light_verbs.tsv": {
+  "origin": "counted by tools/passes/light_verbs.py in the training rows of HomoRich (CC0), which were read with the published word lists",
+  "licence": "project licence"
+ },
+ "weights.json": {
+  "origin": "fitted by tools/passes/fit.py on the development rows of HomoRich (CC0) and this project's own development sentences, which were read with the published word lists; numbers only",
+  "licence": "project licence"
+ },
+ "grammar.tsv": {
+  "origin": "written for this project by an AI model (Claude), not learned from data; no review by a native speaker is recorded",
+  "licence": "project licence"
+ },
+ "colloquial.tsv": {
+  "origin": "written for this project by an AI model (Claude), not learned from data; no review by a native speaker is recorded",
+  "licence": "project licence"
+ },
+ "variants.json": {
+  "origin": "found by tools/synth/calibrate.py: ways of writing a word that a voice obeys, chosen by a phoneme recogniser (ZIPA small, CC BY-NC-SA, not shipped) that listened to the voices",
+  "licence": "project licence"
+ },
+ "voices.json": {
+  "origin": "written for this project from the pages of the voices; the licence of each voice and model stands in the file",
+  "licence": "project licence"
+ },
  "own.tsv": {
   "origin": "written by an AI model, reviewed by a second model, not by a native speaker",
   "licence": "project licence",
@@ -39,13 +83,13 @@
  "moein.tsv": {
   "origin": "Farhang-e Moein, vowel marks only",
   "licence": "public domain by the owner's decision; the digital copy is labelled CC0 by its uploader",
-  "on_by_default": true,
+  "on_by_default": false,
   "words": 21986
  },
  "dehkhoda.tsv": {
   "origin": "Loghatname-ye Dehkhoda, vowel marks only",
   "licence": "public domain by the owner's decision; the digital copy's licence label is unverified",
-  "on_by_default": true,
+  "on_by_default": false,
   "words": 113950
  },
  "geonames.tsv": {
@@ -58,7 +102,7 @@
  "names.tsv": {
   "origin": "name list of the project, machine-made romanisations",
   "licence": "project data",
-  "on_by_default": true,
+  "on_by_default": false,
   "words": 3563
  },
  "structure/": {

@@ -2,6 +2,7 @@
 
     python tools/lexicon/build.py --dicts DIR --homorich homorich.pkl --names NAMES.jsonl --own DIR
                                   [--shards cc0,wiktionary,...] [--with sokhan,aryanpour] [--out DIR]
+    python tools/lexicon/build.py --sources-only                        write data/sources.json again
 
 Rerunnable: give newer source files and the same command. One shard per licence; no shard looks at another.
 Only the per-source records (DIR/src/*.jsonl) are read, never the merged lexicon.jsonl/homographs.jsonl:
@@ -290,9 +291,30 @@ def verb_table(counts: collections.Counter, data: Path) -> collections.Counter:
     return freq
 
 
-def write_sources(data: Path, rows: str) -> None:
-    """data/sources.json: origin, licence and attribution of every file the package ships."""
+SHARE_ALIKE = "built with data under CC BY-SA 4.0"
+
+
+def sources(data: Path, rows: str) -> dict[str, dict[str, object]]:
+    """What data/sources.json says: origin, licence and attribution of every file the package ships."""
     by_model = "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker"
+    rules = "written for this project by an AI model (Claude), not learned from data; no review by a native speaker is recorded"
+    trained = "the training rows of HomoRich (CC0) and this project's own labelled sentences"
+    words = "words and readings of wiktionary.tsv"
+    # table -> origin, what of wiktionary.tsv went into it. The tools say the same: tools/passes/, tools/synth/calibrate.py
+    tables = {
+        "scorers.npz": (f"trained by tools/passes/train.py on {trained}, some labels corrected; the readings to choose from are those of the published word lists", words),
+        "senses.npz": (f"trained by tools/passes/senses.py on {trained}, and on the meanings in the published word lists and in Persian Wiktionary", "words and meanings of Wiktionary"),
+        "pairs.tsv": ("collected by tools/passes/pairs.py from HomoRich (CC0) and the published word lists", words),
+        "compounds.tsv": ("collected by tools/passes/compounds.py from the training rows of HomoRich (CC0), curated.tsv and wiktionary.tsv", words),
+        "light_verbs.tsv": ("counted by tools/passes/light_verbs.py in the training rows of HomoRich (CC0), which were read with the published word lists", ""),
+        "weights.json": (("fitted by tools/passes/fit.py on the development rows of HomoRich (CC0) and this project's own development sentences, "
+                         "which were read with the published word lists; numbers only"), ""),
+        "grammar.tsv": (rules, ""),
+        "colloquial.tsv": (rules, ""),
+        "variants.json": (("found by tools/synth/calibrate.py: ways of writing a word that a voice obeys, chosen by a phoneme recogniser "
+                          "(ZIPA small, CC BY-NC-SA, not shipped) that listened to the voices"), ""),
+        "voices.json": ("written for this project from the pages of the voices; the licence of each voice and model stands in the file", ""),
+    }
     own = {
         "curated.tsv": (f"{by_model}; checked against corpus counts", "project licence"),
         "verbs.tsv": (f"{by_model}; n= counts taken from HomoRich (CC0)", "project licence"),
@@ -300,6 +322,7 @@ def write_sources(data: Path, rows: str) -> None:
         "guess.tsv": ("spelling statistics learned from cc0.tsv and own.tsv", "project licence"),
     }
     files: dict[str, dict[str, object]] = {n: {"origin": o, "licence": lic} for n, (o, lic) in own.items() if (data / n).exists()}
+    files |= {n: {"origin": o, "licence": "project licence"} | ({"built_with": f"{SHARE_ALIKE}: {what}"} if what else {}) for n, (o, what) in tables.items() if (data / n).exists()}
     for s in SHARDS.values():
         path = data / f"{s.name}.tsv"
         if path.exists():
@@ -310,14 +333,24 @@ def write_sources(data: Path, rows: str) -> None:
         if name in files:
             files[name]["counted"] = f"HomoRich, {note}"
     listed = data / "sources.json"
-    if listed.exists():                                      # the weights of the structural model are built elsewhere
-        files |= {k: v for k, v in json.loads(listed.read_text("utf-8")).items() if k.endswith("/")}
-    (data / "sources.json").write_text(json.dumps(files, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    if listed.exists():
+        for name, entry in json.loads(listed.read_text("utf-8")).items():
+            shard = SHARDS.get(name.removesuffix(".tsv"))
+            if name.endswith("/"):                           # the structural model is built elsewhere
+                files[name] = entry
+            elif shard and name not in files:                # a word list that is not on this machine
+                files[name] = entry | {"on_by_default": shard.default}
+    return files
+
+
+def write_sources(data: Path, rows: str) -> None:
+    (data / "sources.json").write_text(json.dumps(sources(data, rows), ensure_ascii=False, indent=1) + "\n", "utf-8")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dicts", type=Path, required=True)
+    ap.add_argument("--dicts", type=Path)
+    ap.add_argument("--sources-only", action="store_true", help="write data/sources.json again and nothing else")
     ap.add_argument("--homorich", type=Path)
     ap.add_argument("--rows", choices=("train", "all"), default="train",
                     help="rows of HomoRich to count: train keeps its dev and test rows clean for measuring, all is for a product")
@@ -327,6 +360,10 @@ def main() -> None:
     ap.add_argument("--with", dest="extra", default="")
     ap.add_argument("--out", type=Path, default=HERE.parents[1] / "src" / "pve" / "data")
     a = ap.parse_args()
+    if a.sources_only:
+        return write_sources(a.out, a.rows)
+    if a.dicts is None:
+        ap.error("--dicts is needed")
     src, want = a.dicts / "src", {x for x in (a.shards + "," + a.extra).split(",") if x}
     a.out.mkdir(parents=True, exist_ok=True)
     report = {}

@@ -1,0 +1,67 @@
+"""The command line, as far as it needs no voice files."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from pve import cli
+from pve.engine import Engine
+from pve.models import Registry
+
+
+@pytest.fixture
+def corrections(tmp_path, monkeypatch):
+    monkeypatch.setenv("PVE_CORRECTIONS", str(tmp_path))
+    monkeypatch.setenv("PVE_MODELS", str(tmp_path / "models"))
+    monkeypatch.delenv("PVE_SCOPES", raising=False)
+    (tmp_path / "overrides.jsonl").write_text('{"word": "بهرادپور", "reading": "behrodpor", "scope": "project:one"}\n', "utf-8")
+    return tmp_path
+
+
+def test_a_scope_is_obeyed_when_named(corrections, monkeypatch, capsys, caplog):
+    def said(*more):
+        cli.main(["phones", "بهرادپور آمد.", *more])
+        return capsys.readouterr().out.split()[0].replace("'", "")
+
+    assert said() != "behrodpor" and "project:one (1)" in caplog.text and "--scope" in caplog.text
+    caplog.clear()
+    assert said("--scope", "project:one") == "behrodpor" and "project:one" not in caplog.text
+    monkeypatch.setenv("PVE_SCOPES", "doc:1,project:one")
+    assert said() == "behrodpor"
+    with pytest.raises(SystemExit, match="no scope with an id"):
+        said("--scope", "one")
+
+
+def test_an_edited_file_of_corrections_is_read_again(corrections):
+    import os
+
+    from pve.compiler import Compiler
+    e = Engine(Compiler.load(structure=""), Registry(), corrections=corrections, scopes=["project:one"])
+    assert e.phonemes("بهرادپور آمد.").replace("'", "").startswith("behrodpor")
+    path = corrections / "overrides.jsonl"
+    path.write_text(path.read_text("utf-8").replace("behrodpor", "bohradpur"), "utf-8")
+    os.utime(path, ns=(1, 1))
+    assert e.phonemes("بهرادپور آمد.").replace("'", "").startswith("bohradpur")
+
+
+def test_corrections_have_a_default_place(monkeypatch, tmp_path):
+    """So `pve serve` always takes /feedback, as server.py says."""
+    monkeypatch.delenv("PVE_CORRECTIONS", raising=False)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    assert cli.corrections_dir() == tmp_path / "pve" / "corrections"
+
+
+def test_credits(corrections, capsys):
+    cli.main(["credits"])
+    text = capsys.readouterr().out
+    assert "wiktionary.org" in text and "GeoNames" in text and "built with data under CC BY-SA 4.0" in text and "tiny-ava" in text
+    cli.main(["credits", "--json"])
+    assert {"notices", "data", "voices", "models"} == json.loads(capsys.readouterr().out).keys()
+
+
+def test_the_sample_tool_explains_itself(tmp_path):
+    tool = Path(__file__).parents[1] / "tools" / "synth" / "samples.py"
+    r = subprocess.run([sys.executable, tool, "--help"], cwd=tmp_path, capture_output=True, text=True, timeout=60, check=False)
+    assert r.returncode == 0 and "usage" in r.stdout and not list(tmp_path.iterdir())

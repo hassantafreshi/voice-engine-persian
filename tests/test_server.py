@@ -226,6 +226,36 @@ def test_feedback(start, tmp_path):
     assert ask("POST", "/feedback", {"text": TEXT})[0] == 400
 
 
+def test_scoped_corrections_count_only_when_named(start, tmp_path, caplog):
+    (tmp_path / "corrections").mkdir()
+    (tmp_path / "corrections" / "overrides.jsonl").write_text(
+        '{"word": "بهرادپور", "reading": "behrodpor", "scope": "project:one"}\n{"word": "بهرادپور", "reading": "bohradpur", "scope": "doc:42"}\n', "utf-8")
+    ask = start()
+    say = lambda **more: json.loads(ask("POST", "/analyze", {"text": "بهرادپور آمد.", **more})[2])["notation"].split()[0].replace("'", "")
+    plain = say()
+    assert plain not in ("behrodpor", "bohradpur") and say(scope="project:other") == plain
+    assert say(scope="project:one") == "behrodpor" and say(scope=["project:one", "doc:42"]) == "bohradpur" and say() == plain
+    assert "doc:42 (1), project:one (1)" in caplog.text and "بهرادپور" not in caplog.text
+    assert ask("POST", "/synthesize", {"text": TEXT, "scope": "doc:42"})[0] == 200
+    for bad in ("one", "user", "project:", 5, [5], {"a": 1}):
+        assert ask("POST", "/synthesize", {"text": TEXT, "scope": bad})[0] == 400, bad
+
+
+def test_scopes_of_the_whole_server(monkeypatch):
+    monkeypatch.setenv("PVE_SCOPES", "project:one, doc:42")
+    assert Config.from_env().scopes == ("project:one", "doc:42")
+    assert Config.from_env(scopes=("project:two",)).scopes == ("project:two",)
+
+
+def test_credits_name_data_and_voices(start):
+    ask = start(api_key="k")
+    assert ask("GET", "/credits")[0] == 401
+    d = json.loads(ask("GET", "/credits", **{"xi-api-key": "k"})[2])
+    assert any("wiktionary.org" in x for x in d["notices"]) and any("geonames.org" in x for x in d["notices"])
+    assert {"wiktionary.tsv", "scorers.npz", "structure/"} <= {f["file"] for f in d["data"]} and "dehkhoda.tsv" not in {f["file"] for f in d["data"]}
+    assert {v["id"] for v in d["voices"]} >= {"mana", "reza_ibrahim"}
+
+
 def test_an_accepted_correction_is_obeyed(start):
     ask = start(accept_feedback=True)
     say = lambda: json.loads(ask("POST", "/analyze", {"text": "بهرادپور آمد."})[2])["notation"].split()[0].replace("'", "")
