@@ -32,13 +32,13 @@ pve serve --port 5000                 # --host --voice --workers
 | `POST /synthesize` | یک فایل WAV (16-bit mono 24 kHz) |
 | `POST /stream` | همان نمونه‌ها بدون سرآیند، chunked؛ نرخ در `X-Sample-Rate` |
 | `POST /analyze` | کلمه‌ها، خوانش‌ها، احتمال‌ها، پرچم‌ها |
-| `POST /feedback` | گزارش خطا |
+| `POST /feedback` | گزارش خطا؛ `scope` اختیاری (یک شناسه) |
 | `GET /voices` | صداها با مجوز و اعتبار |
 | `POST /voices`، `DELETE /voices/{id}` | ساخت و حذف صدای شبیه‌سازی‌شده |
 
 فیلدهای اختیاری `/synthesize` و `/stream`: `voice`، `style` (نام سبک یا شیء)، `speed`، `tone` (فقط اگر نام سبک باشد)، `emphasis`، `notation`، `colloquial`، `accurate`، `scope`. فیلدهای دیگر نادیده گرفته می‌شوند.
 
-`scope` یک شناسه یا فهرستی از شناسه‌ها است (`"project:demo"` یا `["project:demo","doc:42"]`) و در `/synthesize`، `/stream` و `/analyze` پذیرفته می‌شود. به شناسه‌های خود سرور افزوده می‌شود. مقدار بدشکل (مثلاً `"demo"` یا عدد) `400` می‌گیرد. مسیر هم‌شکل ElevenLabs چنین فیلدی ندارد و آن را نادیده می‌گیرد؛ آن‌جا فقط `PVE_SCOPES` یا `--scope` اثر دارد. جزئیات دامنه‌ها در [calibration.md](calibration.md).
+`scope` یک شناسه یا فهرستی از شناسه‌ها است (`"project:demo"` یا `["project:demo","doc:42"]`) و در `/synthesize`، `/stream`، `/analyze` و `/feedback` پذیرفته می‌شود. به شناسه‌های خود سرور افزوده می‌شود. مقدار بدشکل (مثلاً `"demo"` یا عدد) `400` می‌گیرد. در `/feedback` فقط **یک** شناسه پذیرفته است (فهرست `400` می‌گیرد): اصلاح در همان دامنه تشخیص داده و فقط برای آن ذخیره می‌شود. مسیر هم‌شکل ElevenLabs چنین فیلدی ندارد و آن را نادیده می‌گیرد؛ آن‌جا فقط `PVE_SCOPES` یا `--scope` اثر دارد. جزئیات دامنه‌ها در [calibration.md](calibration.md).
 
 `GET /credits` همان خروجی `pve credits --json` است؛ `notices` جمله‌هایی است که محصول باید نشان دهد ([licences.md](licences.md)).
 
@@ -123,6 +123,7 @@ print(engine.explain("علی سوار کشتی شد.", "کشتی"))
 - `say` و `stream`: `voice`، `style`، `emphasis`، `notation`، `colloquial`، `accurate`، `scopes`.
 - `Engine.load(voice, corrections=...)`: بدون `corrections`، اصلاح‌ها اعمال نمی‌شوند و `report` خطا می‌دهد (`pve` و سرور این پوشه را خودشان می‌دهند).
 - `Engine.load(..., scopes=["project:demo"])` شناسه‌هایی را برای همهٔ فراخوانی‌ها فعال می‌کند؛ `scopes=` در `say` و `stream` فقط برای همان فراخوانی به آن‌ها می‌افزاید. شناسهٔ بدشکل `ValueError` می‌دهد.
+- `report(text, word, reading, ezafe, accept=..., scope="project:demo")`: اصلاح فقط برای آن دامنه ذخیره و در آن تشخیص داده می‌شود؛ `scope` یک شناسه است.
 - دیگر متدها: `report`، `voices`، `clone(clip_bytes, name, consent, gender, base)`، `delete_voice`.
 - یک نمونهٔ `Engine` برای چند صدا و چند thread کافی است.
 
