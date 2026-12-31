@@ -10,6 +10,7 @@ letters is a place where a ZWNJ may stand («ی‌ست»).
 """
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import replace
@@ -134,6 +135,9 @@ _TAIL: dict[str, list[tuple[str, str, dict[str, str], float, str, bool]]] = {
     ],
 }
 _TAIL[W] = [t for t in _TAIL[C] if t[0] != "ی"] + [t for t in _TAIL[A] if t[0] in ("ی", "یی", "یم", "یش", "یت", "رو")]
+# «جلوش», «تابلوم», «پالتومو»: in speech the glide goes, and the clitic stands on the vowel: jeloS
+_TAIL[W] += [(let, "<" + ph, f, w, reg, need) for let, ph, f, w, reg, need in _TAIL[A]
+             if reg == COLLOQUIAL and let in ("م", "ت", "ش", "مون", "تون", "شون", "مو", "تو", "شو", "مونو", "تونو", "شونو")]
 
 _PL = {"Number": "Plur"}
 _IYYAT = {"Derived": "یت"}
@@ -188,6 +192,7 @@ def _build(cls: str) -> dict[str, list[End]]:
 
 
 ENDINGS = {c: _build(c) for c in (C, A, E, I, W)}
+_NUMBER = re.compile(rf"(?:(?:یک|دو|سه|چهار|پنج|شش|شیش|هفت|هشت|نه|ده|بیست|پنجاه|صد){ZWNJ}?)?(?:صد|هزار|میلیون|میلیارد)")   # «یک‌صدم» yeksadom
 ORDINAL: dict[str, list[End]] = {}
 for _l, _p, _c, _f, _w, _r in _ORDINAL:
     ORDINAL[_l] = [End(_p, tuple(_f.items()), _w, _r)]
@@ -250,14 +255,15 @@ def analyse(word: str, stems: Stems) -> list[Analysis]:
                 if false_plural(word, ph) or st.pos != "ADJ" and ("Derived", "یت") in end.feats:      # «بازیت» is your game
                     continue
                 out.append(_made(st, ph, end))
-            if st.pos == "NUM":
+            number = _NUMBER.fullmatch(head)
+            if st.pos == "NUM" or number:
                 for end in ORDINAL.get(rest, ()):
-                    out.append(_made(st, st.phones + end.phones, end))
+                    out.append(_made(st, st.phones + end.phones, end, k=8.0 if number else 1.0))
         if rest in _DROPPED and len(head) > 1 and not cuts:       # «خونمون», «بچم»: the silent ه left out in a chat
             for st in stems(head + "ه"):
                 if st.phones[-1:] == "e" and "Derived" not in st.feats:
                     tail, person, wt = _DROPPED[rest]
-                    end = End(tail, tuple(_clitic(person).items()), wt, COLLOQUIAL)
+                    end = End(tail, tuple(_clitic(person, _COP if tail[:2] == "as" else "Poss").items()), wt, COLLOQUIAL)
                     out.append(_made(st, st.phones[:-1] + tail, end))
         if rest.startswith("گان") and len(head) > 1:              # پرنده + گان = پرندگان
             for st in stems(head + "ه"):
@@ -282,7 +288,9 @@ def analyse(word: str, stems: Stems) -> list[Analysis]:
 
 
 _DROPPED = {"م": ("am", "1S", 0.0005), "ت": ("at", "2S", 0.0003), "ش": ("aS", "3S", 0.0005), "مون": ("amun", "1P", 0.03),
-            "تون": ("atun", "2P", 0.02), "شون": ("aSun", "3P", 0.03)}
+            "تون": ("atun", "2P", 0.02), "شون": ("aSun", "3P", 0.03),
+            "ست": ("ast", "3S", 0.002), "س": ("as", "3S", 0.0005),      # «خستست», «مسخرس»
+            "مو": ("amo", "1S", 0.0003), "تو": ("ato", "2S", 0.0002), "شو": ("aSo", "3S", 0.0003), "مه": ("ame", "1S", 0.0003)}
 _NONE = End("", (), 1.0)
 _AFTER_GAN = {"": [_NONE]} | ENDINGS[C]
 _AFTER_GI = {"": [_NONE]} | ENDINGS[I]

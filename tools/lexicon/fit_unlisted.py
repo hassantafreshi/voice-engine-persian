@@ -1,14 +1,15 @@
 """The weights `_UNLISTED` of pve/lexicon/lexicon.py: what a joined word that nobody lists is most likely to be.
 
-    python tools/lexicon/fit_unlisted.py [--data src/pve/data]
+    python tools/lexicon/fit_unlisted.py --work DIR [--data src/pve/data] [--spoken FILE]
 
-Every word with a known reading is hidden in turn, in all its spellings, from the published shards and the hand-written file,
-and read with a guesser that has not seen it (five folds). Four kinds of words, each with its own say:
+DIR is what `train_letters.py --check` left: a guesser that has not seen an eighth of the words. Each of these words is hidden in
+turn, in all its spellings, from the published shards and the hand-written file, and read. Kinds of words, each with its say:
 
     parts   its letters fall into listed parts, and it is said as they are («کمرشکن», «غیررسمی», «مقصودمان»)
     other   its letters fall into listed parts by chance («کامران»)
     own     the words of own.tsv: names and loan words, frequent today
     old     the words that only wiktionary.tsv has: Arabic and literary words
+    spoken  FILE: word TAB phones/phones, spoken forms that no list has and somebody has judged («برسونم»). Not in this repository
 
 For each word that has to be weighed the candidates compete in one softmax. One half of the words is fitted, on the other half
 the accuracy is measured. Prints the weights; paste them.
@@ -17,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-import tempfile
 import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -28,18 +28,20 @@ from scipy.optimize import minimize  # type: ignore[import-untyped]
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools" / "lexicon")]
-from train_guess import OWN_WEIGHT, train, words
+from train_guess import words
+from train_letters import HeldOut
 
 from pve.lexicon import SHARDS, Lexicon, compounds, nouns
 from pve.lexicon import lexicon as module
 from pve.lexicon.guess import RuleGuesser
+from pve.lexicon.letters import LetterGuesser
 from pve.lexicon.pool import NAMES, loose
-from pve.lexicon.spelling import ZWNJ
+from pve.lexicon.spelling import ZWNJ, fold
+from pve.lexicon.store import Shard
 
 FEATURES = list(module._UNLISTED)
 LOCAL = ("moein", "dehkhoda", "names")                 # published weights are made from published data
-SAY = {"parts": 2.5, "other": 0.4, "own": 0.8, "old": 0.5}
-FOLDS = 5
+SAY = {"parts": 2.5, "other": 0.4, "own": 0.8, "old": 0.5, "spoken": 1.0}
 
 
 def key(phones: str) -> str:
@@ -48,10 +50,6 @@ def key(phones: str) -> str:
 
 def bare(word: str) -> str:
     return word.replace(ZWNJ, "").replace("آ", "ا").replace("ئ", "ی")
-
-
-def fold_of(word: str) -> int:
-    return zlib.crc32(word.replace(ZWNJ, "")[:5].encode()) % FOLDS
 
 
 class Veil:
@@ -142,35 +140,37 @@ def _sums(word: str, lex: Lexicon, listed: set[str]) -> set[str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=ROOT / "src" / "pve" / "data")
+    ap.add_argument("--work", type=Path, required=True)
+    ap.add_argument("--spoken", type=Path)
     a = ap.parse_args()
     shards = [n for n, s in SHARDS.items() if s.default and n not in LOCAL]
-    gold = golds(a.data, Lexicon(a.data, shards=shards))
-    cc0, own = list(words(a.data / "cc0.tsv")), list(words(a.data / "own.tsv"))
+    gold, held = golds(a.data, Lexicon(a.data, shards=shards)), HeldOut(a.data)
+    gold = {kind: {w: right for w, right in wanted.items() if w in held} for kind, wanted in gold.items()}
+    if a.spoken:
+        rows = [x.split("\t") for x in a.spoken.read_text("utf-8").splitlines()]
+        gold["spoken"] = {fold(w): {key(p) for p in ph.split("/")} for w, ph in rows}
+    guesser = LetterGuesser(a.work / "letters.onnx", RuleGuesser(a.work / "guess.tsv"), Shard(a.work / "titles.tsv", SHARDS["titles"]))
+    lex = Hiding(a.data, shards=shards, guesser=guesser)
     data: dict[str, list] = defaultdict(list)
     weighed: Counter[str] = Counter()
     tried: Counter[str] = Counter()
     first: Counter[str] = Counter()
     flagged: Counter[str] = Counter()
-    with tempfile.TemporaryDirectory() as d:
-        for k in range(FOLDS):
-            path = Path(d) / f"{k}.tsv"
-            train([r for r in cc0 + own * OWN_WEIGHT if fold_of(r[0]) != k], path)
-            lex = Hiding(a.data, shards=shards, guesser=RuleGuesser(path))
-            for kind, wanted in gold.items():
-                for w, right in wanted.items():
-                    if fold_of(w) != k:
-                        continue
-                    known = lex.ask(w)
-                    if zlib.crc32(w.encode()) % 2 == 0:
-                        good = key(known.readings[0].phones) in right
-                        tried[kind] += 1
-                        first[kind] += good
-                        flagged[kind] += not good and "W-GUESS" in known.flags
-                    elif lex.seen:
-                        weighed[kind] += 1
-                        y = np.array([key(c.best_phones) in right for c, _ in lex.seen])
-                        if y.any():
-                            data[kind].append((np.array([[f.get(n, 0.0) for n in FEATURES] for _, f in lex.seen]), y))
+    sure: Counter[str] = Counter()
+    for kind, wanted in gold.items():
+        for w, right in wanted.items():
+            known = lex.ask(w)
+            if zlib.crc32(w.encode()) % 2 == 0:
+                good, doubt = key(known.readings[0].phones) in right, "W-GUESS" in known.flags
+                tried[kind] += 1
+                first[kind] += good
+                flagged[kind] += not good and doubt
+                sure[kind] += good and doubt
+            elif lex.seen:
+                weighed[kind] += 1
+                y = np.array([key(c.best_phones) in right for c, _ in lex.seen])
+                if y.any():
+                    data[kind].append((np.array([[f.get(n, 0.0) for n in FEATURES] for _, f in lex.seen]), y))
 
     def loss(t: np.ndarray) -> tuple[float, np.ndarray]:
         total, grad = 0.0, np.zeros(len(t))
@@ -191,7 +191,8 @@ def main() -> None:
         a0, a1 = (sum(bool(y[(x @ t).argmax()]) for x, y in rows) / weighed[kind] for t in (now, fit.x))
         n = tried[kind]
         print(f"{kind:6} fitted on {weighed[kind]:5} words, first of the weighed {a0:.1%} -> {a1:.1%}; other half, with the weights in "
-              f"the file: {n:5} words, first {first[kind] / n:.1%}, of the wrong ones flagged {flagged[kind] / max(1, n - first[kind]):.0%}")
+              f"the file: {n:5} words, first {first[kind] / n:.1%}, flagged {flagged[kind] / max(1, n - first[kind]):.0%} of the wrong ones "
+              f"and {sure[kind] / max(1, first[kind]):.0%} of the right ones")
     print({n: round(float(v), 2) for n, v in zip(FEATURES, fit.x, strict=True)})
 
 

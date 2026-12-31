@@ -37,7 +37,7 @@ def test_defaults_are_those_of_the_lexicon():
 
 
 def test_what_was_made_with_share_alike_data_says_so():
-    for name in ("scorers.npz", "senses.npz", "pairs.tsv", "compounds.tsv"):
+    for name in ("scorers.npz", "senses.npz", "pairs.tsv", "compounds.tsv", "letters.onnx"):
         assert "built with data under CC BY-SA 4.0" in SOURCES[name]["built_with"]
 
 

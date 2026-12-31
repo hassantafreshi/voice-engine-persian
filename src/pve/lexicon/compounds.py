@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Callable, Iterable
+from dataclasses import replace
 
 from ..ir import Reading
 from .guess import by_pattern
@@ -148,6 +149,9 @@ def by_zwnj(word: str, find: Find, tail: Find) -> list[Analysis]:
     return out
 
 
+_BEFORE_AL = {"علی": "?ala", "حتی": "hatta", "مع": "ma?a", "فی": "fi", "الی": "?ela"}      # Arabic prepositions: ?alalxosus, filvAqe?
+
+
 def arabic_pair(word: str, find: Find) -> list[Analysis]:
     """«دارالفنون» dArolfonun, «حق‌الزحمه» haqqozzahme, «فوق‌العاده»: two nouns joined by the Arabic article.
     Before a sun letter its l becomes that letter. Persian says -ol-; -al- is a rarity."""
@@ -156,7 +160,11 @@ def arabic_pair(word: str, find: Find) -> list[Analysis]:
     while k > 0:
         a, b = word[:k].rstrip(ZWNJ), word[k + 2 :].lstrip(ZWNJ)
         if len(a) >= 2 and len(b) >= 3:
-            for x, p in _shared(find(a), 2):
+            if a in _BEFORE_AL and word[k - 1] == ZWNJ:
+                for y, q in _shared([y for y in find(b) if y.pos != "VERB"], 2):
+                    rest = y.phones[1:] if y.phones[0] == "?" and b[0] in "اآ" else y.phones
+                    out.append(Analysis(_BEFORE_AL[a] + SUN.get(b[0], "l") + rest, "ADV", word, {}, 0.5 * q, "", "morph:compound"))
+            for x, p in _shared(find(a), 2) if a not in _BEFORE_AL else ():
                 for y, q in _shared(find(b), 2):
                     if x.pos == "VERB" or y.pos == "VERB" or x.phones[-1] in "aeoAu":
                         continue
@@ -206,7 +214,10 @@ def periphrastic(word: str, read: Callable[[str], Iterable[Reading]]) -> list[An
 
 # Written alone these end in no vowel («غیر» qeyr), as a first half they do; and -estAn is no setAn "take!", -emAn no mAn.
 _LINKED = frozenset(let for let, ph, _ in PREFIXES if ph[-1] == "e")
-_ENDINGS = frozenset(("ستان", "مان", "تان", "شان", "ست"))
+_ENDINGS = frozenset(("ستان", "مان", "تان", "شان", "ست", "مون", "تون", "شون", "مه", "ته", "شه"))      # «منظورتون», «پسرمه»
+
+
+_TIED = {"و": ("va", True), "از": ("?az", True), "در": ("dar", True), "هر": ("har", True), "بر": ("bar", True), "هم": ("ham", False)}      # «وسلام», «اوهم»
 
 
 def by_split(word: str, find: Find, tail: Find) -> list[Analysis]:
@@ -223,6 +234,14 @@ def by_split(word: str, find: Find, tail: Find) -> list[Analysis]:
                 a.source = "morph:split"
                 a.cut = _cut(k, len(word) - k, p * q, x.weight, 30.0 if "Suffixoid" in y.feats else y.weight, kind="stem" if "Suffixoid" in y.feats else "")
                 out.append(a)
+    for small, (said, first) in _TIED.items():
+        rest = word.removeprefix(small) if first else word.removesuffix(small)
+        if rest == word or len(rest) < 4 and (first or rest not in ("او", "من", "تو", "ما", "این", "اون")):
+            continue
+        for y, q in _shared([y for y in find(rest) if y.weight >= 1], 2):
+            a = replace(y, phones=_glue(said, y.phones) if first else _glue(y.phones, said), source="morph:split",
+                        weight=0.01 * q, sense="", cut=_cut(4, 4, q, y.weight))
+            out.append(a)
     out.sort(key=lambda a: -a.weight)
     return out[:6]
 

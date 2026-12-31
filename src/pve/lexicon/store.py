@@ -24,7 +24,7 @@ class ShardInfo:
     licence: str
     origin: str
     trust: float            # multiplies the weights written in the file
-    kind: str               # "corpus" counts | "modern" | "classical" | "names"
+    kind: str               # "corpus" counts | "modern" | "classical" | "names" | "guess": no dictionary, evidence for the guesser
     default: bool = True
     credit: str = ""        # the attribution the licence asks for
 
@@ -44,6 +44,11 @@ SHARDS = {s.name: s for s in (
               credit="Place names from GeoNames (https://www.geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). "
                      "Changed: readings derived from the romanised names."),
     ShardInfo("names", "project data", "name list of the project, machine-made romanisations", 1.0, "names", False),
+    ShardInfo("titles", "CC BY-SA 4.0", "words in the titles of Persian Wikipedia, read by a model that saw the Latin spelling beside them; "
+              "nobody has checked these readings", 1.0, "guess",
+              credit="Made from the page titles and language links of Persian Wikipedia (fa.wikipedia.org), by its contributors, CC BY-SA 4.0 "
+                     "(https://creativecommons.org/licenses/by-sa/4.0/). Changed: single words with a pronunciation worked out by a model. "
+                     "This file is offered under the same licence."),
     ShardInfo("sokhan", "permission asserted by the owner", "Farhang-e Sokhan (no data yet)", 1.0, "modern", False),
     ShardInfo("aryanpour", "permission asserted by the owner", "Aryanpour (no data yet)", 1.0, "modern", False),
 )}

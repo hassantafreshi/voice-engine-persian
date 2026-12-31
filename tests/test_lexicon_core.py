@@ -190,7 +190,8 @@ def test_licences_are_recorded_and_gpl_data_is_absent():
 
 
 def test_size_for_git():
-    assert sum((DATA / f"{n}.tsv").stat().st_size for n in (*SHARDS, "curated", "verbs", "preverbs", "guess") if (DATA / f"{n}.tsv").exists()) < 15e6
+    assert (DATA / "letters.onnx").stat().st_size < 5e6 and (DATA / "titles.tsv").stat().st_size < 6e6
+    assert sum((DATA / f"{n}.tsv").stat().st_size for n in (*SHARDS, "curated", "verbs", "preverbs", "guess") if (DATA / f"{n}.tsv").exists()) < 18e6
 
 
 # ------------------------------------------------------------------------------------------------ cost

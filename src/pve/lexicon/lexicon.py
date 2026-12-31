@@ -26,6 +26,7 @@ from pathlib import Path
 from ..ir import Ezafe, Kind, Reading, Utterance, Word
 from . import compounds, nouns
 from .guess import Guesser, RuleGuesser
+from .letters import LetterGuesser
 from .marks import compatible, geminate, split_marks
 from .overrides import Override, Overrides
 from .pool import (
@@ -47,17 +48,22 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 FLOOR = 1e-6                       # smallest share a reading may have
 # What speaks for a reading of a word that nobody lists (natural-log units). Fitted by tools/lexicon/fit_unlisted.py on the
 # words of the published shards, each hidden in turn, and with a guesser that has not seen it.
-_UNLISTED = {"letters": 0.2, "guessed": 0.26, "guess": -0.61, "morph:noun": 1.34, "morph:verb": 1.43, "morph:split": 2.86,
-             "morph:derived": 2.09, "morph:compound": 2.24, "morph:spelling": 1.19, "names": 2.07, "frequency": 0.15, "spoken": -0.67,
-             "ezafe": -0.69, "cut:share": 0.3, "cut:rare": -0.32, "cut:short": -1.36, "cut:three": -0.6, "cut:suffix": 1.09,
-             "cut:prefix": 1.04, "cut:prefix3": 1.55, "cut:stem": 0.67, "stem:2": -0.31, "stem:3": 0.07, "stem:4": 1.57, "rival": 0.36,
-             "end:your": -0.65, "end:poss": -0.17, "end:plural": 0.26, "end:ye": 1.15, "end:degree": -1.41}
+_UNLISTED = {"letters": 0.23, "guessed": 0.54, "guess": 1.07, "morph:noun": 2.13, "morph:verb": 4.73, "morph:split": 3.92,
+             "morph:derived": 2.73, "morph:compound": 2.8, "morph:spelling": 2.47, "names": 2.95, "frequency": 0.22, "spoken":
+             -0.13, "ezafe": -0.1, "cut:share": 0.44, "cut:rare": -0.2, "cut:short": -2.0, "cut:three": -1.02, "cut:suffix": 0.4,
+             "cut:prefix": 0.13, "cut:prefix3": 1.21, "cut:stem": 0.64, "stem:2": 0.67, "stem:3": 0.69, "stem:4": 0.77, "rival":
+             0.66, "end:your": 1.77, "end:poss": 0.65, "end:plural": 0.54, "end:ye": 0.5, "end:degree": 0.08}
 IT_IS = 0.05                       # share of "it is a …" in a spelling that is a thing with -e as well
 _ENDING_KINDS = {"Clitic": "poss", "Number": "plural", "Ye": "ye", "Degree": "degree"}
-CERTAIN = 0.8                      # below this share the best reading of such a word is reported as a guess
+CERTAIN = 0.9                      # below this share the best reading of such a word is reported as a guess
 _PLAIN = ("ها", "های", "هایی", "ی", "شان", "ترین")
+UNSURE = 1.0, 2.0                  # weight in own.tsv of a word whose own writers were not sure how it is said (1.5; a sure one has 6)
 NOISE = 0.003                      # share below which an unexplained reading is no rival of a listed word
 OLD_I = 0.03                       # share of «بندهای» for «بنده‌ای», as it was spelled without the half space
+SLIP = 20.0                        # the same after a letter that joins («بیمهای» for «بیمه‌ای»): times what the frequency of the stems says.
+#                                    In Wikipedia, where the half space is typed, bime?i is that much more frequent beside bimhA
+_APART = "اآدذرزژو"                # letters that never join the next one
+_INFINITIVE = {"شه": "شدن", "دهم": "دادن", "بگذره": "گذشتن", "خوای": "خواستن", "خواید": "خواستن", "رو": "رفتن", "آرد": "آوردن"}
 KEEP = 14                          # readings returned for one word, at most
 LONGEST, PARTS = 40, 5             # a longer "word" is no word: it is read piece by piece
 _AGREE = {"own": 5.0, "wiktionary": 5.0, "sokhan": 5.0, "aryanpour": 5.0, "moein": 1.6, "dehkhoda": 1.3, "morph": 2.0, "names": 1.2}
@@ -80,13 +86,15 @@ class Lexicon:
     shards      names of the shards to open; None: all that exist and are on by default. The engine works
                 with an empty list: the hand-written words, the morphology and the guesser remain.
     overrides   user and project corrections
-    guesser     anything with `guess(word, n)`; None: `RuleGuesser`
+    guesser     anything with `guess(word, n)`; None: `LetterGuesser`
     """
 
     def __init__(self, data: Path | str = DATA, shards: Iterable[str] | None = None,
                  overrides: Overrides | None = None, guesser: Guesser | None = None):
         self.data = Path(data)
-        self.shards = open_shards(self.data, None if shards is None else set(shards))
+        opened = open_shards(self.data, None if shards is None else set(shards))
+        self.shards = [s for s in opened if s.info.kind != "guess"]
+        self.titles = next((s for s in opened if s.info.kind == "guess"), None)        # for the guesser: no list of known words
         self.verbs = Verbs(self.data)
         self.curated: dict[str, str] = {}
         self.closed: set[str] = set()
@@ -226,7 +234,7 @@ class Lexicon:
     @property
     def guesser(self) -> Guesser:
         if self._guesser is None:
-            self._guesser = RuleGuesser(self.data / "guess.tsv")
+            self._guesser = LetterGuesser.load(self.data / "letters.onnx", RuleGuesser(self.data / "guess.tsv"), self.titles)
         return self._guesser
 
     # ----------------------------------------------------------------------------------- stems
@@ -324,7 +332,7 @@ class Lexicon:
                 if n > c.top and len(f) > 3:                     # mardom is "people", though also "pupil of the eye"
                     c.sense, c.top = f[3].replace("_", " "), n
                 c.share += n
-                c.lemma = key
+                c.lemma = self._infinitive(key, f[0], c.register) if f[1] == "VERB" else key
                 c.variant_of = feats.get("VariantOf", c.variant_of)
             if key in self.closed:                               # no new readings; the glosses are welcome
                 linked = any(c.variant_of for c in pool)
@@ -465,6 +473,16 @@ class Lexicon:
                            *nouns.analyse(key, self._unlisted_stem(key))], lambda a: compounds.word_class(key, a, find))
         return self._finish(key, pool, weighed)
 
+    def _infinitive(self, key: str, phones: str, register: str) -> str:
+        """The verb of a finite form that is written by hand: «برم» beram is of رفتن. The spelling itself where no rule makes the form,
+        and where the same letters are forms of two verbs that are spelled alike («کشتی» of koStan and keStan)."""
+        forms = self.verbs.analyse(key)
+        same = [a for a in forms if loose(a.phones) == loose(phones)]
+        if not same:
+            return _INFINITIVE.get(key, key)
+        lemma = max(same, key=lambda a: (a.register == register, a.weight)).lemma
+        return key if lemma in self.verbs.homographs and len({loose(a.phones) for a in forms if a.lemma == lemma}) > 1 else lemma
+
     def _judged_stem(self, key: str) -> str:
         """The stem of a plural or -i form, when it was judged by hand."""
         stem = next((key[: -len(e)].removesuffix(ZWNJ) for e in _OPEN_ENDINGS if key.endswith(e)), "")
@@ -535,8 +553,9 @@ class Lexicon:
         """Nobody lists the word. Known pieces, romanised names and guesses compete, and the letters have a say in all of them,
         so that «ورساچه» is no "varasA + Ce" and «میلو» no "his wish"."""
         guesses = self.guesser.guess(key, 5)
-        for phones, s in guesses:
-            pool.add(phones, "", 0.0, "guess", "guess").lemma = key
+        for phones, _ in guesses:
+            c = pool.add(phones, "", 0.0, "guess", "guess")
+            c.lemma = c.lemma or key                         # a form that the letters suggest as well keeps its stem
         chance = {pool.key(p): s for p, s in reversed(guesses)}
         if len(key) > 4 and key.endswith(("ای", "وی")):              # «جلفای»: an unknown name with its written ezafe
             for r in self._known(key[:-1]).readings[:3]:
@@ -627,10 +646,13 @@ class Lexicon:
             formed = sum(c.weight for c in pool if not c.share and c.morph) or 1.0
             for c in pool:
                 c.weight = c.share or (left * c.weight / formed if c.morph else 0.02)
-        if key.endswith("های") and (plural := max((c.weight for c in pool if c.best_phones.endswith("hA")), default=0.0)):
+        plurals = [c for c in pool if c.best_phones.endswith("hA")] if key.endswith("های") else []
+        if plurals:
+            plural = max(plurals, key=lambda c: c.weight)
             for c in pool:                       # bande?i beside bandhA
-                if c.best_phones.endswith("e?i") and c.morph:
-                    c.weight = OLD_I * plural
+                if c.best_phones.endswith("e?i") and c.morph and not c.share:
+                    apart = key[-4] in _APART and plural.lemma != c.lemma       # «بندهای» is how bandhA is spelled, «بیمهای» is a slip in any case
+                    c.weight = plural.weight * (OLD_I if apart else min(SLIP * c.morph / (plural.morph or 1.0), 20.0))
         weights = pool.judge({id(c): c.weight for c in pool})
         for c in pool:
             c.weight = weights[id(c)]
@@ -646,7 +668,8 @@ class Lexicon:
         _main_first(ranked)
         ranked.sort(key=lambda c: (-c.weight, bool(c.variant_of)))
         flags: tuple[str, ...] = ()
-        if set(ranked[0].sources) <= _GUESSED or weighed and ranked[0].weight < CERTAIN * total:
+        doubted = UNSURE[0] < pool.judged < UNSURE[1] and ranked[0].groups <= {"own", "guess", *NAMES}
+        if set(ranked[0].sources) <= _GUESSED or weighed and ranked[0].weight < CERTAIN * total or doubted:
             flags = ("W-GUESS",)
         out = []
         for i, c in enumerate(ranked[:KEEP]):

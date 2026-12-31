@@ -137,9 +137,16 @@ _NOUN_AFTER = CARDINAL_WORDS | set("جام پیاله ساغر قدح خم او�
 _NO_STEM = set("و که را رو به از در با تا یا هم خیلی این اون هر یک برای".split())
 
 
+# loan compounds that are one word also with a space inside; no ezafe can stand there: «رمز ارز», «بلاک چین»
+_ONE_WORD = {"ارز": {"رمز"}, "چین": {"بلاک"}, "کوین": {"بیت", "آلت", "استیبل", "میم"}, "استیک": {"کندل"}}
+_NOUN_ENDING = re.compile("(ارز|چین|کوین|استیک)(?:\u200c?(?:ها|های|هایی|ی))?")
+
+
 def takes_mi(next_word: str, before: str = "") -> bool:
     """Can this word follow «می» as its verb («می روم»)? A word that no table of verbs has is taken for one («می چسبونیم»),
     unless the word before «می» speaks for wine or for the month of May: «از می مست», «سی می تولد اوست»."""
+    if next_word == "ده":                    # «چی می ده», but «سی می ده نفر آمدند»
+        return not before[:1].isdigit() and before not in _WINE_AFTER | _NOUN_AFTER
     if len(next_word) < 2 or next_word in _NO_VERB or next_word in CARDINAL_WORDS or before in _WINE_AFTER:
         return False
     return before not in _NOUN_AFTER or is_verb_form(next_word)
@@ -153,7 +160,7 @@ def join_affixes(text: str, tokens: list[Token]) -> list[Token]:
         if (
             last is not None and t.kind is Kind.WORD and last.kind is Kind.WORD
             and text[last.end : t.start] == " "
-            and _belong_together(last.norm, t.norm, out[-2].norm if len(out) > 1 and out[-2].kind is Kind.WORD else "")
+            and _belong_together(last.norm, t.norm, out[-2].norm if len(out) > 1 and out[-2].kind in (Kind.WORD, Kind.NUMBER) else "")
         ):
             out[-1] = Token(Kind.WORD, last.start, t.end, f"{last.norm}{ZWNJ}{t.norm}", "joined")
         else:
@@ -162,6 +169,8 @@ def join_affixes(text: str, tokens: list[Token]) -> list[Token]:
 
 
 def _belong_together(left: str, right: str, before: str) -> bool:
+    if (m := _NOUN_ENDING.fullmatch(right)) and left in _ONE_WORD[m[1]]:
+        return True
     if left in ("می", "نمی"):
         return takes_mi(right, before if left == "می" else "")
     if len(left) < 2 or left in _NO_STEM:

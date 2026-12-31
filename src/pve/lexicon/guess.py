@@ -157,12 +157,17 @@ def _spelled(word: str) -> list[tuple[str, float]]:
     out = ""
     for i, letter in enumerate(word):
         options = () if letter == ZWNJ else _chunks(letter, i, word)
-        after = [c for c in options if c and not _BAD.search((out + c)[-6:]) and (c != "w")]
+        after = [c for c in options if c and not _unsayable(out + c) and c != "w"]
         out += next((c for c in after if c[-1] == "e"), after[0] if after else "")
     return [(out or "?e", 0.0)]
 
 
-_BAD = re.compile(r"[aeoAiu]{2}|[^aeoAiu]{4}|^[^aeoAiu]{2}")
+_BAD, _ONSET = re.compile(r"[aeoAiu]{2}|[^aeoAiu]{4}"), re.compile(r"[^aeoAiu]{2}")
+
+
+def _unsayable(phones: str) -> bool:
+    """No Persian word goes on from here: two vowels or four consonants in a row at the end, or two consonants at the start."""
+    return bool(_BAD.search(phones[-6:]) or _ONSET.match(phones))
 
 
 def _possible(new: str, chunk: str, before: str, letter: str) -> bool:
@@ -170,7 +175,7 @@ def _possible(new: str, chunk: str, before: str, letter: str) -> bool:
         return False
     if letter == "و" and chunk == "w" and before[-1:] != "o":
         return False
-    return not _BAD.search(new[-6:] if len(new) > 6 else new)
+    return not _unsayable(new)
 
 
 class NeuralGuesser:

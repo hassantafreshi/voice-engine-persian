@@ -306,6 +306,9 @@ def sources(data: Path, rows: str) -> dict[str, dict[str, object]]:
         "senses.npz": (f"trained by tools/passes/senses.py on {trained}, and on the meanings in the published word lists and in Persian Wiktionary", "words and meanings of Wiktionary"),
         "pairs.tsv": ("collected by tools/passes/pairs.py from HomoRich (CC0) and the published word lists", words),
         "compounds.tsv": ("collected by tools/passes/compounds.py from the training rows of HomoRich (CC0), curated.tsv and wiktionary.tsv", words),
+        "letters.onnx": (("trained by tools/lexicon/train_letters.py on the published word lists (curated, own, wiktionary, cc0, geonames) and on words "
+                          "of the page titles of Persian Wikipedia, which a larger model read beside their Latin spelling"),
+                         "words and readings of wiktionary.tsv, page titles and language links of Persian Wikipedia"),
         "light_verbs.tsv": ("counted by tools/passes/light_verbs.py in the training rows of HomoRich (CC0), which were read with the published word lists", ""),
         "weights.json": (("fitted by tools/passes/fit.py on the development rows of HomoRich (CC0) and this project's own development sentences, "
                          "which were read with the published word lists; numbers only"), ""),

@@ -257,13 +257,15 @@ def test_feedback_for_one_scope(start):
 
 def test_feedback_hears_a_glide(start):
     ask = start(accept_feedback=True)
-    case = {"text": "زرلیو آمد.", "word": "زرلیو", "reading": "zarlio", "scope": "project:demo", "accept": True}
+    case = {"text": "زرلیو آمد.", "word": "زرلیو", "scope": "project:demo", "accept": True}
     say = lambda: json.loads(ask("POST", "/analyze", {"text": case["text"], "scope": case["scope"]})[2])["notation"].split()[0].replace("'", "")
-    assert say() == "zarliyo"
+    guessed = say()                                     # nobody lists the word: which short vowels it gets is the guesser's business
+    assert guessed.endswith("liyo")
+    reading = case["reading"] = guessed.replace("iyo", "io")
     d = json.loads(ask("POST", "/feedback", case)[2])
-    assert d["accepted"] and d["layer"] != "none" and say() == "zarlio"
+    assert d["accepted"] and d["layer"] != "none" and say() == reading
     d = json.loads(ask("POST", "/feedback", case)[2])
-    assert not d["accepted"] and d["layer"] == "none" and d["said"] == "zarlio"
+    assert not d["accepted"] and d["layer"] == "none" and d["said"] == reading
 
 
 def test_scopes_of_the_whole_server(monkeypatch):

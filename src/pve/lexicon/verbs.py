@@ -251,13 +251,14 @@ class Verbs:
                 old = Stem(let[:-1] + "ید", p[:-1] + "id", lemma, True, w * 0.03, "formal", intrans)      # گردانید
                 self._add(old)
                 self._nominals(old.letters, old.phones, lemma, w * 0.03, "formal")
-                self._add(Stem(let[:-3] + "وند", p[:-3] + "und", lemma, True, w * 0.3, COLLOQUIAL, intrans))
-                self._nominals(let[:-3] + "وند", p[:-3] + "und", lemma, w * 0.3, COLLOQUIAL)
+                if i == 0:                                       # «رسوند» is resund; rasAnd has no spoken form
+                    self._add(Stem(let[:-3] + "وند", p[:-3] + "und", lemma, True, w * 0.3, COLLOQUIAL, intrans))
+                    self._nominals(let[:-3] + "وند", p[:-3] + "und", lemma, w * 0.3, COLLOQUIAL)
         for i, p in enumerate(pph.split("/")):
             w, r = (weight, reg) if i == 0 else (weight * 0.05, LITERARY)
             end = "glide" if p[-1] in "Au" else ""
             self._add(Stem(plet, p, lemma, False, w, r, intrans, end))
-            if p.endswith("An") and plet.endswith("ان"):
+            if i == 0 and p.endswith("An") and plet.endswith("ان"):
                 self._add(Stem(plet[:-2] + "ون", p[:-2] + "un", lemma, False, w * 0.4, COLLOQUIAL, intrans))
             part = plet + ("ینده" if end else "نده")
             bare = "?" + p if _vowel_first(p) else p

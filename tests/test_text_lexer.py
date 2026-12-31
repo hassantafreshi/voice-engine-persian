@@ -150,3 +150,11 @@ def test_a_written_ezafe_is_not_cut() -> None:
     text = " ".join(["کتابِ"] * 11 + ["من"])
     for s in split_sentence(parse(text).sentences[0], 12):
         assert spoken_count(s) == 12
+
+
+@pytest.mark.parametrize(("typed", "expected"), [
+    ("چی می ده به من", "چی می_ده به من"), ("نمی ده", "نمی_ده"), ("سی می ده نفر آمدند", "سی می ده نفر آمدند"), ("از می ده ساله", "از می ده ساله"),
+    ("بازار رمز ارز", "بازار رمز_ارز"), ("رمز ارزها", "رمز_ارزها"), ("فناوری بلاک چین", "فناوری بلاک_چین"), ("کشور چین", "کشور چین"), ("نرخ ارز", "نرخ ارز"),
+])
+def test_one_word_typed_as_two(typed, expected):
+    assert norms(typed) == expected.replace("_", "\u200c").split()
