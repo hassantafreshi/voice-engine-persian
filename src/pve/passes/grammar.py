@@ -12,6 +12,7 @@ Two kinds of knowledge, both driven by the word lists of data/grammar.tsv and da
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 from functools import cached_property
 from pathlib import Path
 
@@ -36,10 +37,13 @@ RULES: dict[str, float] = {
     "e.clock": 2.0, "e.quantity": 1.0, "e.name_first": -1.0, "e.hour": 3.0, "e.date": 3.0, "e.compound": -3.0, "e.second_part": -1.0, "e.particle_noun": -2.0,
     "e.possessor": 3.5, "e.no_possessor": -3.0, "e.date_then_this": -3.0, "e.date_of_this": 4.0,
     "r.compound": 4.0, "r.after_object": 3.0, "r.place_number": 2.0, "e.indefinite_adjective": 2.0,
+    "r.inside": 6.0, "r.prefix": 12.0, "r.no_prefix": 6.0, "r.me_and_you": 4.0, "r.phrase": 5.0,
+    "e.that": 9.0, "e.larger_part": 5.0, "e.each": 6.0, "e.at_most": -5.0, "e.phrase": 8.0, "e.object_owner": 3.0,
 }
 PRODUCTIVE = 8                                    # a second part with so many first parts also makes new compounds
 _NOMINAL = frozenset("NAEMRDLX")
 DEMONSTRATIVE = frozenset(["این", "آن"])
+THAT = frozenset(["اینکه", "آنکه"])
 _CLOSED_MARK = frozenset(",;:…/)»")              # an ezafe cannot cross these; it may cross an opening quotation mark
 
 
@@ -78,6 +82,12 @@ class Grammar:
         path = self.data / "compounds.tsv"
         rows = (line.split("\t") for line in path.read_text("utf-8").splitlines() if line and line[0] != "#") if path.exists() else ()
         return {(x, r[0]): (a, b) for r in rows if len(r) > 2 for x, a, b in (item.split(":") for item in r[2].split())}
+
+    @cached_property
+    def phrase_sounds(self) -> dict[tuple[str, str], str]:
+        """(homograph, next word) -> its sound there: «چک بی‌محل» is a cheque."""
+        rows = (item.split(":") for item in self.sets.get("phrase_sound", ()))
+        return {(word, x): phones for word, phones, after in rows for x in after.split(",")}
 
     @staticmethod
     def _bases(second: str) -> list[str]:
@@ -121,6 +131,8 @@ class Grammar:
         nouns = self.sets["also_noun"]                       # «در» is a door too, and sounds the same
         if t.form in self.sets["no_ezafe"] and a not in "NE" and t.form not in nouns or nxt.form in nouns and nxt.gap == ".":
             return False
+        if nxt.form in THAT and t.form in self.sets["that_ezafe"]:
+            return a not in "VCKS"
         if a in "VCKS" or b in "VCKS":
             return False
         if n.feats.get("Liaison"):                           # «حجت الاسلام»: the vowel that links them is in the second word
@@ -136,6 +148,8 @@ class Grammar:
         ts = view.tokens
         for i, t in enumerate(ts):
             readings = t.word.readings
+            if self._phrase(ts, i):                          # «متحده» in the name of a state is not «متحد است»
+                readings[:] = [replace(r, feats={k: v for k, v in r.feats.items() if k not in ("Clitic", "CliticRole")}) if r.feats.get("CliticRole") == "Cop" else r for r in readings]
             if len(readings) > 1:
                 found: dict[int, list[str]] = {}
                 for k, rule in self.reading_rules(ts, i):
@@ -173,9 +187,21 @@ class Grammar:
         after_object = a is not None and not a.gap and a.form in ("را", "رو") and "R" not in a.cls and self._closes_clause(ts, i)
         uncounted = b is None or t.gap or b.cls[:1] not in "NAM" or i + 2 < len(ts) and not b.gap and self.is_compound(b, ts[i + 2])
         in_place = uncounted and governed and a is not None and (a.form in ("در", "توی", "داخل") or a.form in DEMONSTRATIVE) and self._no_sum(ts, i)
+        in_phrase = sound_of(t.sounds, self.phrase_sounds.get((t.form, b.form), "")) if b is not None and not t.gap else -1
+        within = t.form == "تو" and self._inside(ts, i)
+        me_and = t.form == "تو" and a is not None and not a.gap and a.form == "و" and i > 1 and not ts[i - 2].gap and ts[i - 2].form in self.pronouns
+        prefix = self._prefix(ts, i) if t.form in ("می", "نمی") else 0
         for n, s in enumerate(t.sounds):
             for k in s.readings:
                 r = t.word.readings[k]
+                if within and tag_of(r) == "P":
+                    yield k, "r.inside"
+                if me_and and tag_of(r) == "R":
+                    yield k, "r.me_and_you"
+                if prefix and (prefix > 0) == (tag_of(r) == "I") and (prefix > 0 or r.phones == "mey"):
+                    yield k, "r.prefix" if prefix > 0 else "r.no_prefix"
+                if n == in_phrase:
+                    yield k, "r.phrase"
                 if n == inside:
                     yield k, "r.compound"
                 tag, who = tag_of(r), person_of(r)
@@ -226,6 +252,74 @@ class Grammar:
                 if tag == "P" and r.pos == "ADP" and len(t.sounds) > 1 and "Clitic" not in r.feats:     # «رویش» on it: has its object
                     yield k, "r.preposition_open" if b is None or t.gap or b.cls[:1] in "VCKSP" or b.form in ("را", "رو", "هم") else "r.preposition_closed"
 
+    @staticmethod
+    def _prefix(ts: list[Token], i: int) -> int:
+        """Is a «می» that stands alone the prefix of the verb after it (1), or wine (-1)? «می شد», «می و معشوق»; 0 not known."""
+        b = ts[i + 1] if i + 1 < len(ts) else None
+        if b is not None and not ts[i].gap and any(r.pos in ("VERB", "AUX") for r in b.word.live):
+            return 1
+        return -1 if b is None or ts[i].gap in ("", ".") and b.cls[:1] in "NAEKRIPC" else 0
+
+    def _inside(self, ts: list[Token], i: int) -> bool:
+        """«بچه‌ها تو حیاط بازی می‌کنند», «کتاب تو کیف من است»: is «تو» tu, in? It is when a noun phrase follows and the verb
+        shows that «you» is not the subject. After a noun it can be the possessor («این مشکل تو نیست», «رفتار تو مدرسه را
+        تعطیل کرد»): there the noun phrase must be a place or a vessel, and no object."""
+        t, a = ts[i], ts[i - 1] if i and not ts[i - 1].gap else None
+        j = i + 1
+        while j < len(ts) and not ts[j - 1].gap and ts[j].cls[:1] in "DM":
+            j += 1
+        if t.gap or j >= len(ts) or ts[j - 1].gap or ts[j].cls[:1] not in "NAEX" or a is not None and (a.cls[:1] in "PK" or a.form == "و"):
+            return False
+        _, hi = clause(ts, j)
+        if not any(x.person or x.cls == "C" for x in ts[j + 1 : hi]) or any(self._second_person(x) for x in ts[i + 1 : hi]):
+            return False
+        end = j
+        while end + 1 < hi and not ts[end].gap and ts[end + 1].cls[:1] in "NAER" and not ts[end + 1].person:
+            end += 1
+        owned = a is not None and not self._complete(a) and (a.cls[:1] in "NAX" or any(tag_of(r) == "N" for r in a.word.live) or i > 1 and ts[i - 2].cls == "P" and not ts[i - 2].gap)
+        if owned and end + 1 < len(ts) and not ts[end].gap and ts[end + 1].form in ("را", "رو"):
+            return False
+        if a is None or not owned:
+            return a is not None or ts[j].stem in self.sets["container"] or ts[i + 1].form in DEMONSTRATIVE
+        return ts[j].stem in self.sets["container"] and a.stem not in self.sets["relative"] and not (j + 1 < hi and self.is_compound(ts[j], ts[j + 1]))
+
+    @staticmethod
+    def _second_person(t: Token) -> bool:
+        return any(r.feats.get("Person") == "2" and r.feats.get("Number") == "Sing" or r.feats.get("Clitic") == "2Sing" for r in t.word.live)
+
+    @staticmethod
+    def _complete(t: Token) -> bool:
+        """«پدرم», «کتابی»: a noun that has its possessor, or an indefinite one, takes no other."""
+        r = t.word.readings[t.sounds[0].readings[0]] if t.sounds else None
+        return r is not None and (bool(r.feats.get("Clitic")) or r.feats.get("Ye") == "i")
+
+    def _phrase(self, ts: list[Token], i: int) -> bool:
+        """Are words i and i + 1 in a unit or the name of a state that is one phrase? «چند سالِ نوری», «ایالاتِ متحده‌یِ آمریکا»."""
+        for name, size in (("unit", 2), ("state", 3)):
+            for lo in range(max(0, i + 2 - size), i + 1):
+                part = ts[lo : lo + size]
+                counted = lo > 0 and (ts[lo - 1].cls[:1] == "M" or ts[lo - 1].form in ("چند", "هر", "یک"))
+                if len(part) == size and (name == "state" or counted) and not any(x.gap for x in part[:-1]) and "_".join(x.form for x in part) in self.sets[name]:
+                    return True
+        return False
+
+    def _larger_part(self, ts: list[Token], i: int) -> bool:
+        """«بیشترِ وقتمون تلف شد», «اکثرِ دوستانم»: a part of what somebody has, not more of an action («بیشتر کمکم کن»)."""
+        t, b = ts[i], ts[i + 1]
+        if t.form not in ("بیشتر", "اکثر", "تمام") or not b.sounds or i + 2 < len(ts) and not b.gap and self.is_compound(b, ts[i + 2]):
+            return False
+        r = b.word.readings[b.sounds[0].readings[0]]
+        if not r.feats.get("Clitic") or tag_of(r) != "N":
+            return False
+        return t.form != "بیشتر" or r.lemma in self.sets["divisible"] or b.stem in self.sets["divisible"] or f"{ZWNJ}ها" in b.form
+
+    def _each(self, ts: list[Token], i: int) -> bool:
+        """«تک تکِ اعضا», «یکایکِ ما»; not «تک تک آمدند»."""
+        t, b = ts[i], ts[i + 1]
+        if t.form not in self.sets["each"] and not (t.form == "تک" and i and ts[i - 1].form == "تک" and not ts[i - 1].gap):
+            return False
+        return b.cls[:1] in "NDR" and not b.person and not (i + 2 < len(ts) and not b.gap and self.is_compound(b, ts[i + 2]))
+
     def _equation(self, ts: list[Token], i: int) -> bool:
         """«مشکل گرانی است»: one noun is the other. With another subject it is noun and adjective: «ایران کشور پهناوری است»."""
         first = i == 0 or bool(ts[i - 1].gap) or ts[i - 1].cls[:1] in "KSCV"
@@ -266,6 +360,18 @@ class Grammar:
         b = ts[i + 1] if i + 1 < len(ts) else None
         if b is None or t.gap in _CLOSED_MARK:
             return
+        if t.form in self.sets["that_ezafe"] and not t.gap and (b.form in THAT or b.form in DEMONSTRATIVE and not b.gap and i + 2 < len(ts) and ts[i + 2].form == "که"):
+            yield "e.that"
+        if t.form in ("حداکثر", "حداقل", "دست‌کم") and b.cls[:1] == "M":
+            yield "e.at_most"
+        if self._larger_part(ts, i):
+            yield "e.larger_part"
+        if self._each(ts, i):
+            yield "e.each"
+        if self._phrase(ts, i) or not t.gap and (t.form, b.form) in self.phrase_sounds:
+            yield "e.phrase"
+        if self._object_owner(ts, i):
+            yield "e.object_owner"
         r = t.word.readings[t.sounds[0].readings[0]] if t.sounds else None
         name = b.cls.startswith("E")
         date = self._date(ts, i)
@@ -353,6 +459,24 @@ class Grammar:
             return 0
         person = self.pronouns[b.form]
         return -int(time) if verb == person else int(attribute and verb[0] != person[0] and not time)
+
+    def _object_owner(self, ts: list[Token], i: int) -> bool:
+        """«فضای بازِ پارک را دوست دارم», «کتاب جدیدِ استاد را خواندم»: noun, adjective, noun, را and a verb of the first or
+        second person. The first noun is not the subject, so all is one object; not after a preposition («در فضای باز | کتاب را
+        خواندم») and not a time («هفته گذشته | کتاب را خواندم»)."""
+        if not 0 < i < len(ts) - 2:
+            return False
+        head, t, b = ts[i - 1], ts[i], ts[i + 1]
+        r = head.word.readings[head.sounds[0].readings[0]] if head.sounds else None
+        adjective = t.cls[:1] == "A" or r is not None and bool(r.feats.get("Ezafe")) and any("ADJ" in (x.pos, *x.feats.get("AltPOS", "").split("|")) for x in t.word.live)
+        if head.gap or t.gap or b.gap or not adjective or head.cls[:1] != "N" or b.cls[:1] not in "NE" or ts[i + 2].form not in ("را", "رو"):
+            return False
+        if head.word.ezafe_logit.get("linear", 0.0) <= 0 and not (r is not None and r.feats.get("Ezafe")) or t.form in self.sets["occasion"] or head.stem in self.sets["time"] | self.sets["turn"]:
+            return False
+        if i > 1 and not ts[i - 2].gap and (ts[i - 2].cls[:1] not in "RKSB" or ts[i - 2].form == "و"):
+            return False
+        _, hi = clause(ts, i + 1)
+        return next((x.person for x in ts[i + 3 : hi] if x.person), "")[:1] in ("1", "2")
 
     def _dated(self, ts: list[Token], i: int) -> bool:
         """«در قرن نهم | این شهر», «در آبان | این جاده», «شنبه | آن قرارداد»: the date is complete, unless a longer

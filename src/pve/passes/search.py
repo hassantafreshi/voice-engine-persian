@@ -24,6 +24,7 @@ from .view import Token, View
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 NEVER = -60.0            # log-probability of what grammar forbids; finite, so that a wrong rule cannot break a sentence
+TIE = 0.3                # log-odds; closer than this the lexicon does not prefer an explained sound to a guess
 KEEP = 7                 # readings of a word that take part, best first
 UNSURE, UNSURE_EZAFE = 0.80, 0.75
 
@@ -90,6 +91,7 @@ class Lattice:
     def _states(self, i: int, t: Token) -> list[State]:
         w, readings = t.word, t.word.readings
         found = [(self.weights.of(readings[k]) / self.weights.temperature, k, s.key) for s in t.sounds for k in s.readings]
+        found = _no_better_than_known(found, t)
         found.sort(key=lambda x: (-x[0], x[1]))
         z = self.weights.link(w.ezafe_logit)
         yes, no = -math.log1p(math.exp(min(-z, 500.0))), -math.log1p(math.exp(min(z, 500.0)))
@@ -174,6 +176,21 @@ class Lattice:
         for i, step in enumerate(self.steps):
             f = _lse(f[:, None] + step, 0) + self.scores[i + 1]
         return f
+
+
+def _no_better_than_known(found: list[tuple[float, int, str]], t: Token) -> list[tuple[float, int, str]]:
+    """The context cannot make a bare guess («gerontrin») better than an explained sound that the lexicon puts before it
+    («geruntarin»), and neither can the number of its variants: it stays behind as far as in the lexicon, unless that was a tie."""
+    bare = {s.key for s in t.sounds if all(set(t.word.readings[k].sources) == {"guess"} for k in s.readings)}
+    if not bare or len(bare) == len(t.sounds):
+        return found
+    total = {s.key: _logsum([z for z, _, key in found if key == s.key]) for s in t.sounds}
+    lex = {s.key: s.lex for s in t.sounds}
+    shift = {}
+    for g in bare:
+        limits = [total[k] - (lex[k] - lex[g]) for k in lex if k not in bare and lex[k] - lex[g] > TIE]
+        shift[g] = min(0.0, max(limits) - total[g]) if limits else 0.0
+    return [(z + shift.get(key, 0.0), k, key) for z, k, key in found]
 
 
 def posteriors(lattice: Lattice) -> list[dict[str, float]]:
