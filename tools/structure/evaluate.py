@@ -16,19 +16,27 @@ Systems compared on identical items:
 The frozen sets (challenge, SentenceBench, HomoRich test) are only read with --frozen and never used to fit anything.
 """
 from __future__ import annotations
-import argparse, copy, importlib.util, json, os, sys, time
+
+import argparse
+import copy
+import importlib.util
+import json
+import sys
+import time
 from pathlib import Path
+
 import numpy as np
 
 HERE = Path(__file__).resolve(); ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools/eval"), str(ROOT / "tools/passes")]
 spec = importlib.util.spec_from_file_location("eval_run", ROOT / "tools/eval/run.py"); RUN = importlib.util.module_from_spec(spec); spec.loader.exec_module(RUN)
 T = RUN.T
-from public import public_shards                                    # noqa: E402
-from pve.compiler import Compiler, Options                          # noqa: E402
-from pve.passes.search import Weights                               # noqa: E402
-from pve.passes.view import View                                    # noqa: E402
-from pve.structure import StructuralModel                           # noqa: E402
+from public import public_shards
+
+from pve.compiler import Compiler, Options
+from pve.passes.search import Weights
+from pve.passes.view import View
+from pve.structure import StructuralModel
 
 ap = argparse.ArgumentParser()
 ap.add_argument("weights")
@@ -111,6 +119,7 @@ def num(s):                       # "93.1% (k/n) [..]" -> k, n
 
 if a.calibrate:
     from prep import gold
+
     from pve.passes.view import sound_of
     from pve.structure import features as F
     nat, items, cases = dev_sets()
@@ -128,10 +137,11 @@ if a.calibrate:
                 g = want(k, t); k += 1
                 if g is None or len(t.sounds) < 2 or t.form == "و": continue
                 rs = t.word.readings; cs = []; z = []; raw = []
-                for snd in t.sounds:
-                    r0 = rs[snd.readings[0]]; pos, reg, gl, fe = F.describe([rs[j] for j in snd.readings])
+                has = F.sense_flags(rs, [x.readings for x in t.sounds])
+                for snd, h in zip(t.sounds, has):
+                    r0 = rs[snd.readings[0]]; pos, _reg, gl, fe = F.describe([rs[j] for j in snd.readings])
                     shp = [rs[j].scores["shape"] for j in snd.readings if "shape" in rs[j].scores]
-                    cs.append(type("C", (), dict(phones=snd.key, word=r0.scores.get("word"), gloss=gl, pos=pos, feats=fe, lex=snd.lex)))
+                    cs.append(type("C", (), {"phones": snd.key, "word": r0.scores.get("word"), "gloss": gl, "pos": pos, "feats": fe, "lex": snd.lex, "sense": h, "form": t.form}))
                     z.append(BW[0] * snd.lex + BW[1] * r0.scores.get("word", 0.0) + BW[2] * (float(np.logaddexp.reduce(shp)) if shp else 0.0)); raw.append(r0.scores.get("structure_raw", 0.0))
                 REC.append((g[1], t.form, sm.bucket(F.stream(s)[t.at], cs), np.array(z), np.array(raw), g[0]))
     for r in nat:
@@ -142,7 +152,7 @@ if a.calibrate:
         for t, (g, ez) in zip(toks, gl):
             if ez >= 0 and t.word.ezafe_hard is None and "structure" in t.word.ezafe_logit:
                 EZ.append(t.word.ezafe_logit["structure"] * sm.ez_T - sm.ez_b); EY.append(ez)
-        records(u, lambda k, t: (gl[k][0], "running") if gl[k][0] >= 0 else None)
+        records(u, lambda k, t, gl=gl: (gl[k][0], "running") if gl[k][0] >= 0 else None)
     for it, kind in cur:
         u = c.compile(it.text, Options(off=frozenset()))
         toks = [t for s in u.sentences for t in View(s).tokens]
@@ -153,7 +163,7 @@ if a.calibrate:
             g = next((j for j, sd in enumerate(toks[i].sounds) if T.judge(sd.key, it.variants, it.golds)), -1)
         if g >= 0: records(u, lambda k, t, i=i, g=g, kind=kind: (g, kind) if k == i else None)
     print("records", {k: sum(r[0] == k for r in REC) for k in ("running", "curated", "held")}, flush=True)
-    __import__("pickle").dump(REC, open(OUT / f"{name}_dev_records.pkl", "wb"))
+    (OUT / f"{name}_dev_records.pkl").write_bytes(__import__("pickle").dumps(REC))
     # ---- the gate: how much of the correction to apply for each kind of decision; chosen so that no group falls below the linear scorers
     GRID = (0.0, 0.15, 0.25, 0.35, 0.5, 0.75, 1.0)
     def stats(recs, alpha):
@@ -161,7 +171,7 @@ if a.calibrate:
         for _, _, _, z, raw, g in recs:
             x = z + alpha * raw; x = x - x.max(); ok += int(np.argmax(x) == g); nll -= x[g] - np.log(np.exp(x).sum())
         return ok, nll
-    key = lambda b: b[:2] + b[-2:]                      # the gate depends on: sounds met in training (K), how far the prior decides (P)
+    key = sm.gate_key                                  # the gate depends on: sounds met in training (K), [complete glosses (C),] how far the prior decides (P)
     def fit(recs):
         gate = {}
         for b in sorted({key(r[2]) for r in recs}):
@@ -188,9 +198,9 @@ if a.calibrate:
     print("gate", gate); print("gate, cross-validated over words:", json.dumps(meta["gate_cv"], indent=1))
     for b in sorted(gate):
         rb = [r for r in REC if key(r[2]) == b]
-        print("  ", b, "gate", gate[b], {k: "n=%d lin %.1f raw %.1f gated %.1f" % (len(x), 100 * stats(x, 0)[0] / len(x), 100 * stats(x, 1.0)[0] / len(x), 100 * stats(x, gate[b])[0] / len(x))
+        print("  ", b, "gate", gate[b], {k: f"n={len(x)} lin {100 * stats(x, 0)[0] / len(x):.1f} raw {100 * stats(x, 1.0)[0] / len(x):.1f} gated {100 * stats(x, gate[b])[0] / len(x):.1f}"
                                     for k in ("running", "curated", "held") for x in [[r for r in rb if r[0] == k]] if x})
-    meta["gate_dev"] = {k: "linear %.2f%% -> gated %.2f%% (n=%d)" % (100 * np.mean([stats([r], 0)[0] for r in REC if r[0] == k]), 100 * np.mean([stats([r], gate[key(r[2])])[0] for r in REC if r[0] == k]), sum(r[0] == k for r in REC)) for k in ("running", "curated", "held")}
+    meta["gate_dev"] = {k: f"linear {100 * np.mean([stats([r], 0)[0] for r in REC if r[0] == k]):.2f}% -> gated {100 * np.mean([stats([r], gate[key(r[2])])[0] for r in REC if r[0] == k]):.2f}% (n={sum(r[0] == k for r in REC)})" for k in ("running", "curated", "held")}
     print("gate on all dev records:", meta["gate_dev"])
     if a.quick: meta_path.write_text(json.dumps(meta, ensure_ascii=False), "utf-8"); sys.exit(0)
     # ---- ezafe: temperature and bias
@@ -206,7 +216,7 @@ if a.calibrate:
     # ---- a proposal for weights.json: the weight of the correction and of the ezafe head inside the whole engine
     def run(w):
         d, k, n, g = dev_score(use(w, frozenset()), nat, items, cases)
-        ak, an = num(d["ambiguous words right"]); P, R, F_ = (float(x) for x in d["ezafe P/R/F"].split(" / "))
+        ak, an = num(d["ambiguous words right"]); _P, _R, F_ = (float(x) for x in d["ezafe P/R/F"].split(" / "))
         return ak / an, k / n, F_, g, d["ezafe P/R/F"]
     res = []
     for ws in (0.0, 1.0):                              # the gate already carries the scale
@@ -217,6 +227,7 @@ if a.calibrate:
     for we in (0.0, 0.3, 0.6, 1.0):
         x = run(profile(base, rd, dict(base.ezafe, structure=we))); ezr.append((x[2], -we)); print(f"ezafe: structure weight {we}: P/R/F {x[4]} | {x[3]}", flush=True)
     we = -max(ezr)[1]
+    meta["reading_weight"] = ws                         # read by Weights.with_model when the engine loads the model
     meta["fusion"] = {"reading": rd, "ezafe": dict(base.ezafe, structure=we), "ezafe_bias": base.ezafe_bias,
                       "note": "proposal for weights.json, profile structure; fitted on HomoRich dev and golden dev; the passes developer owns the final fit"}
     meta_path.write_text(json.dumps(meta, ensure_ascii=False), "utf-8")

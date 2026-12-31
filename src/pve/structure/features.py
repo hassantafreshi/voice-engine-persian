@@ -8,6 +8,7 @@ lets the model score a reading of a word it never met in training.
 """
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 import zlib
@@ -43,8 +44,7 @@ R_MORPH = ["Person=1", "Person=2", "Person=3", "Number=Plur", "Tense=Past", "Ten
 N_RFEAT = len(UPOS) + len(R_FLAGS) + len(R_MORPH)
 GLOSS_BUCKETS = 1 << 15
 MAX_GLOSS = 12
-_STOP = frozenset("the of a an to in and or for by on at as is be it with from that this into از به که را و در یا با است "
-                  "برای آن این یک هر بر تا هم نیز ای".split())
+_STOP = frozenset(["the", "of", "a", "an", "to", "in", "and", "or", "for", "by", "on", "at", "as", "is", "be", "it", "with", "from", "that", "this", "into", "از", "به", "که", "را", "و", "در", "یا", "با", "است", "برای", "آن", "این", "یک", "هر", "بر", "تا", "هم", "نیز", "ای"])
 _GLOSS_TOK = re.compile(r"[^\W\d_]+")
 
 
@@ -173,15 +173,31 @@ def describe(readings) -> tuple[list[str], str, str, dict]:
     return pos, register or "", gloss, feats
 
 
+def sense_flags(readings, sounds) -> list[bool]:
+    """For each sound of a word (lists of reading indices): does it have a gloss? Ways to say one word
+    (feats["VariantOf"], a glottal stop, a doubled consonant) share their gloss, as in pve.lexicon.all_glossed;
+    all(flags) is that function's answer for the word."""
+    from ..lexicon.pool import loose
+
+    key = [loose(r.feats.get("VariantOf", r.phones)) for r in readings]
+    glossed = {k for k, r in zip(key, readings) if r.sense and not r.pruned_by}
+    return [any(key[j] in glossed for j in ids) for ids in sounds]
+
+
+def description(form: str, pos, gloss: str) -> str:
+    """The text of a candidate whose vector is compared with the sentence."""
+    return f"{form} ({' '.join(pos)}): {gloss}"
+
+
 N_EXT = 4
 
 
 def ext_feats(word: float | None, shape: float | None) -> np.ndarray:
     """What the linear scorers say about a candidate: [word, has word, shape, has shape] (log-probabilities)."""
     a = np.zeros(N_EXT, np.float32)
-    if word is not None and word == word:
+    if word is not None and not math.isnan(word):
         a[0], a[1] = max(float(word), -12.0), 1.0
-    if shape is not None and shape == shape:
+    if shape is not None and not math.isnan(shape):
         a[2], a[3] = max(float(shape), -12.0), 1.0
     return a
 

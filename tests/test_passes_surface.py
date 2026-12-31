@@ -6,6 +6,7 @@ import pytest
 from pve.compiler import Compiler
 from pve.ir import Break, Ezafe, Reading, Sentence, Word
 from pve.passes.postlex import Style, surface
+from pve.passes.view import group_sounds, sound_of
 
 
 @pytest.fixture(scope="module")
@@ -74,3 +75,21 @@ def test_no_break_inside_an_ezafe_chain_or_a_compound(c):
     ("چه خوب!", "exclamation"), ("علی آمد", "open")])
 def test_melody(c, text, melody):
     assert c.json(c.compile(text))["sentences"][0]["contour"] == melody
+
+
+def test_a_free_variant_is_no_ambiguity():
+    """«نمونه» nemune, namune: one word said in two ways."""
+    word = Word("نمونه", "نمونه", 0, 5, readings=[Reading("nemune", "NOUN", scores={"lex": -0.1}),
+                                                  Reading("namune", "NOUN", feats={"VariantOf": "nemune"}, scores={"lex": -2.0}),
+                                                  Reading("nomune", "NOUN", scores={"lex": -6.0})])
+    sounds = group_sounds(word)
+    assert [s.key for s in sounds] == ["nemune", "nomune"] and sounds[0].readings == [0, 1]
+    assert sound_of(sounds, "namune") == 0 and sound_of(sounds, "nomune") == 1 and sound_of(sounds, "nimune") == -1
+
+
+def test_the_article_leans_on_the_word_before():
+    def said(first):
+        words = [Word(p, p, 0, 0, readings=[Reading(p, "NOUN", feats=f)], chosen=0) for p, f in ((first, {}), ("?ol?eslAm", {"Liaison": "1"}))]
+        return surface(Sentence(words, 0, 0))
+    assert said("hojjat") == ["hojjat", "ol?eslAm"]
+    assert said("ruhA") == ["ruhA", "?ol?eslAm"]                            # after a vowel the stop stays

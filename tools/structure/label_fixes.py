@@ -9,14 +9,19 @@
 Each line: split, src, text, word (index in the row's words), spelling, old, new (null = drop the row for this word), rule.
 """
 from __future__ import annotations
-import json, sys, collections
+
+import collections
+import json
+import sys
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools/eval")]
 import sets as T
-PAST = set("دیروز دیشب پارسال قبلا قبلاً پریروز بود بودند بودم بودیم داشت داشتند کرد کردند شد شدند گفت رفت آمد".split())
-PRES = set("امروز الان اکنون همیشه معمولا معمولاً است هست هستند دارد دارند می‌کند می‌کنند می‌شود می‌شوند می‌تواند هر".split())
-ANIMAL = set("خر اسب الاغ اسبی خری شتر".split()); GLOBE = set("زمین مریخ ماه جنوبی شمالی خاکی جغرافیایی".split())
+
+PAST = {"دیروز", "دیشب", "پارسال", "قبلا", "قبلاً", "پریروز", "بود", "بودند", "بودم", "بودیم", "داشت", "داشتند", "کرد", "کردند", "شد", "شدند", "گفت", "رفت", "آمد"}
+PRES = {"امروز", "الان", "اکنون", "همیشه", "معمولا", "معمولاً", "است", "هست", "هستند", "دارد", "دارند", "می\u200cکند", "می\u200cکنند", "می\u200cشود", "می\u200cشوند", "می\u200cتواند", "هر"}
+ANIMAL = {"خر", "اسب", "الاغ", "اسبی", "خری", "شتر"}; GLOBE = {"زمین", "مریخ", "ماه", "جنوبی", "شمالی", "خاکی", "جغرافیایی"}
 ZW = "\u200c"; out = []; stat = collections.Counter()
 for split in ("train", "dev"):
     for r in T.homorich_rows(split):
@@ -24,8 +29,8 @@ for split in ("train", "dev"):
         t, pw = r["t"], r["pw"]; ts = set(t)
         for i, (w, p) in enumerate(zip(t, pw)):
             new = "same"; rule = ""
-            if w.endswith("اند") and len(w) >= 5 and (p.endswith("Anad") or p.endswith("And")) and "توان" not in w and not w.endswith("داند") and not p.endswith("Andand"):
-                mi = w.startswith("می") or w.startswith("نمی") or (i and t[i - 1] in ("می", "نمی")) or p.startswith("mi") or p.startswith("nemi")
+            if w.endswith("اند") and len(w) >= 5 and (p.endswith(("Anad", "And"))) and "توان" not in w and not w.endswith("داند") and not p.endswith("Andand"):
+                mi = w.startswith(("می", "نمی")) or i and t[i - 1] in ("می", "نمی") or p.startswith(("mi", "nemi"))
                 pre = (w[0] in "بن") and p[:1] in "bn" and p[:2] in ("be", "bo", "na", "ne", "bi", "ni")
                 past = bool(ts & PAST - {w}); pres = bool(ts & PRES)
                 if "همی" in ts: pass                       # classical verse: the bare form is a present there
@@ -40,7 +45,7 @@ for split in ("train", "dev"):
                 elif t[i + 1] in GLOBE and p.startswith("korre"): new, rule = "kore" + p[5:], "globe before a planet or country"
             elif w.replace(ZW, "") == "لیلی" and p.startswith("lili") and not any("بازی" in x for x in t): new, rule = "leyli" + p[4:], "a person's name, not the game"
             if new != "same":
-                out.append(dict(split=split, src=r["src"], text=r["g"], word=i, spelling=w, old=p, new=new, rule=rule)); stat[(split, rule)] += 1
+                out.append({"split": split, "src": r["src"], "text": r["g"], "word": i, "spelling": w, "old": p, "new": new, "rule": rule}); stat[(split, rule)] += 1
 with open(sys.argv[1], "w", encoding="utf-8") as f:
-    for o in out: f.write(json.dumps(o, ensure_ascii=False) + "\n")
+    f.writelines(json.dumps(o, ensure_ascii=False) + "\n" for o in out)
 print(len(out), "rows"); [print("  ", k, v) for k, v in sorted(stat.items())]

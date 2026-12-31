@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from public import public_lexicon
 
 from pve.ir import Word
+from pve.lexicon import all_glossed
 from pve.passes.collocation import context, rivals
 from pve.passes.grammar import Grammar
 from pve.passes.tables import FEATURES
@@ -173,11 +174,12 @@ def main() -> None:
     gloss: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     listed = set(lex.curated)
     for shard in lex.shards:
-        if shard.info.name == "wiktionary":
+        if shard.info.name in ("wiktionary", "own"):
             listed.update(line.split("\t", 1)[0] for line in shard.path.read_text("utf-8").splitlines())
     for w in sorted(listed):
         word = Word(w, w, 0, len(w), readings=lex.readings(w))
-        for sound in group_sounds(word):
+        fair = all_glossed(r for r in word.readings if r.scores["lex"] > -6)        # else the reading without a gloss would always lose
+        for sound in group_sounds(word) if fair else ():
             for r in (word.readings[k] for k in sound.readings):
                 if r.sense and "guess" not in r.sources:
                     gloss[w][sound.key].update(terms(r.sense))

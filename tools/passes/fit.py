@@ -90,8 +90,9 @@ def collect(c: Compiler, rows: int, speech: Path | None = None) -> Samples:
             flat = [gold(t, p) for t, p in zip(toks, r["pw"])] if aligned else [(-1, -1)] * len(toks)
             if kind != "running" and r["hg"] and r["hp"]:
                 i = T.find([t.form for t in toks], r["hg"])
+                label = T.corrected(r["g"], r["hg"], r["hp"])
                 if i is not None:
-                    g = curated(toks[i], r["hp"])
+                    g = curated(toks[i], label) if label else -1
                     flat = [(g if k == i else -1, e) for k, (_, e) in enumerate(flat)]
             it = iter(flat)
             out.add(c, views, [[next(it) for _ in v.tokens] for v in views], kind)

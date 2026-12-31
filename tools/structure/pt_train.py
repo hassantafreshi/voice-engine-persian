@@ -1,161 +1,312 @@
-"""Run C: a light reading head on frozen pretrained features (tools/structure/pt_feats.py). Experiment code, not shipped.
+"""Train the sense model: a light reading head on the frozen encoder features of tools/structure/pt_feats.py.
 
-  python tools/structure/pt_train.py --feats FEATS.npz [--holdout 40] [--steps 3000]
+  python tools/structure/pt_train.py --feats FEATS.npz --out RUN_DIR [--holdout 0] [--holdout-set N] [--steps 6000]
 
-Same task, same development rows, same held-out words and the same report as train.py (comb / net / lin), so the
-numbers compare directly with a from-scratch run trained on the same sentences (train.py --subset).
+Recipe of the product run (--holdout 0):
+  rows      running text at its natural frequency, the curated homograph rows and the written sentences
+  labels    corrected by DIR/data/work/label_fixes.jsonl (tools/structure/label_fixes.py); undecidable ones weigh 0.2
+  base      what the engine has without the model: its prior weight times the lexicon prior (running text; the
+            balanced share for curated rows) plus its weights times the out-of-fold linear scores, all fixed;
+            the head learns only the correction, which starts at zero
+  glosses   the description vector of a reading is used only when every sound of the word has a gloss
+            (pve.structure.features.sense_flags, the same test as pve.lexicon.all_glossed); else it is zero for all
+With --holdout N the N curated words of set --holdout-set are hidden in all their forms (rows, written sentences,
+identities) and reported apart: the check that the recipe generalises to words without training rows.
 """
 from __future__ import annotations
-import argparse, json, os, pickle, sys, zlib
-import numpy as np, torch, torch.nn as nn
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
+
+import argparse
+import collections
+import json
+import os
+import pickle
+import re
+import sys
+import zlib
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+
+HERE = Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[2] / "src"))
 from pve.structure import features as F
-ap = argparse.ArgumentParser()
-ap.add_argument("--scratch", default=os.environ["PVE_SCRATCH"])
-ap.add_argument("--feats", required=True)
-ap.add_argument("--holdout", type=int, default=40)
-ap.add_argument("--holdout-set", type=int, default=0, help="which set of held-out words (0 = the set of train.py)")
-ap.add_argument("--steps", type=int, default=3000)
-ap.add_argument("--bs", type=int, default=256)
-ap.add_argument("--lr", type=float, default=1e-3)
-ap.add_argument("--no-gloss", type=int, default=0, help="ablation: hide the description vectors of the readings")
-ap.add_argument("--save-subset", default="")
-ap.add_argument("--finetune", type=int, default=0, help="train the top N layers of the encoder too (the word and sentence vectors are then computed live)")
-ap.add_argument("--device", default="cpu", help="cpu or cuda: where the encoder runs when it is fine-tuned (the light head stays on the CPU)")
-ap.add_argument("--threads", type=int, default=1)
-ap.add_argument("--model", default="e5-small"); ap.add_argument("--enc-lr", type=float, default=3e-5); ap.add_argument("--sent-bs", type=int, default=16)
-ap.add_argument("--dev-sents", type=int, default=1200); ap.add_argument("--eval-every", type=int, default=500)
-a = ap.parse_args(); torch.manual_seed(1); torch.set_num_threads(a.threads); rng = np.random.default_rng(1)
-D = pickle.load(open(a.scratch + "/work/structure/data.pkl", "rb")); H = D["hr"]; csets = D["csets"]
-Z = np.load(a.feats)
-if a.save_subset: np.savez(a.save_subset, hr=Z["train"], ud=np.zeros(0, np.int64))
-hw = set(sorted(D["cur_words"], key=lambda w: zlib.crc32((w + (str(a.holdout_set) if a.holdout_set else "")).encode()))[: a.holdout])
-held = np.array([w in hw or w.split(F.ZW)[0] in hw for w in D["cset_words"]])
-for cs_ in np.unique(H["g_cset"][np.isin(H["g_hg"], [i for i, w in enumerate(D["hg_names"]) if w in hw])]): held[cs_] = True
-G = Z["g"]; GV = torch.from_numpy(Z["g_vec"].astype(np.float32)); SV = torch.from_numpy(Z["s_vec"].astype(np.float32))
-rpos = {int(r): i for i, r in enumerate(Z["rids"])}; RV = torch.from_numpy(Z["r_vec"].astype(np.float32))
-if a.no_gloss: RV = torch.zeros_like(RV)
-RF = torch.from_numpy(D["r_feat"]); RPH = torch.from_numpy(D["r_ph"].astype(np.int64)); RID = torch.from_numpy(D["r_ident"].astype(np.int64))
-KNOWN = D["r_ident"] > 0
-for i, c_ in enumerate(csets):
-    if held[i]: KNOWN[c_] = False
-KNOWN = torch.from_numpy(KNOWN)
-is_dev = H["split"][H["g_sent"][G]] == 1
-tr = np.flatnonzero(~is_dev & ~held[H["g_cset"][G]]); dv = np.flatnonzero(is_dev)
-dim = GV.shape[1]; d = 256
+
+D_HEAD = 256
+N_FLAG = 2            # every sound of the word has a gloss; this sound has one
+
+
+def fold(p: str) -> str:
+    return re.sub(r"(.)\1", r"\1", p.replace("?", "").replace("ow", "o"))
+
 
 class Head(nn.Module):
-    """generic part: sentence and word vector against the description vector of the reading (and its grammar);
-    specific part: the identity of a reading met in training, zero for any other."""
-    def __init__(s):
+    """generic part: the word and sentence vectors against the description vector and grammar of the reading;
+    specific part: the identity of a reading met in training, zero for any other. Returns (network alone,
+    correction): the correction is what is added to the engine's base."""
+
+    def __init__(self, dim: int, n_ident: int):
         super().__init__()
-        s.c = nn.Sequential(nn.Linear(2 * dim, d), nn.GELU(), nn.Linear(d, d))
-        s.g = nn.Sequential(nn.Linear(dim + F.N_RFEAT, d), nn.GELU(), nn.Linear(d, d))
-        s.sim = nn.Linear(dim, d, bias=False); s.simq = nn.Linear(dim, d, bias=False)       # learned similarity of word/sentence and description
-        s.rsg = nn.Sequential(nn.Linear(3 * d + 3, d), nn.GELU(), nn.Dropout(0.1), nn.Linear(d, 2))
-        s.rid = nn.Embedding(int(D["r_ident"].max()) + 2, d, padding_idx=0); s.wide = nn.Embedding(int(D["r_ident"].max()) + 2, 2 * dim, padding_idx=0); nn.init.zeros_(s.wide.weight)
-        s.rs = nn.Sequential(nn.Linear(3 * d, d), nn.GELU(), nn.Dropout(0.1), nn.Linear(d, 2)); s.ext = nn.Parameter(torch.tensor([0.7, 0.0, 0.3, 0.0]))
-        nn.init.zeros_(s.rs[3].weight); nn.init.zeros_(s.rs[3].bias); nn.init.zeros_(s.rsg[3].weight[1:]); nn.init.zeros_(s.rsg[3].bias); s.wg = nn.Parameter(torch.zeros(1))
-    def forward(s, ctx, rv, rf, rph, rid, ext):
-        c = s.c(ctx); g = s.g(torch.cat([rv, rf], 1)); cos = torch.nn.functional.cosine_similarity
-        sims = torch.stack([cos(ctx[:, :dim], rv, dim=1), cos(ctx[:, dim:], rv, dim=1), (s.sim(ctx[:, :dim]) * s.simq(rv)).sum(1) / d ** 0.5], 1)
-        sg = s.rsg(torch.cat([c, g, c * g, sims], 1))
-        q = s.rid(rid); ss = s.rs(torch.cat([c, q, c * q], 1)); known = (rid > 0).float()
-        w = (s.wide(rid) * ctx).sum(-1) / dim ** 0.5
-        net = sg[:, 0] + known * (ss[:, 0] + w)
-        return net, sg[:, 1] + known * (ss[:, 1] + s.wg * w) + ext @ s.ext
+        d = D_HEAD
+        self.dim = dim
+        self.c = nn.Sequential(nn.Linear(2 * dim, d), nn.GELU(), nn.Linear(d, d))
+        self.g = nn.Sequential(nn.Linear(dim + F.N_RFEAT + N_FLAG, d), nn.GELU(), nn.Linear(d, d))
+        self.sim = nn.Linear(dim, d, bias=False)
+        self.simq = nn.Linear(dim, d, bias=False)
+        self.rsg = nn.Sequential(nn.Linear(3 * d + 3, d), nn.GELU(), nn.Dropout(0.1), nn.Linear(d, 2))
+        self.rid = nn.Embedding(n_ident, d, padding_idx=0)
+        self.wide = nn.Embedding(n_ident, 2 * dim, padding_idx=0)
+        self.rs = nn.Sequential(nn.Linear(3 * d, d), nn.GELU(), nn.Dropout(0.1), nn.Linear(d, 2))
+        self.wg = nn.Parameter(torch.zeros(1))
+        nn.init.zeros_(self.wide.weight)
+        nn.init.zeros_(self.rs[3].weight)
+        nn.init.zeros_(self.rs[3].bias)
+        nn.init.zeros_(self.rsg[3].weight[1:])
+        nn.init.zeros_(self.rsg[3].bias)
 
-HAS_SENSE = np.array([any("a" <= ch.lower() <= "z" for ch in r[4]) for r in D["readings"]])
-if "r_sense" in Z: HAS_SENSE[Z["rids"]] = Z["r_sense"]
-ENC = None
-if a.finetune:
-    MODELS = {"distilbert-fa": "HooshvareLab/distilbert-fa-zwnj-base", "e5-small": "intfloat/multilingual-e5-small"}
-    os.environ["HF_HOME"] = a.scratch + "/models/hf"; os.environ["HF_HUB_OFFLINE"] = "1"
-    from transformers import AutoModel, AutoTokenizer
-    TOK = AutoTokenizer.from_pretrained(MODELS[a.model]); ENC = AutoModel.from_pretrained(MODELS[a.model])
-    LAYERS = ENC.encoder.layer if hasattr(ENC, "encoder") else ENC.transformer.layer
-    for p_ in ENC.parameters(): p_.requires_grad = False
-    for l_ in (LAYERS[-a.finetune:] if a.finetune < len(LAYERS) else [ENC]):      # --finetune 99: the whole encoder
-        for p_ in l_.parameters(): p_.requires_grad = True
-    ENC.to(a.device)
-    PRE = a.model.startswith("e5"); off = H["off"]
-    by_sent = {}
-    for i, g in enumerate(G): by_sent.setdefault(int(H["g_sent"][g]), []).append(i)
-    def live(sents):
-        """word and sentence vectors of the labelled words of these sentences, from the encoder as it is now"""
-        words = [(["query:"] if PRE else []) + [D["types"][t] for t in H["tok"][off[s]: off[s + 1]]] for s in sents]
-        enc = TOK(words, is_split_into_words=True, return_tensors="pt", padding=True, truncation=True, max_length=128)
-        hs = ENC(**{k_: v_.to(a.device) for k_, v_ in enc.items()}).last_hidden_state.cpu(); m = enc["attention_mask"].unsqueeze(-1).float(); mean = (hs * m).sum(1) / m.sum(1)
-        out = {}
-        for k, s_ in enumerate(sents):
-            wid = torch.tensor([-1 if w is None else w for w in enc.word_ids(k)])
-            for i in by_sent.get(int(s_), []):
-                sel = wid == int(H["g_tok"][G[i]]) + (1 if PRE else 0)
-                if sel.any(): out[i] = torch.cat([hs[k][sel].mean(0), mean[k]])
-        return out
-    tr_sents = np.array(sorted({int(H["g_sent"][G[i]]) for i in tr})); dv_sents = np.array(sorted({int(H["g_sent"][G[i]]) for i in dv}))[: a.dev_sents]
-    dv = np.array([i for s_ in dv_sents for i in by_sent[int(s_)]])
+    def forward(self, ctx, rv, rf, flags, rid):
+        dim, d = self.dim, D_HEAD
+        cos = nn.functional.cosine_similarity
+        c = self.c(ctx)
+        g = self.g(torch.cat([rv, rf, flags], 1))
+        sims = torch.stack([cos(ctx[:, :dim], rv, dim=1), cos(ctx[:, dim:], rv, dim=1), (self.sim(ctx[:, :dim]) * self.simq(rv)).sum(1) / d**0.5], 1)
+        sg = self.rsg(torch.cat([c, g, c * g, sims * flags[:, :1]], 1))
+        q = self.rid(rid)
+        ss = self.rs(torch.cat([c, q, c * q], 1))
+        known = (rid > 0).float()
+        w = (self.wide(rid) * ctx).sum(-1) / (2 * dim) ** 0.5
+        return sg[:, 0] + known * (ss[:, 0] + w), sg[:, 1] + known * (ss[:, 1] + self.wg * w)
 
-def batch(idx, train, vec=None):
-    ctx, rv, rf, rph, rid, ext, pri, gid, gold, info = [], [], [], [], [], [], [], [], [], []
-    for b, i in enumerate(idx):
-        g = G[i]; cs = H["g_cset"][g]; r = csets[cs]; n = len(r); kind = H["g_kind"][g]
-        ctx.append((torch.cat([GV[i], SV[i]]) if vec is None else vec[i]).expand(n, -1)); rr = torch.from_numpy(r.astype(np.int64))
-        rv.append(RV[[rpos[int(x)] for x in r]]); rf.append(RF[rr]); rph.append(RPH[rr])
-        ids = torch.where(KNOWN[rr], RID[rr], torch.zeros_like(rr))
-        if train and rng.random() < 0.3: ids = torch.zeros_like(ids)
-        rid.append(ids)
-        lex = D["r_lex"][r]; bal = D["cset_bal"][cs]
-        pri.append(torch.from_numpy(lex if kind == 1 else bal if bal is not None and not held[cs] else np.log((np.exp(lex) + 0.3) / (1 + 0.3 * n))))
-        o = H["g_off"][g]; hide = held[cs] or (train and rng.random() < 0.15)
-        ext.append(torch.from_numpy(np.stack([F.ext_feats(None if hide else H["g_word"][o + j], None if (hide and not held[cs]) else H["g_shape"][o + j]) for j in range(n)])))
-        gid += [b] * n; gold += (np.arange(n) == H["g_gold"][g]).tolist(); info.append((kind, held[cs], bool(HAS_SENSE[r].all()), D["cset_words"][cs]))
-    return torch.cat(ctx), torch.cat(rv), torch.cat(rf), torch.cat(rph), torch.cat(rid), torch.cat(ext), torch.cat(pri).float(), torch.tensor(gid), torch.tensor(gold), info
 
-def gce(sc, gid, gm, n, w=None):
-    m = torch.full((n,), -1e9).scatter_reduce(0, gid, sc, "amax")
-    lse = torch.log(torch.zeros(n).index_add_(0, gid, torch.exp(sc - m[gid]))) + m
-    nll = lse - sc[gm]
-    return nll.mean() if w is None else (nll * w).sum() / w.sum()
+def label_fixes(D, scratch):
+    """gold index and weight per labelled word after the corrections; (gold, weight, counts)"""
+    H = D["hr"]
+    gold = H["g_gold"].copy()
+    weight = np.ones(len(gold), np.float32)
+    path = scratch + "/data/work/label_fixes.jsonl"
+    stat = collections.Counter()
+    if not os.path.exists(path):
+        return gold, weight, {"no file": 1}
+    with open(scratch + "/data/work/homorich.pkl", "rb") as f:
+        rows = pickle.load(f)
+    by_text = collections.defaultdict(list)
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            x = json.loads(line)
+            by_text[x["text"]].append(x)
+    plain = lambda w: w.replace(F.ZW, "").replace("ي", "ی").replace("ك", "ک")
+    for g in range(len(gold)):
+        fx = by_text.get(rows[H["row"][H["g_sent"][g]]]["g"])
+        if not fx:
+            continue
+        cs = H["g_cset"][g]
+        form = plain(D["cset_words"][cs])
+        hit = [x for x in fx if plain(x["spelling"]) == form]
+        if not hit:
+            continue
+        x = hit[0]
+        if x["new"] is None:
+            weight[g] = 0.2
+            stat["low weight"] += 1
+            continue
+        new = fold(x["new"])
+        keys = [fold(D["readings"][r][1]) for r in D["csets"][cs]]
+        j = [i for i, k in enumerate(keys) if new == k] or [i for i, k in enumerate(keys) if new.startswith(k) and new[len(k) :] in ("e", "ye")]
+        if j:
+            stat["fixed" if j[0] != gold[g] else "already right"] += 1
+            gold[g] = j[0]
+        else:
+            weight[g] = 0.0
+            stat["new reading not offered, dropped"] += 1
+    return gold, weight, dict(stat)
 
-net = Head(); opt = torch.optim.AdamW([{"params": net.parameters(), "lr": a.lr}] + ([{"params": [p_ for p_ in ENC.parameters() if p_.requires_grad], "lr": a.enc_lr}] if ENC is not None else []), weight_decay=0.01)
-BASE_LR = [g_["lr"] for g_ in opt.param_groups]
-print("train groups", len(tr), "dev groups", len(dv), "params", sum(p.numel() for p in net.parameters()), flush=True)
-def evaluate():
-    net.eval(); ok = {"comb": [], "net": [], "lin": []}; info = []
-    with torch.no_grad():
-        if ENC is not None: ENC.eval()
-        chunks = [dv[i: i + 512] for i in range(0, len(dv), 512)] if ENC is None else [dv_sents[i: i + 32] for i in range(0, len(dv_sents), 32)]
-        for ch in chunks:
-            if ENC is None: ctx, rv, rf, rph, rid, ext, pri, gid, gm, inf = batch(ch, False)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scratch", default=os.environ.get("PVE_SCRATCH", ""))
+    ap.add_argument("--feats", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--holdout", type=int, default=0)
+    ap.add_argument("--holdout-set", type=int, default=0)
+    ap.add_argument("--steps", type=int, default=6000)
+    ap.add_argument("--bs", type=int, default=256)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--mix", default="0.45,0.40,0.15", help="share of running, curated and written rows in a batch")
+    ap.add_argument("--fixes", type=int, default=1)
+    ap.add_argument("--gloss-gate", type=int, default=1, help="0: use the description vectors also of incomplete words")
+    ap.add_argument("--eval-every", type=int, default=1000)
+    ap.add_argument("--threads", type=int, default=1)
+    a = ap.parse_args()
+    torch.manual_seed(1)
+    torch.set_num_threads(a.threads)
+    rng = np.random.default_rng(1)
+    os.makedirs(a.out, exist_ok=True)
+    with open(a.scratch + "/work/structure/data.pkl", "rb") as f:
+        D = pickle.load(f)
+    with open(a.scratch + "/work/structure/own_train.pkl", "rb") as f:
+        own = pickle.load(f)
+    with open(HERE.parents[2] / "src/pve/data/weights.json", encoding="utf-8") as f:
+        ew = json.load(f)["base"]["reading"]
+    w_lex = float(ew["lex"])
+    w_ext = torch.tensor([float(ew["word"]), 0.0, float(ew["shape"]), 0.0])
+    H, csets = D["hr"], D["csets"]
+    Z = np.load(a.feats)
+    hw = set(sorted(D["cur_words"], key=lambda w: zlib.crc32((w + (str(a.holdout_set) if a.holdout_set else "")).encode()))[: a.holdout])
+    is_held = lambda w: w in hw or w.split(F.ZW)[0] in hw
+    held = np.array([is_held(w) for w in D["cset_words"]])
+    for cs in np.unique(H["g_cset"][np.isin(H["g_hg"], [i for i, w in enumerate(D["hg_names"]) if w in hw])]):
+        held[cs] = True
+    gold_all, weight_all, fstat = label_fixes(D, a.scratch) if a.fixes else (H["g_gold"], np.ones(len(H["g_gold"]), np.float32), {})
+    G = Z["g"]
+    GV, SV = Z["g_vec"], Z["s_vec"]                      # float16; turned into float32 batch by batch
+    sidx = Z["g_sidx"]
+    rpos = np.full(len(D["readings"]), -1, np.int64)
+    rpos[Z["rids"]] = Z["r_desc"]
+    RV = torch.from_numpy(Z["d_vec"].astype(np.float32))
+    has_sense = np.asarray(D["r_sense"], bool)
+    RF = torch.from_numpy(D["r_feat"])
+    known = D["r_ident"] > 0
+    for i, c in enumerate(csets):
+        if held[i]:
+            known[list(c)] = False
+    for e in own:
+        if is_held(D["readings"][e[2][0]][0]):
+            known[list(e[2])] = False
+    RID = torch.from_numpy(np.where(known, D["r_ident"], 0).astype(np.int64))
+    OV = torch.from_numpy(np.concatenate([Z["o_vec"], Z["o_svec"]], 1).astype(np.float32))
+    own_ok = np.array([not is_held(D["readings"][e[2][0]][0]) for e in own])
+    is_dev = H["split"][H["g_sent"][G]] == 1
+    kind = H["g_kind"][G]
+    usable = ~held[H["g_cset"][G]] & (weight_all[G] > 0)
+    pools = [np.flatnonzero(~is_dev & usable & (kind == 1)), np.flatnonzero(~is_dev & usable & (kind == 0)), np.flatnonzero(own_ok)]
+    mix = np.array([float(x) for x in a.mix.split(",")])
+    mix = mix * np.array([len(p) > 0 for p in pools])
+    mix /= mix.sum()
+    seen_form = np.zeros(len(csets), bool)               # the word form has a labelled occurrence in the training rows
+    seen_form[np.unique(H["g_cset"][G[np.concatenate(pools[:2])]])] = True
+    seen_form |= np.isin(np.array(D["cset_words"]), list({D["cset_words"][c] for c in np.flatnonzero(seen_form)}))
+    dv = np.flatnonzero(is_dev & (weight_all[G] >= 1.0))
+    if len(dv) > 30000:
+        dv = np.sort(rng.choice(dv, 30000, replace=False))
+
+    def reading_side(r):
+        """vectors, grammar, flags of the candidate sounds of one word"""
+        r = np.asarray(r)
+        h = has_sense[r]
+        complete = bool(h.all())
+        rv = RV[rpos[r]]
+        if a.gloss_gate and not complete:
+            rv = torch.zeros_like(rv)
+        flags = torch.stack([torch.full((len(r),), float(complete)), torch.from_numpy(h).float()], 1)
+        return rv, RF[torch.from_numpy(r)], flags, complete
+
+    def batch(items, train):
+        """items: (pool number, index). pool 0/1: index into G; pool 2: index into the written sentences"""
+        ctx, rv, rf, fl, rid, ext, pri, gid, gold, wt, info = [], [], [], [], [], [], [], [], [], [], []
+        for b, (p, i) in enumerate(items):
+            if p < 2:
+                g = G[i]
+                cs = H["g_cset"][g]
+                r = np.asarray(csets[cs])
+                n = len(r)
+                c = torch.from_numpy(np.concatenate([GV[i], SV[sidx[i]]]).astype(np.float32))
+                lex = D["r_lex"][r]
+                bal = D["cset_bal"][cs]
+                k = H["g_kind"][g]
+                prior = w_lex * lex if k == 1 else bal if bal is not None and not held[cs] else np.log((np.exp(lex) + 0.3) / (1 + 0.3 * n))
+                o = H["g_off"][g]
+                hide = held[cs] or (train and rng.random() < 0.15)
+                e = np.stack([F.ext_feats(None if hide else H["g_word"][o + j], None if (hide and not held[cs]) else H["g_shape"][o + j]) for j in range(n)])
+                gd, w, hd, word = gold_all[g], weight_all[g], held[cs], D["cset_words"][cs]
             else:
-                v_ = live(ch); ii = [i for s_ in ch for i in by_sent[int(s_)] if i in v_]
-                if not ii: continue
-                ctx, rv, rf, rph, rid, ext, pri, gid, gm, inf = batch(ii, False, v_)
-            sn, sc = net(ctx, rv, rf, rph, rid, ext); lin = ext @ net.ext + pri
-            for nm, s_ in (("comb", sc + pri), ("net", sn + pri), ("lin", lin)):
-                best = torch.full((len(inf),), -1e9).scatter_reduce(0, gid, s_, "amax"); ok[nm].append((s_[gm] >= best - 1e-6).numpy())
-            info += inf
-    net.train()
-    if ENC is not None: ENC.train()
-    ok = {k: np.concatenate(v) for k, v in ok.items()}; k = np.array([x[0] for x in info]); h = np.array([x[1] for x in info])
-    f3 = lambda m: "comb %.2f net %.2f lin %.2f (n=%d)" % (100 * ok["comb"][m].mean(), 100 * ok["net"][m].mean(), 100 * ok["lin"][m].mean(), m.sum())
-    sense = np.array([x[2] for x in info]); words = np.array([x[3] for x in info]); m = (k == 0) & h
-    per = sorted(float(ok["net"][m & (words == w)].mean()) for w in set(words[m].tolist()) if (m & (words == w)).sum() >= 5)
-    return {"read_tgt": f3((k == 0) & ~h), "read_tgt_HELDOUT": f3(m), "HELDOUT every reading has a sense": f3(m & sense), "HELDOUT some reading without": f3(m & ~sense) if (m & ~sense).any() else "-",
-            "HELDOUT forms": len(set(words[m].tolist())), "forms with a sense for every reading": len(set(words[m & sense].tolist())),
-            "HELDOUT net per form (>=5 rows): median %.0f, quartiles %.0f-%.0f" % (100 * np.median(per), 100 * np.quantile(per, .25), 100 * np.quantile(per, .75)) if per else "": "",
-            "read_nat": f3((k == 1) & ~h)}
-for step in range(1, a.steps + 1):
-    if ENC is None:
-        idx = rng.choice(tr, a.bs); ctx, rv, rf, rph, rid, ext, pri, gid, gm, inf = batch(idx, True)
-    else:
-        ss_ = rng.choice(tr_sents, a.sent_bs, replace=False); v_ = live(ss_); trs = set(tr.tolist())
-        idx = [i for s_ in ss_ for i in by_sent[int(s_)] if i in v_ and i in trs]
-        if not idx: continue
-        ctx, rv, rf, rph, rid, ext, pri, gid, gm, inf = batch(idx, True, v_)
-    sn, sc = net(ctx, rv, rf, rph, rid, ext); w = torch.tensor([1.0 if k == 0 else 0.3 for k, *_ in inf])
-    loss = gce(sc + pri, gid, gm, len(inf), w) + 0.5 * gce(sn + pri, gid, gm, len(inf), w)
-    opt.zero_grad(); loss.backward(); opt.step()
-    for g_, b_ in zip(opt.param_groups, BASE_LR): g_["lr"] = b_ * min(1, step / 200) * max(0.05, 1 - step / a.steps)
-    if step % a.eval_every == 0 or step == a.steps: print("EVAL", step, "loss %.3f" % float(loss), json.dumps(evaluate()), flush=True)
+                _tids, _tok, r, gd, lex, e = own[i]
+                r = np.asarray(r)
+                n = len(r)
+                c = OV[i]
+                prior = np.zeros(n, np.float32)
+                k, w, hd, word = 2, 1.0, False, D["readings"][r[0]][0]
+                if train and rng.random() < 0.15:
+                    e = np.zeros_like(e)
+            v, f, flags, complete = reading_side(r)
+            ids = RID[torch.from_numpy(r)]
+            if train and rng.random() < 0.3:
+                ids = torch.zeros_like(ids)
+            ctx.append(c.expand(n, -1))
+            rv.append(v)
+            rf.append(f)
+            fl.append(flags)
+            rid.append(ids)
+            ext.append(torch.from_numpy(np.asarray(e, np.float32)))
+            pri.append(torch.from_numpy(np.asarray(prior, np.float32)))
+            gid += [b] * n
+            gold += (np.arange(n) == gd).tolist()
+            wt.append(float(w))
+            info.append((int(k), bool(hd), complete, word))
+            info[-1] += (bool(p < 2 and seen_form[H["g_cset"][G[i]]]),)
+        return (torch.cat(ctx), torch.cat(rv), torch.cat(rf), torch.cat(fl), torch.cat(rid), torch.cat(ext), torch.cat(pri),
+                torch.tensor(gid), torch.tensor(gold), torch.tensor(wt), info)
+
+    def gce(sc, gid, gm, n, w):
+        m = torch.full((n,), -1e9).scatter_reduce(0, gid, sc, "amax")
+        lse = torch.log(torch.zeros(n).index_add_(0, gid, torch.exp(sc - m[gid]))) + m
+        return ((lse - sc[gm]) * w).sum() / w.sum()
+
+    net = Head(GV.shape[1], int(D["r_ident"].max()) + 2)
+    opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=0.01)
+    print("pools running/curated/written", [len(p) for p in pools], "mix", mix.round(2).tolist(), "dev", len(dv), "held words", len(hw),
+          "label fixes", fstat, "engine weights lex/word/shape", w_lex, w_ext[0].item(), w_ext[2].item(), flush=True)
+
+    def evaluate():
+        net.eval()
+        ok = {"comb": [], "net": [], "lin": []}
+        info = []
+        with torch.no_grad():
+            for i in range(0, len(dv), 512):
+                ctx, rv, rf, fl, rid, ext, pri, gid, gm, _w, inf = batch([(0, j) for j in dv[i : i + 512]], False)
+                sn, corr = net(ctx, rv, rf, fl, rid)
+                base = ext @ w_ext + pri
+                for nm, s in (("comb", corr + base), ("net", sn + pri), ("lin", base)):
+                    best = torch.full((len(inf),), -1e9).scatter_reduce(0, gid, s, "amax")
+                    ok[nm].append((s[gm] >= best - 1e-6).numpy())
+                info += inf
+        net.train()
+        ok = {k: np.concatenate(v) for k, v in ok.items()}
+        k = np.array([x[0] for x in info])
+        h = np.array([x[1] for x in info])
+        cp = np.array([x[2] for x in info])
+        sf = np.array([x[4] for x in info])
+
+        def f3(m):
+            return f"comb {100 * ok['comb'][m].mean():.2f} net {100 * ok['net'][m].mean():.2f} lin {100 * ok['lin'][m].mean():.2f} (n={m.sum()})" if m.any() else "-"
+
+        return {"curated seen": f3((k == 0) & ~h), "curated seen, complete glosses": f3((k == 0) & ~h & cp), "held-out words": f3((k == 0) & h),
+                "held-out, complete glosses": f3((k == 0) & h & cp), "held-out, incomplete": f3((k == 0) & h & ~cp),
+                "running": f3((k == 1) & ~h), "running, complete glosses": f3((k == 1) & ~h & cp), "running, incomplete": f3((k == 1) & ~h & ~cp),
+                "running, form labelled in training": f3((k == 1) & ~h & sf), "running, form never labelled in training": f3((k == 1) & ~h & ~sf),
+                "running, incomplete, form never labelled in training": f3((k == 1) & ~h & ~cp & ~sf)}
+
+    log = open(os.path.join(a.out, "train.log"), "a", encoding="utf-8")  # noqa: SIM115
+    for step in range(1, a.steps + 1):
+        which = rng.choice(3, a.bs, p=mix)
+        items = [(int(p), int(rng.choice(pools[p]))) for p in which]
+        ctx, rv, rf, fl, rid, ext, pri, gid, gm, w, inf = batch(items, True)
+        sn, corr = net(ctx, rv, rf, fl, rid)
+        loss = gce(corr + ext @ w_ext + pri, gid, gm, len(inf), w) + 0.5 * gce(sn + pri, gid, gm, len(inf), w)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        for g_ in opt.param_groups:
+            g_["lr"] = a.lr * min(1, step / 200) * max(0.05, 1 - step / a.steps)
+        if step % a.eval_every == 0 or step == a.steps:
+            line = f"EVAL {step} loss {float(loss):.3f} {json.dumps(evaluate())}"
+            print(line, flush=True)
+            log.write(line + "\n")
+            log.flush()
+            torch.save({"model": net.state_dict(), "dim": GV.shape[1], "n_ident": int(D["r_ident"].max()) + 2, "known": known, "heldout": sorted(hw),
+                        "trained_against": {"lex": w_lex, "word": float(w_ext[0]), "shape": float(w_ext[2])}, "args": vars(a)}, os.path.join(a.out, "final.pt"))
+    log.close()
+
+
+if __name__ == "__main__":
+    main()

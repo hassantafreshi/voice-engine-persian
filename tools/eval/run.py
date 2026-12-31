@@ -17,6 +17,7 @@ import re
 import sys
 import time
 from collections import Counter, defaultdict
+from functools import cache, lru_cache
 from itertools import pairwise
 from pathlib import Path
 
@@ -24,13 +25,22 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(Path(__file__).resolve().parent), str(ROOT / "tools/passes")]
 import sets as T
 from prep import between, clean, gold, respaced
-from public import public_shards
+from public import public_lexicon, public_shards
 
 from pve.codegen import units
 from pve.compiler import SWITCHES, Compiler, Options
+from pve.ir import Word
 from pve.passes.postlex import Style
-from pve.passes.view import View, _doubled, same_sound
+from pve.passes.view import (
+    View,
+    _doubled,
+    group_sounds,
+    person_of,
+    same_sound,
+    sound_of,
+)
 
+_LEXICON = lru_cache(maxsize=1)(public_lexicon)
 PLAIN = Style(link_o="never", assimilate=False)
 _TOKEN = re.compile(r"[\w\u200c\u064b-\u0652\u0654\u0655\u0670\u0640]+")
 
@@ -91,10 +101,36 @@ def homographs(system, items: list[T.Item], log: list | None = None) -> list[dic
         got = al[i][0] if al is not None and i is not None else ""
         ok = T.judge(got, it.variants, it.golds, double) if got else any(T.judge(w, it.variants, it.golds, double) for w, _ in ws)
         w = words[i] if al is ws and i is not None and i < len(words) else None
-        out.append({"ok": ok, "p": w.p if w is not None else None, "kind": it.kind, "target": it.target})
+        if not ok and got and i is not None:                                     # nemune, namune: one word, said in two ways
+            sounds = _sounds(tokens[i])
+            ok = any((k := sound_of(sounds, g)) >= 0 and k in (sound_of(sounds, got), sound_of(sounds, got.removesuffix("e"))) for g in it.golds)
+        out.append({"ok": ok, "p": w.p if w is not None else None, "kind": it.kind, "target": it.target, "group": _group(it)})
         if not ok and log is not None:
             log.append(f"homograph\t{it.kind}\t{it.target}\twant {'/'.join(it.golds)}\tgot {got}\tp={w.p if w is not None else 0:.2f}\t{it.text}")
     return out
+
+
+@cache
+def _word(form: str) -> Word:
+    return Word(form, form, 0, len(form), readings=_LEXICON().readings(form))
+
+
+def _sounds(form: str):
+    return group_sounds(_word(form))
+
+
+def _group(it: T.Item) -> str:
+    """What kind of word the right reading is: a finite verb, a name, or anything else."""
+    word = _word(it.target)
+    ids = [k for s in (group_sounds(word)[j] for j in [sound_of(group_sounds(word), g) for g in it.golds] if j >= 0) for k in s.readings]
+    if not ids:
+        return "other words"
+    r = max((word.readings[k] for k in ids), key=lambda r: r.scores["lex"])
+    return "verbs" if person_of(r) else "names" if r.pos == "PROPN" else "other words"
+
+
+def by_group(rs: list[dict]) -> dict[str, str]:
+    return {f"human-written homographs, {g}": summary([r for r in rs if r["group"] == g]) for g in ("verbs", "names", "other words")}
 
 
 def summary(rs: list[dict]) -> str:
@@ -195,7 +231,7 @@ def running(engine: Engine, rows: list[dict], log: list | None = None) -> dict:
     P, R = tp / max(1, tp + fp), tp / max(1, tp + fn)
     return {"words right": T.rate(n - bad, n + absent), "words right, where the annotated reading is a candidate": T.rate(n - bad, n),
             "annotated reading not among the candidates": T.rate(absent, n + absent), "sentences left out, other word count": T.rate(split, len(rows)),
-            "ambiguous words right": T.rate(amb - amb_bad, amb), "ezafe P/R/F": f"{100 * P:.1f} / {100 * R:.1f} / {200 * P * R / max(1e-9, P + R):.1f}", "_conf": conf, "_links": links}
+            "ambiguous words right": T.rate(amb - amb_bad, amb), "ezafe P/R/F": f"{100 * P:.1f} / {100 * R:.1f} / {200 * P * R / max(1e-9, P + R):.1f}", "ezafe added / missed": f"{fp} / {fn} of {tp + fn} spoken", "_conf": conf, "_links": links}
 
 
 def golden(engine: Engine, cases: list[T.Golden], log: list | None = None) -> dict:
@@ -352,7 +388,9 @@ def main() -> None:
     conf = d.pop("_conf")
     d |= compounds(e, [r for r in dev_rows if r["al"]][:cut or 12_000], log)
     result["ezafe threshold on running text, development"] = thresholds(d.pop("_links"))
-    d["human-written homographs"] = summary(homographs(e, T.homorich_items("dev")[:cut], log))
+    rs = homographs(e, T.homorich_items("dev")[:cut], log)
+    d["human-written homographs"] = summary(rs)
+    d |= by_group(rs)
     result["HomoRich development split"] = d
     result["calibration on running text, development"] = calibration(conf)
     for k, v in result.items():

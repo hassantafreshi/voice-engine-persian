@@ -139,8 +139,9 @@ def test_good_clips():
     assert len(check_clip(dsp.wav(voice_like(30, 120)), FakeConverter()).audio) <= 10 * 24000
 
 
-@pytest.mark.parametrize("consent", [None, {}, {"granted": "yes", "speaker": "a", "statement": "b"}, {"granted": True}, {"granted": True, "speaker": "a", "statement": " "}])
+@pytest.mark.parametrize("consent", [None, {}, {"granted": False, "basis": "CC0 recording"}, {"granted": "yes", "speaker": "a", "statement": "b"}, {"granted": True}, {"granted": True, "speaker": "a", "statement": " "}])
 def test_no_consent_no_voice(consent):
+    """Also a public-domain recording is no agreement of its speaker."""
     with pytest.raises(ConsentError):
         check_consent(consent)
 
@@ -180,6 +181,16 @@ def test_a_voice_is_made_used_and_deleted(store):
 def test_only_cloned_voices_can_be_deleted(store, name):
     with pytest.raises(UnknownVoice):
         store.delete(name)
+
+
+def test_a_clone_whose_consent_is_gone_is_silent(store):
+    voice, _ = store.create(dsp.wav(voice_like(6, 120)), "a", AGREED)
+    path = store.folder / voice.id / "voice.json"
+    path.write_text(json.dumps(json.loads(path.read_text("utf-8")) | {"consent": {"granted": False, "basis": "withdrawn"}}), "utf-8")
+    assert voice.id not in store.registry.cloned()
+    with pytest.raises(UnknownVoice):
+        store.registry.backend(voice.id)
+    store.delete(voice.id)
 
 
 def test_a_native_voice_can_take_the_place_of_a_clone(store, monkeypatch):

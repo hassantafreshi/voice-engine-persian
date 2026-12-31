@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import random
 import sys
+import zlib
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -22,9 +23,10 @@ from pve.synth.base import Phrase, Raw
 from pve.synth.listen import Listener
 from pve.synth.style import Prosody
 
+# Three sets of sentences with nothing in common. calibrate.py decides with the first two; HELD_OUT decides nothing, ever.
 FRAMES = ("?al'i g'oft {} x'ub ?ast .", "?'in kalam'e , {} , ?'ast .")                 # for choosing a form
-HELD_OUT = ("m'an {} rA ?az ?'ab'i d'idam .", "?'u g'oft , {} , va r'aft .")             # for judging the choice
-HELD_OUT = tuple(x.replace("?'ab'i", "?ab'i") for x in HELD_OUT)
+ACCEPT = ("m'an {} rA ?az ?ab'i d'idam .", "?'u g'oft , {} , va r'aft .")               # for keeping the choice or not
+HELD_OUT = ("hAl'A {} rA d'obAre beg'u .", "mA d'ar in j'A {} rA nev'eStim .")         # for reporting only
 NEUTRAL = Prosody()
 
 
@@ -115,6 +117,11 @@ def voice(name: str):
     from pve.models import Registry
 
     return Registry().backend(name)
+
+
+def part(phones: str) -> int:
+    """0 for choosing, 1 for keeping, 2 for reporting. It hangs on the word alone, so it survives a change of the lexicon."""
+    return zlib.crc32(phones.encode()) % 3
 
 
 def sample(items: Sequence[Item], n: int, seed: int = 7) -> list[Item]:

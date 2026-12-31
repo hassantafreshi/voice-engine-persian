@@ -10,18 +10,25 @@ label derived from the annotated phones says whether that is right; the table sh
 logit, and by its dependency output (nothing after the word hangs on it), would do.
 """
 from __future__ import annotations
-import argparse, sys
+
+import argparse
+import sys
 from pathlib import Path
+
 import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools/eval"), str(ROOT / "tools/passes")]
 import sets as T
 from prep import gold
 from public import public_shards
+
 from pve.compiler import Compiler
 from pve.passes.view import View
 from pve.structure import StructuralModel
-ap = argparse.ArgumentParser(); ap.add_argument("weights"); ap.add_argument("--n", type=int, default=2500); ap.add_argument("--speech", default=""); a = ap.parse_args()
+
+ap = argparse.ArgumentParser(); ap.add_argument("weights"); ap.add_argument("--n", type=int, default=2500); ap.add_argument("--speech", default=""); ap.add_argument("--write", type=int, default=1, help="0: do not write the combiner to meta.json")
+a = ap.parse_args()
 c = Compiler.load(structure=None, shards=public_shards()); c.structure = StructuralModel(a.weights)
 w = c.weights["base"]; w.reading = dict(w.reading, structure=0.0); w.ezafe = dict(w.ezafe, structure=0.0); c.weights["structure"] = w
 def sites(u, label):
@@ -42,16 +49,17 @@ def sites(u, label):
             R.append((bool(t.word.ezafe.value), ez, t.word.ezafe_logit["structure"], linked, w.link(t.word.ezafe_logit), len(TEXTS)))
 R = []; TEXTS = []; SRC = []
 if a.speech:
-    import json, collections
+    import collections
+    import json
     by = collections.defaultdict(dict)
-    for line in open(a.speech, encoding="utf-8"):
+    for line in filter(None, Path(a.speech).read_text("utf-8").split("\n")):
         d = json.loads(line)
         if d.get("ezafe") in (0, 1) and d.get("weight", 1.0) >= 0.8: by[d["text"]][d["word"]] = (d["ezafe"], d["spelling"])
     lost = 0
     for text, lab in by.items():
         u = c.compile(text); TEXTS.append(text)
         def label(k, t):
-            x = lab.get(k)
+            x = lab.get(k)  # noqa: B023 - called inside this iteration only
             if x is None: return -1
             return x[0] if x[1] == t.form or x[1] == t.word.text else -2
         n0 = len(R); sites(u, label)
@@ -64,47 +72,76 @@ if True:
         toks = [t for s in u.sentences for t in View(s).tokens]
         if len(toks) != len(r["pw"]): continue
         gl = [gold(t, p)[1] for t, p in zip(toks, r["pw"])]
-        sites(u, lambda k, t: gl[k])
+        sites(u, lambda k, t, gl=gl: gl[k])
     SRC += ["homorich"] * (len(R) - len(SRC))
 SRC = np.array(SRC)
 E_, G, Z, L, ZE, TX = (np.array([r[i] for r in R]) for i in range(6))
 def prf(pred):
-    tp = (pred & (G == 1)).sum(); return "P %.1f R %.1f F %.1f (says ezafe %d, wrong %d, missed %d)" % (100 * tp / max(1, pred.sum()), 100 * tp / max(1, (G == 1).sum()), 200 * tp / max(1, pred.sum() + (G == 1).sum()), pred.sum(), (pred & (G == 0)).sum(), (~pred & (G == 1)).sum())
+    tp = (pred & (G == 1)).sum(); return f"P {100 * tp / max(1, pred.sum()):.1f} R {100 * tp / max(1, (G == 1).sum()):.1f} F {200 * tp / max(1, pred.sum() + (G == 1).sum()):.1f} (says ezafe {pred.sum()}, wrong {(pred & (G == 0)).sum()}, missed {(~pred & (G == 1)).sum()})"
 print("sites", len(G), "with ezafe", int((G == 1).sum()))
 print("engine today                 ", prf(E_))
 print("model head alone (logit > 0) ", prf(Z > 0))
 for th in (-4, -3, -2, -1, 0):
-    print("engine, vetoed when the model's logit < %2d:" % th, prf(E_ & (Z >= th)))
+    print(f"engine, vetoed when the model's logit < {th:2d}:", prf(E_ & (Z >= th)))
 print("engine, vetoed when the tree does not link the next word:", prf(E_ & L))
 print("engine, vetoed when logit < -1 AND no link:", prf(E_ & ~((Z < -1) & ~L)))
 fp = E_ & (G == 0); tp = E_ & (G == 1)
-print("wrong engine ezafes: model logit median %.2f, share below 0: %.1f%%; right ones: median %.2f, share below 0: %.1f%%" % (np.median(Z[fp]), 100 * (Z[fp] < 0).mean(), np.median(Z[tp]), 100 * (Z[tp] < 0).mean()))
-print("wrong engine ezafes with a link in the model's tree: %.1f%%; right ones: %.1f%%" % (100 * L[fp].mean(), 100 * L[tp].mean()))
-# a combiner of the three, cross-validated over sentences; each source weighs the same in the fit
+print(f"wrong engine ezafes: model logit median {np.median(Z[fp]):.2f}, share below 0: {100 * (Z[fp] < 0).mean():.1f}%; right ones: median {np.median(Z[tp]):.2f}, share below 0: {100 * (Z[tp] < 0).mean():.1f}%")
+print(f"wrong engine ezafes with a link in the model's tree: {100 * L[fp].mean():.1f}%; right ones: {100 * L[tp].mean():.1f}%")
+# combiners, cross-validated over sentences; each source weighs the same in the fit; the threshold is then moved
+# to where the training folds have the fewest errors of both kinds together (added + missed)
 import json
-def prf_on(pred, m):
-    tp = (pred & (G == 1) & m).sum(); return "P %.1f R %.1f F %.1f (n=%d ezafes)" % (100 * tp / max(1, (pred & m).sum()), 100 * tp / max(1, ((G == 1) & m).sum()), 200 * tp / max(1, (pred & m).sum() + ((G == 1) & m).sum()), ((G == 1) & m).sum())
+
+
+def count(pred, m):
+    tp = (pred & (G == 1) & m).sum()
+    add, miss = (pred & (G == 0) & m).sum(), (~pred & (G == 1) & m).sum()
+    return f"P {100 * tp / max(1, (pred & m).sum()):.1f} R {100 * tp / max(1, ((G == 1) & m).sum()):.1f} F {200 * tp / max(1, (pred & m).sum() + ((G == 1) & m).sum()):.1f}, added {add} + missed {miss} = {add + miss}"
+
+
 SW = np.ones(len(G))
-for k in set(SRC.tolist()): SW[SRC == k] = len(G) / (SRC == k).sum()
+for k in set(SRC.tolist()):
+    SW[SRC == k] = len(G) / (SRC == k).sum()
+
+
 def fit(X, tr):
     wv = np.zeros(X.shape[1])
     for _ in range(400):
-        p_ = 1 / (1 + np.exp(-X[tr] @ wv)); wv -= 0.3 * (X[tr].T @ ((p_ - G[tr]) * SW[tr]) / SW[tr].sum() + 1e-3 * wv)
+        p_ = 1 / (1 + np.exp(-X[tr] @ wv))
+        wv -= 0.3 * (X[tr].T @ ((p_ - G[tr]) * SW[tr]) / SW[tr].sum() + 1e-3 * wv)
+    z = X[tr] @ wv                                  # fewest total errors: move the threshold
+    shifts = np.arange(-1.5, 1.51, 0.1)
+    err = [(((z + b > 0) != (G[tr] == 1)) * SW[tr]).sum() for b in shifts]
+    wv[-1] += shifts[int(np.argmin(err))]
     return wv
-X = np.stack([ZE, Z, L.astype(float), np.ones(len(G))], 1); X2 = X[:, [0, 3]]
-pred = np.zeros(len(G), bool); pred2 = np.zeros(len(G), bool)
-for f in range(5):
-    tr = TX % 5 != f
-    pred[~tr] = X[~tr] @ fit(X, tr) > 0; pred2[~tr] = X2[~tr] @ fit(X2, tr) > 0
-for k in sorted(set(SRC.tolist())):
-    m = SRC == k
-    print(f"{k:9s} engine today: {prf_on(E_, m)} | engine logit rescaled: {prf_on(pred2, m)} | combiner: {prf_on(pred, m)}   (5 folds over sentences)")
-wv = fit(X, np.ones(len(G), bool))
+
+
+ONE = np.ones(len(G))
+SETS = {"engine logit, threshold moved": np.stack([ZE, ONE], 1), "engine + model": np.stack([ZE, Z, ONE], 1), "engine + model + link": np.stack([ZE, Z, L.astype(float), ONE], 1)}
+print("engine today:", " | ".join(f"{k}: {count(E_, SRC == k)} of {int(((G == 1) & (SRC == k)).sum())} ezafes" for k in sorted(set(SRC.tolist()))))
+print("model head alone:", " | ".join(f"{k}: {count(Z > 0, SRC == k)}" for k in sorted(set(SRC.tolist()))))
+full = {}
+for name, X in SETS.items():
+    pred = np.zeros(len(G), bool)
+    for f in range(5):
+        tr = TX % 5 != f
+        pred[~tr] = X[~tr] @ fit(X, tr) > 0
+    full[name] = fit(X, np.ones(len(G), bool))
+    print(f"{name} (5 folds over sentences):", " | ".join(f"{k}: {count(pred, SRC == k)}" for k in sorted(set(SRC.tolist()))), "weights", np.round(full[name], 3).tolist())
+wv = full["engine + model + link"]
+wn = full["engine + model"]
 comb = {"logit": "w_engine * engine + w_model * model + w_link * link + bias; ezafe when > 0",
         "engine": "Weights.link(word.ezafe_logit) of the profile without the model (linear tagger, grammar, bias)",
         "model": "word.ezafe_logit['structure'] (calibrated)",
         "link": "1 when, in the model's tree, the next spoken word depends on this word, directly or through at most 3 heads to its right (Word.head); else 0",
         "w_engine": round(float(wv[0]), 3), "w_model": round(float(wv[1]), 3), "w_link": round(float(wv[2]), 3), "bias": round(float(wv[3]), 3),
-        "fitted_on": {k: int((SRC == k).sum()) for k in sorted(set(SRC.tolist()))}}
+        "fitted_on": {k: int((SRC == k).sum()) for k in sorted(set(SRC.tolist()))}, "fitted_for": "fewest errors, added + missed"}
+no_tree = {"w_engine": round(float(wn[0]), 3), "w_model": round(float(wn[1]), 3), "w_link": 0.0, "bias": round(float(wn[2]), 3)}
 print("combiner", json.dumps(comb, ensure_ascii=False))
-mp = Path(a.weights) / "meta.json"; meta = json.loads(mp.read_text("utf-8")); meta["ezafe_combiner"] = comb; mp.write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
+print("combiner without the tree", json.dumps(no_tree))
+if a.write:
+    mp = Path(a.weights) / "meta.json"
+    meta = json.loads(mp.read_text("utf-8"))
+    meta["ezafe_combiner"] = comb if meta.get("tree", True) else dict(comb, **no_tree)
+    meta["ezafe_combiner_without_tree"] = no_tree
+    mp.write_text(json.dumps(meta, ensure_ascii=False), "utf-8")

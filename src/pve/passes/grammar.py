@@ -94,6 +94,8 @@ class Grammar:
             return False
         if a in "VCKS" or b in "VCKS":
             return False
+        if n.feats.get("Liaison"):                           # «حجت الاسلام»: the vowel that links them is in the second word
+            return False
         if r.feats.get("CliticRole") == "Cop":               # «خوبن» they are good, «معمولن» for معمولاً: no head of a phrase
             return False
         return not (nxt.form in self.sets["no_ezafe_before"] and b in "PIOK" and nxt.form not in nouns)

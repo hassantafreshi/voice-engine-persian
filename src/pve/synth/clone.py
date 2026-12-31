@@ -312,6 +312,8 @@ class CloneStore:
 
 
 def read_clones(folder: Path) -> dict[str, Voice]:
+    """The cloned voices that may speak. One whose record holds no consent (withdrawn, or never given) is not among them;
+    it can still be deleted."""
     from ..models import Voice
 
     out: dict[str, Voice] = {}
@@ -319,6 +321,8 @@ def read_clones(folder: Path) -> dict[str, Voice]:
         for p in sorted(folder.glob("clone_*/voice.json")):
             try:
                 d = json.loads(p.read_text("utf-8"))
+                if d["consent"]["granted"] is not True:
+                    continue
                 out[d["id"]] = Voice(**{k: d[k] for k in Voice.__slots__ if k in d})
             except (OSError, ValueError, KeyError, TypeError):
                 continue                             # deleted meanwhile, or not ours

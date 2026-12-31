@@ -75,6 +75,18 @@ def test_nothing_is_too_long_or_too_short(engine, voice):
     assert engine.say(words, voice=voice, notation=True).seconds > 15
 
 
+@pytest.mark.skipif(not {"mana", "reza_ibrahim"} <= set(VOICES) or bool(Registry().missing("s3gen-turbo-q4")), reason="the converter is not here")
+def test_a_synthetic_voice_can_be_cloned(engine, tmp_path):
+    """The clip is made by the engine itself: no person's voice is needed to test cloning."""
+    clip = dsp.wav(engine.say(TEXT, voice="reza_ibrahim").audio)
+    e = Engine(engine.compiler, Registry(clones=tmp_path), "mana")
+    voice, _ = e.clone(clip, "synthetic", {"granted": True, "speaker": "none: the synthetic voice reza_ibrahim (CC0)", "statement": "made by the engine for this test"}, base="mana")
+    said = e.say("علی سوار کشتی شد.", voice=voice.id)
+    assert said.seconds > 1 and dsp.loudness(said.audio) == pytest.approx(-18, abs=3)
+    e.delete_voice(voice.id)
+    assert voice.id not in {v.id for v in e.voices()}
+
+
 @ear
 @pytest.mark.parametrize("voice", VOICES)
 def test_the_listener_hears_what_was_asked(engine, voice):

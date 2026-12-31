@@ -4,13 +4,22 @@
 Uses real HomoRich sentences and a dummy loss; it measures cost, not accuracy.
 """
 from __future__ import annotations
-import argparse, os, pickle, time
-import numpy as np, torch
+
+import argparse
+import os
+import pickle
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
 ap = argparse.ArgumentParser(); ap.add_argument("--model", default="e5-small"); ap.add_argument("--top", type=int, default=2); ap.add_argument("--bs", type=int, default=16); ap.add_argument("--steps", type=int, default=12)
 a = ap.parse_args(); S = os.environ["PVE_SCRATCH"]
 MODELS = {"distilbert-fa": "HooshvareLab/distilbert-fa-zwnj-base", "e5-small": "intfloat/multilingual-e5-small"}
 os.environ["HF_HOME"] = S + "/models/hf"; os.environ["HF_HUB_OFFLINE"] = "1"
 from transformers import AutoModel, AutoTokenizer
+
 torch.set_num_threads(1)
 tok = AutoTokenizer.from_pretrained(MODELS[a.model]); model = AutoModel.from_pretrained(MODELS[a.model]).train()
 layers = model.encoder.layer if hasattr(model, "encoder") else model.transformer.layer
@@ -18,7 +27,7 @@ if a.top:
     for p in model.parameters(): p.requires_grad = False
     for l in layers[-a.top:]:
         for p in l.parameters(): p.requires_grad = True
-D = pickle.load(open(S + "/work/structure/data.pkl", "rb")); H = D["hr"]; off = H["off"]
+D = pickle.loads(Path(S + "/work/structure/data.pkl").read_bytes()); H = D["hr"]; off = H["off"]
 sents = [[D["types"][t] for t in H["tok"][off[s]: off[s + 1]]] for s in range(2000, 2000 + a.bs * (a.steps + 2))]
 opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=1e-5); ts = []
 for i in range(a.steps + 2):

@@ -10,6 +10,15 @@ import pytest
 WEIGHTS = os.environ.get("PVE_STRUCTURE_WEIGHTS", "")
 pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(WEIGHTS, "structure.onnx")), reason="structural weights not present")
 
+
+
+def _kind():
+    import json
+
+    with open(os.path.join(WEIGHTS, "meta.json"), encoding="utf-8") as f:
+        return json.load(f).get("kind", "scratch")
+
+
 SENTENCES = [
     "علی کشتی سوار شد.",
     "تیم ملی کشتی ایران قهرمان جهان شد",
@@ -22,7 +31,8 @@ CANDS = {"کشتی": [("kaSti", ["NOUN"], "ship"), ("koSti", ["NOUN"], "wrestlin
 
 
 def _inputs():
-    from pve.structure import Candidate, features as F
+    from pve.structure import Candidate
+    from pve.structure import features as F
     for s in SENTENCES:
         toks = [t for t, _ in F.tokenize(s)]
         cands = [Candidate(i, ph, pos, "", gl, {"Number": "Plur"} if k else None, -0.3 * k, -0.5 * k if k < 2 else None, -1.0 * k)
@@ -30,11 +40,56 @@ def _inputs():
         yield toks, cands
 
 
+def test_sense_heads_match_torch():
+    """the pretrained-encoder model: its two heads as ONNX against the torch modules they were exported from"""
+    if _kind() != "sense":
+        pytest.skip("not a sense model")
+    torch = pytest.importorskip("torch")
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools", "structure"))
+    from pt_ezafe import EzafeHead
+    from pt_train import N_FLAG, Head
+
+    from pve.structure import StructuralModel
+    from pve.structure import features as F
+
+    sm = StructuralModel(WEIGHTS)
+    ck = torch.load(os.path.join(WEIGHTS, "model.pt"), map_location="cpu")
+    dim = ck["dim"]
+    net = Head(dim, ck["n_ident"])
+    net.load_state_dict(ck["head"])
+    net.eval()
+    rng = np.random.default_rng(0)
+    n = 7
+    feed = {"ctx": rng.normal(size=(n, 2 * dim)).astype(np.float32), "rv": rng.normal(size=(n, dim)).astype(np.float32),
+            "rf": (rng.random((n, F.N_RFEAT)) < 0.2).astype(np.float32), "flags": (rng.random((n, N_FLAG)) < 0.5).astype(np.float32),
+            "rid": rng.integers(0, ck["n_ident"], n).astype(np.int64)}
+    with torch.no_grad():
+        want = net(*(torch.from_numpy(feed[k]) for k in ("ctx", "rv", "rf", "flags", "rid")))
+    for got, w in zip(sm.head.run(None, feed), want):
+        assert float(np.abs(got - w.numpy()).max()) < 2e-3
+    if "ezafe" in ck:
+        eh = EzafeHead(dim)
+        eh.load_state_dict(ck["ezafe"])
+        eh.eval()
+        x = rng.normal(size=(n, 3 * dim)).astype(np.float32)
+        with torch.no_grad():
+            w = eh(torch.from_numpy(x)).numpy()
+        assert float(np.abs(sm.ezafe.run(None, {"x": x})[0] - w).max()) < 2e-3
+    words, sentence = sm.enc.states(["علی", "کشتی", "سوار", "شد", "."])
+    assert words.shape == (5, dim) and sentence.shape == (dim,) and np.isfinite(words).all()
+    again, _ = sm.enc.states(["علی", "کشتی", "سوار", "شد", "."])
+    assert (words == again).all()
+
+
 def test_onnx_matches_torch():
+    if _kind() != "scratch":
+        pytest.skip("not a from-scratch model")
     torch = pytest.importorskip("torch")
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools", "structure"))
     from model import Export, Net
-    from pve.structure import Candidate, StructuralModel, features as F
+
+    from pve.structure import Candidate, StructuralModel
+    from pve.structure import features as F
 
     sm = StructuralModel(WEIGHTS)
     ck = torch.load(os.path.join(WEIGHTS, "model.pt"), map_location="cpu")
@@ -83,8 +138,10 @@ def test_annotate_fills_ir():
     sent = ir.Sentence(words=words, start=0, end=len(text), terminal=".")
     ann = sm.annotate(sent)
     assert len(ann.tokens) == len(words) + 1            # the terminal was added for the model only
+    tree = _kind() == "scratch" or sm.tree is not None     # the sense model fills POS and dependencies only with its optional tree
     for w in words:
-        assert "structure" in w.ezafe_logit and w.pos and w.deprel
+        assert "structure" in w.ezafe_logit
+        assert bool(w.pos and w.deprel) == tree
         assert -1 <= w.head < len(words)
     live = [r for r in words[1].readings if not r.pruned_by]
     assert len(live) == 2

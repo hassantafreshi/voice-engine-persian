@@ -5,13 +5,20 @@ then heads: ezafe, part of speech, proper name, dependency head and label, and t
 which scores (token in context, candidate reading) pairs from the reading's phones, POS, flags and gloss.
 """
 from __future__ import annotations
-import math, os, sys
-import torch, torch.nn as nn, torch.nn.functional as Fn
+
+import math
+import os
+import sys
+
+import torch
+import torch.nn.functional as Fn
+from torch import nn
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
 from pve.structure import features as F
 
-DEFAULT = dict(d=256, layers=4, heads=4, ff=768, dc=48, cw=96, dw=160, vocab=40003, n_rel=41, arc=192, rel=96,
-               dq=128, dg=64, drop=0.1, max_rel_pos=16, n_rid=4096, dwide=64)
+DEFAULT = {"d": 256, "layers": 4, "heads": 4, "ff": 768, "dc": 48, "cw": 96, "dw": 160, "vocab": 40003, "n_rel": 41, "arc": 192, "rel": 96,
+               "dq": 128, "dg": 64, "drop": 0.1, "max_rel_pos": 16, "n_rid": 4096, "dwide": 64}
 
 
 class CharCNN(nn.Module):

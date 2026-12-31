@@ -44,6 +44,7 @@ class Sound:
     key: str
     readings: list[int]                      # indices into Word.readings
     lex: float                               # log share of the sound among all uses of the spelling
+    also: set[str] = field(default_factory=set)   # free variants, loose: «نمونه» nemune is said namune too
 
 
 @dataclass(slots=True)
@@ -91,36 +92,46 @@ def tag_of(r: Reading) -> str:
     return _TAG.get(r.pos, "X")
 
 
+def main_phones(r: Reading) -> str:
+    """The phones that stand for the reading: its own, or those of the reading it is a free variant of."""
+    return r.feats.get("VariantOf") or r.phones
+
+
 def group_sounds(word: Word) -> list[Sound]:
     """The live readings grouped by sound, most frequent first.
 
     A doubled consonant does not make another sound («فن» fan / fann: at the end of a word it is only heard before a
     vowel, and the choice inside a sound is made by the score) unless two words are told apart by one inside them:
     the lexicon gives both a sense («بنا» banA building / bannA mason), one is a finite verb, or the stem is in the
-    list `doubled` of data/grammar.tsv («سری‌ها» serihA / serrihA)."""
+    list `doubled` of data/grammar.tsv («سری‌ها» serihA / serrihA). A free variant (`VariantOf`: namune beside nemune)
+    belongs to the sound of the main reading."""
     live = [(i, r) for i, r in enumerate(word.readings) if not r.pruned_by]
     if any(r.hard for _, r in live):
         live = [(i, r) for i, r in live if r.hard]
     forms: dict[str, dict[str, float]] = {}                      # loose form -> strict forms with a sense -> share
     for _, r in live:
         if r.sense or r.hard or person_of(r) or r.lemma in _doubled() or word.norm.split(ZWNJ, 1)[0] in _doubled():
-            d = forms.setdefault(loose(r.phones), {})
-            k = _single_end(strict(r.phones))
+            main = main_phones(r)
+            d = forms.setdefault(loose(main), {})
+            k = _single_end(strict(main))
             d[k] = max(d.get(k, -99.0), r.scores.get("lex", 0.0))
     out: dict[str, Sound] = {}
     for i, r in live:
-        k = loose(r.phones)
+        main = main_phones(r)
+        k = loose(main)
         apart = forms.get(k, ())
         if len(apart) > 1:
-            own = _single_end(strict(r.phones))
+            own = _single_end(strict(main))
             k = own if own in apart else max(apart, key=apart.__getitem__)
         p = r.scores.get("lex", 0.0)
         s = out.get(k)
         if s is None:
-            out[k] = Sound(k, [i], p)
+            s = out[k] = Sound(k, [i], p)
         else:
             s.readings.append(i)
             s.lex = _logadd(s.lex, p)
+        if main is not r.phones:
+            s.also.add(loose(r.phones))
     return sorted(out.values(), key=lambda s: -s.lex)
 
 
@@ -152,7 +163,8 @@ def sound_of(word_sounds: list[Sound], phones: str) -> int:
     for k in (_single_end(strict(phones)), loose(phones)):
         if k in keys:
             return keys.index(k)
-    return next((j for j, k in enumerate(keys) if loose(k) == loose(phones)), -1)
+    sound = loose(phones)
+    return next((j for j, k in enumerate(keys) if loose(k) == sound), next((j for j, s in enumerate(word_sounds) if sound in s.also), -1))
 
 
 def same_sound(t: Token, r: Reading, phones: str) -> bool:

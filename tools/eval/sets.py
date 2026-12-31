@@ -192,10 +192,29 @@ def sentencebench() -> tuple[list[dict], list[Item]]:
     return rows, items
 
 
+@lru_cache(maxsize=1)
+def corrections() -> dict[tuple[str, str], str | None]:
+    """(sentence, spelling) -> the right phones, None where the sentence cannot decide: the wrong labels of the training
+    and development rows that were found by rule (data/work/label_fixes.jsonl). The test rows are as they were."""
+    path = scratch() / "data/work/label_fixes.jsonl"
+    lines = path.read_text("utf-8").splitlines() if path.exists() else []
+    return {(e["text"].strip(), norm(e["spelling"])): e["new"] for e in map(json.loads, lines)}
+
+
+def corrected(text: str, target: str, label: str) -> str | None:
+    """The label of the word after the corrections; None: nobody can say from this sentence."""
+    return corrections().get((text.strip(), norm(target)), label)
+
+
 def homorich_items(split: str, src: str = "human") -> list[Item]:
     seen = known_words()
-    return [Item(r["g"], r["hg"], [r["hp"]], seen[r["hg"]], src) for r in homorich_rows(split)
-            if r["src"] == src and r["hg"] and r["hp"] and len(seen.get(r["hg"], [])) > 1 and r["hp"] in seen[r["hg"]]]
+    out = []
+    for r in homorich_rows(split):
+        if r["src"] == src and r["hg"] and r["hp"] and len(seen.get(r["hg"], [])) > 1 and r["hp"] in seen[r["hg"]]:
+            label = corrected(r["g"], r["hg"], r["hp"])
+            if label is not None:
+                out.append(Item(r["g"], r["hg"], [label], sorted({*seen[r["hg"]], label}), src))
+    return out
 
 
 @dataclass(slots=True)

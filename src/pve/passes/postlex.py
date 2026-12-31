@@ -3,7 +3,7 @@
 The IR keeps what was decided (`Word.phones`); this pass derives what is SAID from it and never changes a decision.
 `surface(sentence, style)` returns one string of phones per word of the sentence, "" for what is silent.
 
-Rules, in order: the clitic «و» leans on the word before it; the ezafe takes its form (-e, -ye); a hiatus between
+Rules, in order: a word that leans on the one before («حجت الاسلام») drops its glottal stop; the clitic «و» leans on the word before it; the ezafe takes its form (-e, -ye); a hiatus between
 an ezafe or a clitic and a vowel is bridged; a doubled consonant is only doubled before a vowel (haqq-e man, but
 haq dArad, mohemtarin); «ن» before «ب» or «پ» is said m. With `Style.colloquial` the Tehrani reductions
 of data/colloquial.tsv come before all this. Each rule can be switched off.
@@ -70,6 +70,8 @@ def surface(sentence: Sentence, style: Style = PLAIN, data: Path = DATA) -> list
             out[i] = "yo" if last == "i" else "vo" if last in VOWELS and last else "o"       # si-yo do, mA-vo to, zan-o mard
         if w.ezafe is not Ezafe.NONE:
             out[i] += ezafe_form(out[i])
+        if before is not None and before.brk is Break.NONE and w.reading is not None and w.reading.feats.get("Liaison") and out[spoken[n - 1]][-1:] not in VOWELS:
+            out[i] = out[i].removeprefix("?")                              # hojjat oleslAm; after a vowel it stays
     for n, i in enumerate(spoken):
         sound = out[spoken[n + 1]][:1] if n + 1 < len(spoken) and words[i].brk is Break.NONE else ""
         linked = sound != "" and sound in VOWELS                         # haqq o hoquq

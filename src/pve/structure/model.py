@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import os
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -66,13 +67,31 @@ class Candidate:
     word: float | None = None      # log-probability by the linear `word` scorer, None when it has nothing to say
     shape: float | None = None     # the same for the `shape` scorer
     seen: bool = True              # False: treat the reading as one never met in training (evaluation switch)
+    sense: bool = True             # the sound has a gloss of its own or through a variant (features.sense_flags)
+    form: str = ""                 # the word form as the lexicon looked it up
 
 
 class StructuralModel:
+    def __new__(cls, path: str, threads: int = 1, totals: bool = False):
+        with open(os.path.join(path, "meta.json"), encoding="utf-8") as f:
+            kind = json.load(f).get("kind", "scratch")
+        if kind == "sense" and cls is StructuralModel:      # the pretrained-encoder model lives in sense.py
+            try:
+                from .sense import SenseModel
+
+                return SenseModel(path, threads, totals)
+            except (ImportError, OSError, KeyError, ValueError, RuntimeError) as e:
+                # the model is optional: without its package or one of its files the engine runs as without it
+                hint = ' (install it with: pip install "pve[structure]")' if isinstance(e, ImportError) else ""
+                warnings.warn(f"structural model in {path} not loaded, the engine runs without it: {e}{hint}", RuntimeWarning, stacklevel=2)
+                return None
+        return super().__new__(cls)
+
     def __init__(self, path: str, threads: int = 1, totals: bool = False):
         import onnxruntime as ort
 
-        meta = json.load(open(os.path.join(path, "meta.json"), encoding="utf-8"))
+        with open(os.path.join(path, "meta.json"), encoding="utf-8") as f:
+            meta = json.load(f)
         self.meta = meta
         self.rels: list[str] = meta["rels"]
         self.wid = {w: i for i, w in enumerate(meta["vocab"])}
@@ -128,6 +147,10 @@ class StructuralModel:
         p = 0 if lex[0] - lex[1] < 1.5 else 1 if lex[0] - lex[1] < 4.0 else 2
         return f"K{int(k)}W{int(w)}S{int(s)}G{int(g)}P{p}"
 
+    @staticmethod
+    def gate_key(bucket: str) -> str:
+        return bucket[:2] + bucket[-2:]
+
     def logprobs(self, score: np.ndarray, lex: np.ndarray, net: bool = False, prior: bool = True) -> np.ndarray:  # totals, for evaluation
         """Raw scores of the sounds of one word -> calibrated log-probabilities."""
         t, w = (self.net_T, self.net_prior_w) if net else (self.T, self.prior_w)
@@ -146,11 +169,12 @@ class StructuralModel:
             if len(t.sounds) < 2:
                 continue
             rs = t.word.readings
-            for s in t.sounds:
+            flags = F.sense_flags(rs, [s.readings for s in t.sounds])
+            for s, has in zip(t.sounds, flags):
                 pos, reg, gloss, feats = F.describe([rs[j] for j in s.readings])
                 word = rs[s.readings[0]].scores.get("word")
                 shp = [rs[j].scores["shape"] for j in s.readings if "shape" in rs[j].scores]
-                cands.append(Candidate(t.at, s.key, pos, reg, gloss, feats, s.lex, word, _logsumexp(np.array(shp)) if shp else None))
+                cands.append(Candidate(t.at, s.key, pos, reg, gloss, feats, s.lex, word, _logsumexp(np.array(shp)) if shp else None, True, has, t.form))
             owners.append((t.at, [list(s.readings) for s in t.sounds]))
         return cands, owners
 
@@ -175,7 +199,7 @@ class StructuralModel:
             corr = rs[k : k + m] - np.stack([F.ext_feats(c.word, c.shape) for c in cs]) @ self.lin_w
             raw = corr - _logsumexp(corr)
             b = self.bucket(tokens[at], cs)
-            corr = corr * float(self.gate.get(b[:2] + b[-2:], 0.0 if self.gate else 1.0)) / self.corr_T
+            corr = corr * float(self.gate.get(self.gate_key(b), 0.0 if self.gate else 1.0)) / self.corr_T
             corr = corr - _logsumexp(corr)
             lp = self.logprobs(rs[k : k + m], lex)
             ln = self.logprobs(rn[k : k + m], lex, net=True)

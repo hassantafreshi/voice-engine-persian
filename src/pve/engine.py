@@ -79,9 +79,9 @@ class Engine:
         """The loaded voice. Raises ModelMissing or UnknownVoice."""
         voice, accurate = voice or self.voice, self.accurate if accurate is None else accurate
         with self._lock:
+            v = self.registry.voice(voice)                             # first: a clone may have lost its consent meanwhile
             if found := self._speakers.get((voice, accurate)):
                 return found
-            v = self.registry.voice(voice)
             backend = self.registry.backend(voice)
             if accurate:
                 from .synth.check import Checked

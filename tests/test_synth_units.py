@@ -2,6 +2,7 @@
 import io
 import threading
 import wave
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -36,6 +37,15 @@ def tone(seconds=1.0, hz=220.0, rate=24000, level=0.3):
 
 
 NONE: dict = {}
+
+
+def test_the_measuring_sentences_are_kept_apart(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "tools" / "synth"))
+    import common
+    assert len({*common.FRAMES, *common.ACCEPT, *common.HELD_OUT}) == 6
+    source = (Path(__file__).parents[1] / "tools" / "synth" / "calibrate.py").read_text("utf-8")
+    deciding = source[source.index("def endings") : source.index("def report")]
+    assert "HELD_OUT" not in deciding and {common.part(w) for w in ("dustaS", "pAyaS", "ketAbat", "mAdaram", "dastet")} <= {0, 1, 2}
 
 
 # ------------------------------------------------------------------------------------------------ signal

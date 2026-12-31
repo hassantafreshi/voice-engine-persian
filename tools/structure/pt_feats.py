@@ -1,79 +1,127 @@
-"""Frozen pretrained-encoder features for the scratch-versus-pretrained experiment (run C; experiment code, not shipped).
+"""Frozen-encoder features for the sense model, computed with the run-time encoder (pve.structure.encoder).
 
-  python tools/structure/pt_feats.py --model e5-small --train 30000 --out FEATS.npz
+  python tools/structure/pt_feats.py --encoder DIR --out FEATS.npz [--train N] [--dev N] [--senses DIR] [--jobs 3]
 
-For the development sentences that train.py reports on and a random sample of training sentences with a curated
-target: the vector of each ambiguous word that has a reading label (mean of its sub-word states), the mean vector
-of the sentence, and one vector per candidate reading from its description ("word (POS): gloss").
+For HomoRich train and dev sentences that hold a reading label (never the test split): the vector of each labelled
+word and of its sentence; for a sample of sentences the vectors of all words (ezafe head); for the written
+sentences of prep_own.py the same; and one vector per candidate reading from its description
+("word (POS): gloss lemma", pve.structure.features.description; the glosses are those of the lexicon).
+Because the vectors come from the encoder file that ships, training and run time see the same numbers.
 """
 from __future__ import annotations
-import argparse, os, pickle, sys, time
-import numpy as np, torch
-ap = argparse.ArgumentParser()
-ap.add_argument("--scratch", default=os.environ["PVE_SCRATCH"])
-ap.add_argument("--model", default="e5-small")
-ap.add_argument("--train", type=int, default=30000)
-ap.add_argument("--dev", type=int, default=4000)
-ap.add_argument("--out", required=True)
-ap.add_argument("--reuse", default="", help="an earlier output: keep its word and sentence vectors, embed the reading descriptions again")
-ap.add_argument("--inherit", type=int, default=1, help="0: no glosses inherited from the lemma")
-ap.add_argument("--senses", default="", help="directory of *.jsonl with written glosses (word, readings: phones, gloss_en, gloss_fa, domain)")
-a = ap.parse_args()
-S = a.scratch
-MODELS = {"distilbert-fa": "HooshvareLab/distilbert-fa-zwnj-base", "e5-small": "intfloat/multilingual-e5-small"}
-os.environ["HF_HOME"] = S + "/models/hf"; os.environ["HF_HUB_OFFLINE"] = "1"
-from transformers import AutoModel, AutoTokenizer
-torch.set_num_threads(1)
-tok = AutoTokenizer.from_pretrained(MODELS[a.model]); model = AutoModel.from_pretrained(MODELS[a.model]).eval()
-D = pickle.load(open(S + "/work/structure/data.pkl", "rb")); H = D["hr"]; off = H["off"]; hlen = np.diff(off)
-rng = np.random.default_rng(1)
-dev = np.flatnonzero(H["split"] == 1); dev = dev[hlen[dev] <= 64][: a.dev]
-has_tgt = np.zeros(len(H["split"]), bool); has_tgt[H["g_sent"][H["g_kind"] == 0]] = True
-tr = np.flatnonzero((H["split"] == 0) & has_tgt & (hlen <= 64)); tr = rng.choice(tr, min(a.train, len(tr)), replace=False)
-sents = np.concatenate([dev, np.sort(tr)])
-order = np.argsort(H["g_sent"], kind="stable"); gstart = np.searchsorted(H["g_sent"][order], np.arange(len(H["split"]) + 1))
-pre = "query: " if a.model.startswith("e5") else ""
 
-@torch.no_grad()
-def embed(texts, word_lists=None):
-    enc = tok(texts if word_lists is None else word_lists, is_split_into_words=word_lists is not None, return_tensors="pt", padding=True, truncation=True, max_length=128)
-    hs = model(**enc).last_hidden_state; m = enc["attention_mask"].unsqueeze(-1).float()
-    return enc, hs.numpy(), ((hs * m).sum(1) / m.sum(1)).numpy()
+import argparse
+import multiprocessing as mp
+import os
+import pickle
+import sys
+import time
+from pathlib import Path
 
-import glob, json, re
-sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "passes")]
-GL = None
-if a.senses:
-    from inherit import Glosses
-    from public import public_lexicon
-    GL = Glosses(a.senses, public_lexicon()); print("written glosses", len(GL.S), flush=True)
-g_ids, g_vec, s_vec = [], [], []; t0 = time.time()
-OLD = np.load(a.reuse) if a.reuse else None
-for i in range(0, len(sents) if OLD is None else 0, 32):
-    b = sents[i: i + 32]
-    words = [[D["types"][t] for t in H["tok"][off[s]: off[s + 1]]] for s in b]
-    if pre: words = [[pre.strip()] + w for w in words]
-    enc, hs, mean = embed(None, words)
-    for k, s in enumerate(b):
-        wid = np.array([-1 if w is None else w for w in enc.word_ids(k)])
-        for g in order[gstart[s]: gstart[s + 1]]:
-            sel = wid == H["g_tok"][g] + (1 if pre else 0)
-            if sel.any(): g_ids.append(g); g_vec.append(hs[k][sel].mean(0)); s_vec.append(mean[k])
-    if i % 3200 == 0: print(i, len(sents), "%.0fs" % (time.time() - t0), flush=True)
-if OLD is not None: g_ids = OLD["g"]; dev = OLD["dev"]; tr = OLD["train"]
-g_ids = np.array(g_ids)
-rids = np.unique(np.concatenate([D["csets"][c] for c in np.unique(H["g_cset"][g_ids])]))
-texts = []; r_sense = []; how = {}
-for r in rids:
-    form, key, pos, reg, gloss, feats = D["readings"][r]
-    w, h = GL.gloss(form, key) if GL else ("", "")
-    if h == "inherited" and not a.inherit: w, h = "", ""
-    if h == "dictionary": w = ""                      # the description already holds the dictionary's sense
-    how[h or ("dictionary" if any("a" <= ch.lower() <= "z" for ch in gloss) else "none")] = how.get(h or ("dictionary" if any("a" <= ch.lower() <= "z" for ch in gloss) else "none"), 0) + 1
-    r_sense.append(bool(w) or any("a" <= ch.lower() <= "z" for ch in gloss))
-    texts.append(("query: " if pre else "") + f"{form} ({' '.join(pos)}): {w or gloss}")
-print("readings", len(rids), "with a sense", int(sum(r_sense)), how, flush=True)
-r_vec = np.concatenate([embed(texts[i: i + 64])[2] for i in range(0, len(texts), 64)])
-np.savez(a.out, g=g_ids, g_vec=OLD["g_vec"] if OLD is not None else np.stack(g_vec).astype(np.float16), s_vec=OLD["s_vec"] if OLD is not None else np.stack(s_vec).astype(np.float16),
-         rids=rids, r_vec=r_vec.astype(np.float16), r_sense=np.array(r_sense), dev=dev, train=tr)
-print("written", a.out, len(g_ids), "groups", len(rids), "readings", "%.0fs" % (time.time() - t0))
+import numpy as np
+
+HERE = Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[2] / "src"))
+ENC = None
+
+
+def start(path, file):
+    global ENC
+    from pve.structure.encoder import Encoder
+
+    ENC = Encoder(path, file=file)
+
+
+def sentences(job):
+    """[(tokens, wanted positions or None for all)] -> word vectors, sentence vectors"""
+    words, sents = [], []
+    for tokens, want in job:
+        w, s = ENC.states(tokens)
+        words.append(w if want is None else w[want])
+        sents.append(s)
+    return np.concatenate(words).astype(np.float16), np.stack(sents).astype(np.float16)
+
+
+def texts(job):
+    return np.stack([ENC.text(t) for t in job]).astype(np.float16)
+
+
+def chunks(items, size):
+    return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scratch", default=os.environ.get("PVE_SCRATCH", ""))
+    ap.add_argument("--encoder", required=True, help="directory with encoder.onnx and sentencepiece.bpe.model")
+    ap.add_argument("--file", default="encoder.onnx", help="the encoder file inside it (the float32 one for the int8 comparison)")
+    ap.add_argument("--train", type=int, default=0, help="training sentences, 0 = all that hold a label")
+    ap.add_argument("--dev", type=int, default=0, help="development sentences, 0 = all")
+    ap.add_argument("--ezafe", type=int, default=30000, help="training sentences whose every word is kept (ezafe head)")
+    ap.add_argument("--ezafe-dev", type=int, default=3000)
+    ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    work = a.scratch + "/work/structure"
+    with open(work + "/data.pkl", "rb") as f:
+        D = pickle.load(f)
+    with open(work + "/own_train.pkl", "rb") as f:
+        own = pickle.load(f)
+    H = D["hr"]
+    off, types = H["off"], D["types"]
+    rng = np.random.default_rng(1)
+    has = np.zeros(len(H["split"]), bool)
+    has[H["g_sent"]] = True
+    short = np.diff(off) <= 96
+    tr = np.flatnonzero((H["split"] == 0) & has & short)
+    dv = np.flatnonzero((H["split"] == 1) & has & short)
+    if a.train and a.train < len(tr):
+        tr = np.sort(rng.choice(tr, a.train, replace=False))
+    if a.dev and a.dev < len(dv):
+        dv = np.sort(rng.choice(dv, a.dev, replace=False))
+    sents = np.concatenate([dv, tr])
+    order = np.argsort(H["g_sent"], kind="stable")
+    gstart = np.searchsorted(H["g_sent"][order], np.arange(len(H["split"]) + 1))
+    ez_tr = rng.choice(np.flatnonzero((H["split"] == 0) & short), a.ezafe, replace=False)
+    ez_dv = rng.choice(np.flatnonzero((H["split"] == 1) & short), a.ezafe_dev, replace=False)
+    ez = np.concatenate([np.sort(ez_dv), np.sort(ez_tr)])
+
+    def toks(s):
+        return [types[t] for t in H["tok"][off[s] : off[s + 1]]]
+
+    g_ids = np.concatenate([order[gstart[s] : gstart[s + 1]] for s in sents])
+    jobs_g = [(toks(s), H["g_tok"][order[gstart[s] : gstart[s + 1]]].tolist()) for s in sents]
+    jobs_e = [(toks(s), None) for s in ez]
+    jobs_o = [([types[t] for t in e[0]], [int(e[1])]) for e in own]
+
+    from pve.structure import features as F
+
+    rids = np.unique(np.concatenate([np.concatenate([D["csets"][c] for c in np.unique(H["g_cset"][g_ids])]), np.concatenate([np.array(e[2]) for e in own])]))
+    desc = [F.description(D["readings"][r][0], D["readings"][r][2], D["readings"][r][4]) for r in rids]
+    uniq = sorted(set(desc))
+    print("sentences", len(sents), "labelled words", len(g_ids), "ezafe sentences", len(ez), "written", len(own), "readings", len(rids),
+          "with a gloss", int(D["r_sense"][rids].sum()), "different descriptions", len(uniq), flush=True)
+
+    t0 = time.time()
+    with mp.get_context("spawn").Pool(a.jobs, initializer=start, initargs=(a.encoder, a.file)) as pool:
+        d_vec = np.concatenate(pool.map(texts, chunks(uniq, 500)))
+        print("readings done %.0fs" % (time.time() - t0), flush=True)
+        o = pool.map(sentences, chunks(jobs_o, 500))
+        e = pool.map(sentences, chunks(jobs_e, 500))
+        print("ezafe and written done %.0fs" % (time.time() - t0), flush=True)
+        g_vec, s_vec = [], []
+        for i, (w, s) in enumerate(pool.imap(sentences, chunks(jobs_g, 1000))):
+            g_vec.append(w)
+            s_vec.append(s)
+            if i % 40 == 0:
+                print(i * 1000, len(sents), "%.0fs" % (time.time() - t0), flush=True)
+    g_sidx = np.repeat(np.arange(len(sents)), [gstart[s + 1] - gstart[s] for s in sents])
+    np.savez(a.out, sents=sents, g=g_ids, g_vec=np.concatenate(g_vec), g_sidx=g_sidx, s_vec=np.concatenate(s_vec),
+             o_vec=np.concatenate([x[0] for x in o]), o_svec=np.concatenate([x[1] for x in o]),
+             ez=ez, ez_off=np.concatenate([[0], np.cumsum([off[s + 1] - off[s] for s in ez])]), ez_vec=np.concatenate([x[0] for x in e]),
+             ez_svec=np.concatenate([x[1] for x in e]), rids=rids, r_desc=np.searchsorted(uniq, desc), desc=np.array(uniq), d_vec=d_vec)
+    print("written", a.out, "%.0fs" % (time.time() - t0), flush=True)
+
+
+if __name__ == "__main__":
+    main()

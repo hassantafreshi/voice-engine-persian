@@ -11,9 +11,19 @@ UD_Persian-PerDT/Seraji (CC BY-SA 4.0, optional) give POS, dependencies and deri
 Writes DIR/work/structure/data.pkl. Never reads the challenge set, SentenceBench, KaamelDict or any test audio.
 """
 from __future__ import annotations
-import argparse, collections, importlib.util, multiprocessing as mp, os, pickle, sys, time
+
+import argparse
+import collections
+import importlib.util
+import multiprocessing as mp
+import os
+import pickle
+import sys
+import time
 from pathlib import Path
+
 import numpy as np
+
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[2] / "src")); sys.path.insert(0, str(HERE.parents[1] / "passes"))
 from pve.structure import features as F
@@ -26,6 +36,7 @@ def work(job):
     """rows -> per engine sentence: (row, first word number in the row, tokens, ezafe labels, [(k, at, form, sounds)])"""
     rows, need = job
     from public import public_lexicon
+
     from pve.passes.view import View
     from pve.text import parse
     spec = importlib.util.spec_from_file_location("passes_prep", HERE.parents[1] / "passes" / "prep.py")
@@ -34,7 +45,7 @@ def work(job):
     out = []; stat = collections.Counter()
     for r in rows:
         try: u = lex.annotate(parse(r["g"]))
-        except Exception: stat["error"] += 1; continue
+        except Exception: stat["error"] += 1; continue  # noqa: BLE001 - one bad row must not stop the build
         views = [View(s) for s in u.sentences]
         n = sum(len(v) for v in views)
         aligned = n == len(r["pw"])
@@ -45,11 +56,12 @@ def work(job):
             toks = F.stream(v.sentence); ez = [-1] * len(toks); groups = []
             for t in v.tokens:
                 if aligned:
-                    g, e = PP.gold(t, r["pw"][k])
+                    _g, e = PP.gold(t, r["pw"][k])
                     if e >= 0 and t.word.ezafe_hard is None and not (flags and flags[k].endswith("1") and e == 0): ez[t.at] = e
                 if k in want:
                     rs = t.word.readings
-                    groups.append((k, t.at, t.form, [(s.key, round(s.lex, 3)) + F.describe([rs[j] for j in s.readings]) for s in t.sounds]))
+                    has = F.sense_flags(rs, [s.readings for s in t.sounds])
+                    groups.append((k, t.at, t.form, [(s.key, round(s.lex, 3), *F.describe([rs[j] for j in s.readings]), h) for s, h in zip(t.sounds, has)]))
                 k += 1
             if toks: out.append((r["id"], toks, ez, groups))
         stat["aligned" if aligned else "unaligned"] += 1
@@ -92,7 +104,7 @@ if __name__ == "__main__":
     need = collections.defaultdict(set)
     for r_, t_ in zip(G["row"].tolist(), G["tok"].tolist()): need[r_].add(t_)
 
-    rows = pickle.load(open(S + "/data/work/homorich.pkl", "rb"))
+    rows = pickle.loads(Path(S + "/data/work/homorich.pkl").read_bytes())
     for i, r in enumerate(rows): r["id"] = i
     meta = [(r["split"], r["src"], r["hg"] or "") for r in rows]
     if args.limit: rows = rows[: args.limit]
@@ -101,9 +113,10 @@ if __name__ == "__main__":
     jobs = ((j, {r["id"]: need[r["id"]] for r in j if r["id"] in need}) for j in jobs)
 
     readings: list[tuple] = [("", "", (), "", "", {})]   # rid -> (form, sound key, pos, register, gloss, feats)
+    r_sense: list[bool] = [False]                        # the sound has a gloss (features.sense_flags)
     r_lex: list[float] = [0.0]; rindex: dict[tuple[str, str], int] = {}
     csets: list[tuple] = []; cset_id: dict[tuple, int] = {}; cset_words: list[str] = []
-    H = dict(tok=[], off=[0], ez=[], split=[], src=[], row=[], g_sent=[], g_tok=[], g_cset=[], g_gold=[], g_kind=[], g_hg=[], g_off=[0], g_word=[], g_shape=[])
+    H = {"tok": [], "off": [0], "ez": [], "split": [], "src": [], "row": [], "g_sent": [], "g_tok": [], "g_cset": [], "g_gold": [], "g_kind": [], "g_hg": [], "g_off": [0], "g_word": [], "g_shape": []}
     hgs: dict[str, int] = {}; stat = collections.Counter(); t0 = time.time()
     with mp.get_context("spawn").Pool(args.jobs, maxtasksperchild=8) as pool:
         for n_, (out, st) in enumerate(pool.imap(work, jobs)):
@@ -119,7 +132,7 @@ if __name__ == "__main__":
                     for s in sounds:
                         q = (form, s[0])
                         if q not in rindex:
-                            readings.append((form, s[0], tuple(s[2]), s[3], s[4], s[5])); r_lex.append(s[1]); rindex[q] = len(readings) - 1
+                            readings.append((form, s[0], tuple(s[2]), s[3], s[4], s[5])); r_lex.append(s[1]); r_sense.append(bool(s[6])); rindex[q] = len(readings) - 1
                         rids.append(rindex[q])
                     q = (form, tuple(rids)); cs = cset_id.get(q)
                     if cs is None: cs = cset_id[q] = len(csets); csets.append(tuple(rids)); cset_words.append(form)
@@ -163,16 +176,16 @@ if __name__ == "__main__":
     print("identity readings", len(ident_r), "words", len({readings[i][0] for i in ident_r}), flush=True)
 
     # ------------------------------------------------------------------ UD
-    NEVER_EZ_ADP = set("به از در با تا بر را چون جز الی مگر چو که و بی اندر ز".split())
-    ALWAYS_EZ_ADP = set("برای بدون مثل مانند توسط علیه درباره طبق ضد".split())
-    NO_EZ_DET = set("این آن هر چند هیچ چه همین همان چنین چنان یک چندین کدام".split())
+    NEVER_EZ_ADP = {"به", "از", "در", "با", "تا", "بر", "را", "چون", "جز", "الی", "مگر", "چو", "که", "و", "بی", "اندر", "ز"}
+    ALWAYS_EZ_ADP = {"برای", "بدون", "مثل", "مانند", "توسط", "علیه", "درباره", "طبق", "ضد"}
+    NO_EZ_DET = {"این", "آن", "هر", "چند", "هیچ", "چه", "همین", "همان", "چنین", "چنان", "یک", "چندین", "کدام"}
     EZ_DEP = {"amod", "nmod", "nmod:poss"}
     MASK_DEP = {"flat:name", "flat", "appos", "compound", "acl", "acl:relcl", "dep", "nummod", "flat:num", "obl", "obl:arg", "flat:foreign", "advmod", "xcomp"}
     CLIMB = {"det", "nummod", "amod", "advmod", "det:predet"}
 
     def read_conllu(path):
         sent = []; mwt = []
-        for line in open(path, encoding="utf-8"):
+        for line in filter(None, Path(path).read_text("utf-8").split("\n")):
             line = line.rstrip("\n")
             if not line:
                 if sent: yield sent, mwt
@@ -239,7 +252,7 @@ if __name__ == "__main__":
                 elif dj in MASK_DEP: ez[i] = -1
         return toks, pos, head, rel, ez
 
-    U = dict(tok=[], off=[0], pos=[], head=[], rel=[], ez=[], split=[], tb=[])
+    U = {"tok": [], "off": [0], "pos": [], "head": [], "rel": [], "ez": [], "split": [], "tb": []}
     relcnt = collections.Counter(); ud_ok = True
     for tb in ("perdt", "seraji"):
         for sp in ("train", "dev", "test"):
@@ -256,7 +269,7 @@ if __name__ == "__main__":
         if r in RID: return RID[r]
         return RID.get(r.split(":")[0], RID.get("dep", 0))
     U["rel"] = [relid(r) for r in U["rel"]]
-    ue = np.array(U["ez"]); print("UD sentences", len(U["split"]), "tokens", len(ue), "ezafe derived: yes %.3f no %.3f masked %.3f" % ((ue == 1).mean(), (ue == 0).mean(), (ue == -1).mean()), flush=True)
+    ue = np.array(U["ez"]); print("UD sentences", len(U["split"]), "tokens", len(ue), f"ezafe derived: yes {(ue == 1).mean():.3f} no {(ue == 0).mean():.3f} masked {(ue == -1).mean():.3f}", flush=True)
 
 
     # ------------------------------------------------------------------ pack
@@ -272,9 +285,9 @@ if __name__ == "__main__":
     FL = ("g_word", "g_shape"); I64 = ("off", "g_off", "g_sent")
     def arr(d):
         return {k: np.array(v, np.float32 if k in FL else np.int64 if k in I64 else np.int8 if k in ("ez", "split", "src", "tb", "g_kind") else np.int32) for k, v in d.items()}
-    out = dict(types=type_list, vocab=vocab, type_chars=type_chars, type_wid=type_wid, readings=readings, r_ph=r_ph, r_feat=r_feat, r_gloss=r_gloss, r_ident=r_ident,
-               r_lex=np.array(r_lex, np.float32), csets=[np.array(c, np.int32) for c in csets], cset_words=cset_words, cset_bal=cset_bal, cur_words=cur_words, hg_names=hg_names,
-               rels=RELS, hr=arr(H), ud=arr(U) if ud_ok else None, src=SRC)
-    pickle.dump(out, open(OUT + "/data.pkl.tmp", "wb"), protocol=4); os.replace(OUT + "/data.pkl.tmp", OUT + "/data.pkl")
+    out = {"types": type_list, "vocab": vocab, "type_chars": type_chars, "type_wid": type_wid, "readings": readings, "r_ph": r_ph, "r_feat": r_feat, "r_gloss": r_gloss, "r_ident": r_ident, "r_sense": np.array(r_sense),
+               "r_lex": np.array(r_lex, np.float32), "csets": [np.array(c, np.int32) for c in csets], "cset_words": cset_words, "cset_bal": cset_bal, "cur_words": cur_words, "hg_names": hg_names,
+               "rels": RELS, "hr": arr(H), "ud": arr(U) if ud_ok else None, "src": SRC}
+    Path(OUT + "/data.pkl.tmp").write_bytes(pickle.dumps(out, protocol=4)); os.replace(OUT + "/data.pkl.tmp", OUT + "/data.pkl")
     print("types", len(type_list), "readings", len(readings), "with gloss", int((r_gloss[:, 0] > 0).sum()))
     print("written", OUT + "/data.pkl", os.path.getsize(OUT + "/data.pkl") >> 20, "MB")

@@ -11,8 +11,13 @@ scorer has no class for the word), shape = log-probability by the `shape` scorer
 `Linear.score_words` writes them at run time.
 """
 from __future__ import annotations
-import argparse, importlib.util, sys, time
+
+import argparse
+import importlib.util
+import sys
+import time
 from pathlib import Path
+
 import numpy as np
 
 HERE = Path(__file__).resolve()

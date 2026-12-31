@@ -6,10 +6,24 @@ Data comes from prep.py. Nothing here reads the challenge set, SentenceBench or 
 (the split field is honoured: train for training, dev for the progress report).
 """
 from __future__ import annotations
-import argparse, json, os, pickle, sys, time, math, zlib
-import numpy as np, torch, torch.nn.functional as Fn
+
+import argparse
+import json
+import math
+import os
+import pickle
+import sys
+import time
+import zlib
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as Fn
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from model import Net, DEFAULT
+from model import DEFAULT, Net
+
 from pve.structure import features as F
 
 ap = argparse.ArgumentParser()
@@ -42,12 +56,12 @@ ap.add_argument("--seed", type=int, default=1)
 args = ap.parse_args()
 torch.set_num_threads(args.threads); torch.manual_seed(args.seed); rng = np.random.default_rng(args.seed)
 S = args.scratch; os.makedirs(args.out, exist_ok=True)
-log = open(args.out + "/train.log", "a")
+log = open(args.out + "/train.log", "a")  # noqa: SIM115 - open for the whole run
 def P(*a):
     s = " ".join(str(x) for x in a); print(s, flush=True); log.write(s + "\n"); log.flush()
 P("args", json.dumps(vars(args)))
 
-D = pickle.load(open(S + "/work/structure/data.pkl", "rb"))
+D = pickle.loads(Path(S + "/work/structure/data.pkl").read_bytes())
 TC = torch.from_numpy(D["type_chars"].astype(np.int64)); TW = torch.from_numpy(D["type_wid"].astype(np.int64))
 R_PH = torch.from_numpy(D["r_ph"].astype(np.int64)); R_FEAT = torch.from_numpy(D["r_feat"]); R_GLOSS = torch.from_numpy(D["r_gloss"].astype(np.int64))
 if args.no_desc:
@@ -77,7 +91,7 @@ if args.holdout:
     held = np.array([w in hw or w.split(F.ZW)[0] in hw for w in D["cset_words"]])
     for cs_ in np.unique(H["g_cset"][np.isin(H["g_hg"], [i for i, w in enumerate(D["hg_names"]) if w in hw])]): held[cs_] = True
     P("held-out words", " ".join(sorted(hw)), "forms", int(held.sum()))
-    json.dump(sorted(hw), open(args.out + "/heldout_words.json", "w"), ensure_ascii=False)
+    Path(args.out + "/heldout_words.json").write_text(json.dumps(sorted(hw), ensure_ascii=False), "utf-8")
 KNOWN = D["r_ident"] > 0                             # readings whose identity embedding is trained
 for i, c_ in enumerate(csets):
     if held[i]: KNOWN[c_] = False
@@ -97,7 +111,7 @@ htrain = htrain[has_tgt[htrain] | (rng.random(len(htrain)) < args.nat_rows)]    
 # ---- gloss cloze pool: readings of dictionary words that have a gloss and a single reading
 CLZ = None
 if args.cloze > 0:
-    DICT = pickle.load(open(S + "/work/structure/dict_snapshot.pkl", "rb"))
+    DICT = pickle.loads(Path(S + "/work/structure/dict_snapshot.pkl").read_bytes())
     tmap = {}; gl = []
     cur = set(D["cset_words"])
     for ti, t in enumerate(D["types"]):
@@ -110,7 +124,7 @@ if args.cloze > 0:
     CLZ = (np.array([tmap.get(i, -1) for i in range(len(D["types"]))]), torch.from_numpy(np.stack(gl)))
     P("cloze: types with a gloss", len(gl))
 
-EXTRA = pickle.load(open(args.extra, "rb")) if args.extra else None   # list of (type ids, tok idx, [rids], gold pos, prior [n], linear scores [n,4])
+EXTRA = pickle.loads(Path(args.extra).read_bytes()) if args.extra else None   # list of (type ids, tok idx, [rids], gold pos, prior [n], linear scores [n,4])
 if EXTRA:
     for e_ in EXTRA: KNOWN[e_[2]] = D["r_ident"][e_[2]] > 0
 KNOWN_T = torch.from_numpy(KNOWN)
@@ -219,7 +233,7 @@ def hr_step(sents, train=True):
         out["ez"] = Fn.binary_cross_entropy_with_logits(ez[m], torch.from_numpy(ezl)[m].float())
         if not train: out["ez_pred"] = (ez[m] > 0).numpy(); out["ez_gold"] = ezl[ezl >= 0]
     if SILVER is not None and train:                 # teacher labels on our own text
-        T = ids.shape[1]
+        ids.shape[1]
         sp = np.full(ids.shape, -1, np.int64); sh = np.full(ids.shape, -1, np.int64); sr = np.zeros(ids.shape, np.int64); se = np.full(ids.shape, -1.0, np.float32)
         for b, s in enumerate(sents):
             a, e = hoff[s], hoff[s + 1]
@@ -263,21 +277,21 @@ def ud_step(sents, train=True):
 
 def prf(pred, gold):
     tp = float((pred & (gold == 1)).sum()); P_ = tp / max(1, pred.sum()); R_ = tp / max(1, (gold == 1).sum())
-    return "%.1f/%.1f/%.1f" % (100 * P_, 100 * R_, 200 * P_ * R_ / max(1e-9, P_ + R_))
+    return f"{100 * P_:.1f}/{100 * R_:.1f}/{200 * P_ * R_ / max(1e-9, P_ + R_):.1f}"
 
 @torch.no_grad()
 def evaluate(nmax=4000):
     net.eval(); res = {}
     sel = hdev[hlen[hdev] <= 64][:nmax]
-    ok = {"read_ok": [], "net_ok": [], "lin_ok": []}; kinds = []; ep = []; eg = []; srcs = []
+    ok = {"read_ok": [], "net_ok": [], "lin_ok": []}; kinds = []; ep = []; eg = []; 
     for i in range(0, len(sel), 64):
         o = hr_step(sel[i: i + 64], train=False)
         if "read_ok" in o:
-            for nm in ok: ok[nm].append(o[nm])
+            for nm, v_ in ok.items(): v_.append(o[nm])
             kinds.extend(o["kinds"])
         if "ez_pred" in o: ep.append(o["ez_pred"]); eg.append(o["ez_gold"])
     ok = {nm: np.concatenate(v) for nm, v in ok.items()}; k = np.array([x[0] for x in kinds]); cs = np.array([x[1] for x in kinds])
-    f3 = lambda m: "comb %.2f net %.2f lin %.2f (n=%d)" % (100 * ok["read_ok"][m].mean(), 100 * ok["net_ok"][m].mean(), 100 * ok["lin_ok"][m].mean(), m.sum())
+    f3 = lambda m: f"comb {100 * ok['read_ok'][m].mean():.2f} net {100 * ok['net_ok'][m].mean():.2f} lin {100 * ok['lin_ok'][m].mean():.2f} (n={m.sum()})"
     res["read_tgt"] = f3((k == 0) & ~held[cs])
     if held.any(): res["read_tgt_HELDOUT"] = f3((k == 0) & held[cs])
     res["read_nat"] = f3((k == 1) & ~held[cs]); res["w_lin"] = [round(float(x), 3) for x in net.ext]
@@ -286,7 +300,7 @@ def evaluate(nmax=4000):
         ud = np.flatnonzero(U["split"] == 1); acc = {k: [] for k in ("pos_ok", "uas", "las", "ezu_pred", "ezu_gold")}
         for i in range(0, len(ud), 32):
             o = ud_step(ud[i: i + 32], train=False)
-            for k_ in acc: acc[k_].append(o[k_])
+            for k_, v_ in acc.items(): v_.append(o[k_])
         res["ud_pos"] = "%.2f" % (100 * np.concatenate(acc["pos_ok"]).mean()); res["uas"] = "%.2f" % (100 * np.concatenate(acc["uas"]).mean()); res["las"] = "%.2f" % (100 * np.concatenate(acc["las"]).mean())
         res["ez_ud P/R/F"] = prf(np.concatenate(acc["ezu_pred"]), np.concatenate(acc["ezu_gold"]))
     net.train(); return res
@@ -309,7 +323,7 @@ if os.path.exists(ck):
     c = torch.load(ck, map_location="cpu", weights_only=False); net.load_state_dict(c["model"]); opt.load_state_dict(c["opt"]); step = c["step"]; P("resumed at", step)
 ud_train = np.flatnonzero(U["split"] == 0) if (U is not None and args.ud) else None
 if args.subset and ud_train is not None: ud_train = np.intersect1d(ud_train, np.load(args.subset)["ud"])
-W = dict(read=1.0, readn=args.net_loss, ez=1.0, ezu=1.0 if args.ud_ez else 0.0, ezs=1.0, pos=0.5, name=0.2, arc=0.5, rel=0.3, cloze=args.cloze)
+W = {"read": 1.0, "readn": args.net_loss, "ez": 1.0, "ezu": 1.0 if args.ud_ez else 0.0, "ezs": 1.0, "pos": 0.5, "name": 0.2, "arc": 0.5, "rel": 0.3, "cloze": args.cloze}
 # length-bucketed HomoRich batches
 def hr_batches():
     while True:
@@ -339,9 +353,9 @@ while step < args.steps:
     loss.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step(); step += 1
     for k, v in o.items(): run[k] = 0.98 * run.get(k, float(v)) + 0.02 * float(v)
     if step % LOGN == 0:
-        P("step", step, "%.2f it/s" % (LOGN / (time.time() - t0)), "lr %.5f" % opt.lr(), " ".join("%s %.3f" % (k, v) for k, v in run.items())); t0 = time.time()
+        P("step", step, "%.2f it/s" % (LOGN / (time.time() - t0)), f"lr {opt.lr():.5f}", " ".join(f"{k} {v:.3f}" for k, v in run.items())); t0 = time.time()
     if step % args.eval_every == 0 or step == args.steps:
-        torch.save(dict(model=net.state_dict(), opt=opt.state_dict(), step=step, cfg=cfg, known=np.flatnonzero(KNOWN).tolist(), heldout=sorted(hw) if args.holdout else []), ck)
+        torch.save({"model": net.state_dict(), "opt": opt.state_dict(), "step": step, "cfg": cfg, "known": np.flatnonzero(KNOWN).tolist(), "heldout": sorted(hw) if args.holdout else []}, ck)
         P("EVAL", step, json.dumps(evaluate())); t0 = time.time()
-torch.save(dict(model=net.state_dict(), cfg=cfg, step=step, known=np.flatnonzero(KNOWN).tolist(), heldout=sorted(hw) if args.holdout else []), args.out + "/final.pt")
+torch.save({"model": net.state_dict(), "cfg": cfg, "step": step, "known": np.flatnonzero(KNOWN).tolist(), "heldout": sorted(hw) if args.holdout else []}, args.out + "/final.pt")
 P("done")

@@ -5,17 +5,28 @@ so that no treebank sentence is in the training data of the shipped weights.
   python tools/structure/label_silver.py TEACHER.pt OUT.npz [--n 120000]
 """
 from __future__ import annotations
-import argparse, os, pickle, sys, time
-import numpy as np, torch
+
+import argparse
+import os
+import pickle
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model import Net
+
 from pve.structure import features as F
+
 ap = argparse.ArgumentParser(); ap.add_argument("teacher"); ap.add_argument("out"); ap.add_argument("--n", type=int, default=120000)
 ap.add_argument("--pos-conf", type=float, default=0.7); ap.add_argument("--arc-conf", type=float, default=0.5)
 args = ap.parse_args()
 torch.set_num_threads(1)
 S = os.environ["PVE_SCRATCH"]
-D = pickle.load(open(S + "/work/structure/data.pkl", "rb")); H = D["hr"]
+D = pickle.loads(Path(S + "/work/structure/data.pkl").read_bytes()); H = D["hr"]
 c = torch.load(args.teacher, map_location="cpu", weights_only=False); net = Net(c["cfg"]); net.load_state_dict(c["model"]); net.eval()
 TC = torch.from_numpy(D["type_chars"].astype(np.int64)); TW = torch.from_numpy(D["type_wid"].astype(np.int64))
 off = H["off"]; n_tok = len(H["tok"])
