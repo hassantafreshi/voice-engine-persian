@@ -107,7 +107,7 @@ LINKS = [
     pytest.param("درد نادانی است.", "درد", False, marks=pytest.mark.xfail(strict=True, reason="one noun is the other; the lexicon has «نادانی» as an adjective only")),
     ("علی دیوانه است.", "علی", False),
     pytest.param("مشکل گرانی است.", "مشکل", False, marks=pytest.mark.xfail(strict=True, reason="one noun is the other; the lexicon has «گرانی» as an adjective only")),
-    pytest.param("اصفهان شهر زیبنده‌ای است.", "شهر", True, marks=pytest.mark.xfail(strict=True, reason="no adjective reading of «زیبنده‌ای» comes first")),
+    ("اصفهان شهر زیبنده‌ای است.", "شهر", True),
     ("برادرش راننده محتاطی بود.", "راننده", True),
     ("فردوسی شاعر پرآوازه‌ای است.", "شاعر", True),
     ("سگ حیوان وفاداری است.", "حیوان", True),

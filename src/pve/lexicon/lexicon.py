@@ -47,11 +47,13 @@ _ENDING_KINDS = {"Clitic": "poss", "Number": "plural", "Ye": "ye", "Degree": "de
 CERTAIN = 0.8                      # below this share the best reading of such a word is reported as a guess
 _PLAIN = ("ها", "های", "هایی", "ی", "شان", "ترین")
 NOISE = 0.003                      # share below which an unexplained reading is no rival of a listed word
+OLD_I = 0.03                       # share of «بندهای» for «بنده‌ای», as it was spelled without the half space
 KEEP = 14                          # readings returned for one word, at most
 LONGEST, PARTS = 40, 5             # a longer "word" is no word: it is read piece by piece
 _AGREE = {"own": 5.0, "wiktionary": 5.0, "sokhan": 5.0, "aryanpour": 5.0, "moein": 1.6, "dehkhoda": 1.3, "morph": 2.0, "names": 1.2}
 _MODERN = {"curated", "own", "form", "cc0", "wiktionary", "sokhan", "aryanpour"}
 _LIVING = _MODERN | {"morph"}
+_INVENTED = {"guess", "morph:split", "morph:derived", "morph:compound"}       # no list and no stem with an ending behind it
 _GUESSED = {"guess", "morph:split"}                # sources that are no knowledge about the word
 
 
@@ -122,10 +124,11 @@ class Lexicon:
         active = self.overrides + overrides if overrides else self.overrides
         for sentence in utterance.sentences:
             words = sentence.words
-            for w in words:
+            for before, w in zip([None, *words], words, strict=False):
                 if w.kind is not Kind.WORD or w.readings:
                     continue
                 w.readings, flags = self._read(w, active)
+                _second_half(w, before)
                 for f in flags:
                     if f not in w.flags:
                         w.flags.append(f)
@@ -419,7 +422,8 @@ class Lexicon:
         pool.take(compounds.madda(key, find))
         pool.take(compounds.madda(key, self.verbs.analyse))
         for k, c in list(pool.cands.items()):
-            if false_plural(key, c.best_phones) and not all(false_plural(key, x.best_phones) for x in pool):
+            put = key.endswith("های") and c.best_phones.endswith("e?i") and "VerbForm" in c.feats and not c.usual      # «نهادهای»: no "you have put"
+            if (put or false_plural(key, c.best_phones)) and not all(false_plural(key, x.best_phones) for x in pool):
                 del pool.cands[k]
         pool.settle_finite()
         pool.drop_denied()
@@ -565,7 +569,7 @@ class Lexicon:
                 c.weight = min(c.weight, 3e-3 * formed)      # a frequent stem with its ending: «مادرت» is not *mAderat
         rivals = [c for c in pool if c.morph > 0.02 * formed]
         listed = [c.weight - c.morph for c in rivals]
-        if written is None and len(rivals) > 1 and max(listed) < max(20.0, 0.9 * sum(listed)):
+        if not weighed and written is None and len(rivals) > 1 and max(listed) < max(20.0, 0.9 * sum(listed)):
             for c in pool:                       # mixed labels of a homograph are noise: stem and ending decide
                 if not c.share and c.groups <= {"morph", "cc0", *NAMES}:
                     c.weight = c.morph + 0.1 * (c.weight - c.morph)
@@ -573,7 +577,19 @@ class Lexicon:
         for c in pool:
             if len(c.groups) > 1:
                 c.weight *= math.prod(_AGREE.get(g, 1.0) for g in c.groups)
-        today = [c for c in pool if c.groups & _LIVING and set(c.registers) != {LITERARY}]
+        # any dictionary that has the whole word knows better than the parts: «کمرشکن» is kamarSekan, no "kamr + -a- + Sken"
+        attested = max((c.weight for c in pool if c.groups & HEADWORDS), default=0.0)
+        if attested:
+            for c in pool:
+                if c.sources.keys() <= _INVENTED:
+                    c.weight = min(c.weight, 0.2 * attested)
+        if 0 < pool.judged < 2 and not any(c.groups & {"moein", "dehkhoda"} for c in pool if c.groups & {"own", "form"}):
+            # our own entry was unsure of itself, and both old dictionaries say the same against it
+            agreed = [c for c in pool if c.groups >= {"moein", "dehkhoda"}]
+            top = max((c.weight for c in pool), default=0.0)
+            for c in agreed if not any(c.groups & (_MODERN - {"own", "form"}) for c in pool) else ():
+                c.weight, c.groups, pool.judged = 3 * top / len(agreed), c.groups | {"form"}, 0.0
+        today = [c for c in pool if c.groups & _LIVING and set(c.registers) != {LITERARY} and not (attested and c.sources.keys() <= _INVENTED)]
         if top := max((c.weight for c in today), default=0.0):
             for c in pool:
                 if not c.groups & (_LIVING | {"guess"}) or set(c.registers) == {LITERARY}:
@@ -586,6 +602,10 @@ class Lexicon:
             formed = sum(c.weight for c in pool if not c.share and c.morph) or 1.0
             for c in pool:
                 c.weight = c.share or (left * c.weight / formed if c.morph else 0.02)
+        if key.endswith("های") and (plural := max((c.weight for c in pool if c.best_phones.endswith("hA")), default=0.0)):
+            for c in pool:                       # bande?i beside bandhA
+                if c.best_phones.endswith("e?i") and c.morph:
+                    c.weight = OLD_I * plural
         weights = pool.judge({id(c): c.weight for c in pool})
         for c in pool:
             c.weight = weights[id(c)]
@@ -604,8 +624,15 @@ class Lexicon:
         if set(ranked[0].sources) <= _GUESSED or weighed and ranked[0].weight < CERTAIN * total:
             flags = ("W-GUESS",)
         out = []
-        for c in ranked[:KEEP]:
+        for i, c in enumerate(ranked[:KEEP]):
             share = max(c.weight / total, FLOOR)
+            if twin := _quality(key, c):
+                after = ranked[i + 1].weight / c.weight if i + 1 < len(ranked) else 0.0      # another sound does not come first for it
+                k = max(0.95, min(0.99, after * 1.01))
+                usual = self._reading(key, c, share * k)
+                pos, feats, lemma = twin
+                out += [usual, replace(usual, pos=pos, feats=feats, lemma=lemma, scores={"lex": math.log(max(share * (1 - k), FLOOR))})]
+                continue
             if c.copula is None or is_finite(c.feats) or c.feats.get("CliticRole") == "Cop":
                 out.append(self._reading(key, c, share))
                 continue
@@ -746,6 +773,41 @@ class Lexicon:
         if len(ranked) < 2 or any(c.share or c.groups & (_LIVING | {"guess"}) for c in ranked):
             return False
         return ranked[1].weight > 0.34 * ranked[0].weight
+
+
+def _second_half(w: Word, before: Word | None) -> None:
+    """«(علم) الادب» ?ol?adab, «(آب) وهوا» ?ohavA are second halves. With nothing before them the word is ?al?adab, vahavA; after a
+    noun the half is the usual one, though the word is listed as it sounds alone."""
+    halves = [r for r in w.readings if r.feats.get("Liaison")]
+    whole = [r for r in w.readings if not r.feats.get("Liaison")]
+    if not halves or not whole:
+        return
+    if before is None or before.kind is not Kind.WORD or not before.readings:
+        w.readings = whole
+        for r in whole:
+            if r.feats.get("VariantOf") in {h.phones for h in halves}:
+                r.feats = {k: v for k, v in r.feats.items() if k != "VariantOf"}
+        return
+    half, main = halves[0], w.readings[0]
+    if main is not half and main.phones.startswith("?a") and before.readings[0].pos in ("NOUN", "PROPN", "ADJ"):
+        half.scores["lex"], main.scores["lex"] = main.scores["lex"], half.scores["lex"]
+        half.feats = {k: v for k, v in half.feats.items() if k != "VariantOf"}
+        main.feats = {**main.feats, "VariantOf": half.phones}
+        w.readings.sort(key=lambda r: -r.scores["lex"])
+
+
+def _quality(key: str, c: Cand) -> tuple[str, dict[str, str], str] | None:
+    """An adjective with -i is two words: «شهر بزرگی» a big one, «بزرگی شهر» its size. (class, features, lemma) of the second one.
+    Arabic participles, comparatives and ordinals make no such noun: «مختلفی», «بیشتری», «دومی»."""
+    a = c.built
+    if a is None or a.pos != "ADJ" or a.feats != {"Ye": "i"} or c.copula is not None or c.feats.get("Clitic") or c.best_pos not in ("ADJ", "NOUN"):
+        return None
+    also = {k: c.variant_of for k in ("VariantOf",) if c.variant_of}
+    if c.best_pos == "NOUN":
+        return ("ADJ", {"Ye": "i", **also}, a.lemma) if "Ye" not in c.feats else None
+    if "Ye" not in c.feats or a.lemma.startswith("م") and a.phones[:2] in ("mo", "ma") or a.lemma.endswith(("تر", "ترین", "م", "مین")):
+        return None
+    return "NOUN", also, key
 
 
 def _main_first(cands: Iterable[Cand]) -> None:

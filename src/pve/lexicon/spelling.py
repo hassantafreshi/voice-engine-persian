@@ -57,7 +57,7 @@ def respell(key: str) -> list[str]:
         out.append(re.sub("ئو", "وو", key))
         out.append(re.sub("وئو", "وو", key))
     if "وو" in key:
-        out += [key.replace("وو", "ئو", 1), key.replace("وو", "و", 1)]
+        out += [key.replace("وو", "ئو", 1), *([key.replace("وو", "و", 1)] if len(key) > 3 else [])]      # «وود» is no «ود»
     if key.endswith("ا"):
         out.append(key + "ء")
     if key.endswith("اء"):
@@ -91,8 +91,8 @@ _HA = re.compile(r"hA(y|yi|m|t|S|nd|yim|yid)?$")
 
 def false_plural(word: str, phones: str) -> bool:
     """«نامه‌ای» is a letter, never the names (nAmhA) of «نام‌های»: a ه before the half-space belongs to the word.
-    And «نهادهای» are institutions: nobody who means nahAde?i writes it so."""
-    return bool(_AFTER_HE.search(word) and _HA.search(phones)) or word.endswith("های") and phones.endswith("e?i")
+    With one, «نام‌های» is no nAme?i either; «بندهای» without it may be bande?i, from texts that lost theirs."""
+    return bool(_AFTER_HE.search(word) and _HA.search(phones)) or word.endswith(ZWNJ + "های") and phones.endswith("e?i")
 
 
 # --------------------------------------------------------------------------------------------- align

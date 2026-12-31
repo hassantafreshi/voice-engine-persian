@@ -23,11 +23,11 @@ def test_right_already(loop):
 
 
 def test_missing_reading_is_repaired_by_an_override(loop):
-    right = "tergum" if "tergum" not in loop.compiler.phones(loop.compiler.compile("ترگوم باز شد.")) else "torgum"
-    d = loop.report("ترگوم باز شد.", "ترگوم", right)
+    right = "Coroqus"                                                 # no guess of the engine for this made-up word
+    d = loop.report("چرغوس باز شد.", "چرغوس", right)
     assert d.layer in ("missing reading", "scorer", "lexicon")
     assert loop.accept(d) == []
-    assert loop.check() == [] and loop.holds(f"ترگوم باز شد.\t{right} bAz Sod")
+    assert loop.check() == [] and loop.holds(f"چرغوس باز شد.\t{right} bAz Sod")
 
 
 def test_homograph_override_is_conditional(loop):
@@ -36,11 +36,11 @@ def test_homograph_override_is_conditional(loop):
 
 
 def test_override_that_breaks_an_accepted_line_is_refused(loop):
-    first = loop.report("ترگوم باز شد.", "ترگوم", "tergum")
+    first = loop.report("چرغوس باز شد.", "چرغوس", "Ceroqus")
     assert loop.accept(first) == []
-    second = loop.report("ترگوم باز شد.", "ترگوم", "torgum")
+    second = loop.report("چرغوس باز شد.", "چرغوس", "Coroqus")
     assert second.layer == "marks"
-    second.override = {"word": "ترگوم", "reading": "torgum", "scope": "user"}
+    second.override = {"word": "چرغوس", "reading": "Coroqus", "scope": "user"}
     assert loop.accept(second) == [first.golden]
     assert len((loop.dir / "overrides.jsonl").read_text("utf-8").splitlines()) == 1
 

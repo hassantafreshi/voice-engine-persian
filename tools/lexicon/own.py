@@ -4,6 +4,9 @@ Input, one JSON object per line:
   words*.jsonl    {"word", "readings": [{"phones", "pos", "usual", "gloss_en", "kind", ...}], "sure", "stem"}
   senses*.jsonl   {"word", "readings": [{"phones", "phones_full", "pos", "lemma", "gloss_en", "gloss_fa", "usual",
                    "register", "real", "variant_of", "sure"}]}
+  final_*.tsv     word, main, variants (a,b), other words (phones:share:gloss|...), kind, gloss, sure (0/1); "-" as the main
+                  reading: nothing that can be said. For the words that the published sources left to a guess. The word
+                  classes are in pos.tsv beside them (word, class).
 
 What the writers do and the lexicon needs otherwise:
 * a written ezafe («وزرای»، «کتاب‌های») is given without its -ye, or with it; here always "phones+ye";
@@ -17,7 +20,7 @@ import collections
 import json
 import re
 import sys
-from collections.abc import Collection
+from collections.abc import Callable, Collection, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -25,13 +28,17 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1] / "src"), str(HERE)]
 from convert import regular
 
-from pve.lexicon.nouns import ENDINGS, sound_class
-from pve.lexicon.pool import strict
+from pve.ir import Reading
+from pve.lexicon.nouns import ENDINGS, bound_stem, sound_class
+from pve.lexicon.pool import loose, strict
 from pve.lexicon.spelling import ZWNJ, consistent, fold, well_formed
 from pve.lexicon.verbs import _squeeze
 from pve.phonemes import is_valid
 
 SURE, UNSURE = 6.0, 1.5              # weight of an entry, in occurrences: as much as one careful dictionary, or a hint
+LOW = 0.05                           # what a misspelling or a torn-off piece keeps of it: known, but nothing to learn from
+VARIANTS = 0.1                       # share of the free variants of a final_*.tsv word together
+KINDS = {"person": "name-person", "place": "name-place", "name": "name-other"}
 POS = {"X": "", "LETTER": ""}
 REGISTER = {"colloquial": "colloquial", "literary": "literary"}
 Row = list[Any]                            # [phones, pos, weight, register, sense, feats]
@@ -43,6 +50,62 @@ def rows(paths):
             for line in f:
                 if line.strip():
                     yield json.loads(line)
+
+
+def tabular(paths: Iterable[Path], read: Callable[[str], Iterable[Reading]], problems: list[str]):
+    """The rows of final_*.tsv in the form of words*.jsonl. A name is a name; the class of another word is in pos.tsv, or
+    comes from what the other sources and the grammar (`read`) say about the same sound."""
+    for path in paths:
+        table = path.with_name("pos.tsv")
+        classes = {fold(w): p for w, p in (x.split("\t") for x in table.read_text("utf-8").splitlines())} if table.exists() else {}
+        for n, line in enumerate(path.read_text("utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            f = line.split("\t")
+            if len(f) != 7 or f[6] not in ("0", "1"):
+                problems.append(f"{path.name}:{n}\t{line[:60]}\tis no row of seven columns")
+                continue
+            word, main, variants, others, kind, gloss, sure = (x.strip() for x in f)
+            word = fold(word)
+            if main in ("", "-") or not word:
+                continue
+            known = {loose(r.phones): r for r in read(word) if set(r.sources) - {"guess"}}
+            name = kind in KINDS
+
+            def entry(ph: str, usual: float, sense: str, name: bool = name, given: str = classes.get(word, ""), kind: str = kind,
+                      known: dict = known, word: str = word) -> dict:
+                if word.endswith("های") and ph.endswith("hAy"):
+                    ph = ph[:-1]                             # the ezafe is written, its y belongs to the ezafe
+                same = known.get(loose(ph))
+                pos = "PROPN" if name else given if given else same.pos if same and same.pos not in ("", "PROPN") else "NOUN"
+                return {"phones": ph, "pos": pos, "usual": usual, "gloss_en": "" if sense in ("fragment", "garbled string") else sense,
+                        "kind": KINDS.get(kind, kind)}
+
+            rest = []
+            for item in filter(None, others.split("|")):
+                ph, _, tail = item.partition(":")
+                share, _, sense = tail.partition(":")
+                try:
+                    rest.append({**entry(ph.strip(), float(share), sense, name=sense[:1].isupper(), given=""), "other": True})
+                except ValueError:
+                    problems.append(f"{word}\t{item}\thas no share")
+            also = [v for v in (x.strip() for x in variants.split(",")) if v and v != main]
+            left = max(0.05, 1.0 - sum(r["usual"] for r in rest))
+            out = [entry(main, left * (1 - VARIANTS if also else 1.0), gloss)]
+            out += [{**entry(v, left * VARIANTS / len(also), gloss), "variant_of": out[0]["phones"]} for v in also]
+            # «(حجت) الاسلام» beside ?al…, «(گفت) وگو» ?ogu: second halves; «الیگارشی» and «الفتی» are words of their own
+            if kind == "fragment" and word[0] == "و" or word.startswith("ال") and (kind != "person" or sure == "1") and any(r["phones"].startswith("?a") for r in out):
+                for r in out:
+                    r["half"] = r["phones"].startswith("?o")
+            yield {"word": word, "readings": [*out, *rest], "sure": sure == "1", "low": kind in ("misspelling", "fragment"),
+                   "stem": _stem(word, known.get(loose(out[0]["phones"]))) if kind == "inflected" else ""}
+
+
+def _stem(word: str, same: Reading | None) -> str:
+    """The stem of an inflected form: the one the grammar found, or what the spelling itself cuts off."""
+    if same is not None and same.lemma != word and "morph:noun" in same.sources:
+        return same.lemma
+    return bound_stem(word)
 
 
 def clean(text: str) -> str:
@@ -99,8 +162,9 @@ def stem_of(word: str, stem: str, ph: str) -> str | None:
     return max(found, key=found.__getitem__) if found else None
 
 
-def build(directory: Path, problems: list[str] | None = None, listed: Collection[str] = ()) -> dict[str, list[Row]]:
-    """`listed`: the words of the other sources, which need no stem from here."""
+def build(directory: Path, problems: list[str] | None = None, listed: Collection[str] = (),
+          read: Callable[[str], Iterable[Reading]] = lambda _: ()) -> dict[str, list[Row]]:
+    """`listed`: the words of the other sources, which need no stem from here; `read`: what those say about a word."""
     problems = [] if problems is None else problems
     out: dict[str, list[Row]] = {}
     stems: dict[str, dict[str, Row]] = collections.defaultdict(dict)
@@ -125,9 +189,10 @@ def build(directory: Path, problems: list[str] | None = None, listed: Collection
                 feats["VariantOf"] = regular(word, written_ezafe(word, given.get(v, v))).removesuffix("+ye")
                 if feats["VariantOf"] == bare:
                     del feats["VariantOf"]
-            if word.startswith("ال") and r.get("kind") == "fragment" and bare[:2] in ("?o", "?a"):
+            if r.get("half") or word.startswith("ال") and r.get("kind") == "fragment" and bare[:2] in ("?o", "?a"):
                 feats["Liaison"] = "1"                       # «حجت الاسلام»: the ? goes after a word
-            row: Row = [ph, POS.get(r["pos"], r["pos"]), usual * (SURE if sure else UNSURE), REGISTER.get(r.get("register", ""), ""),
+            weight = (SURE if sure else UNSURE) * (LOW if d.get("low") else 1.0)
+            row: Row = [ph, POS.get(r["pos"], r["pos"]), usual * weight, REGISTER.get(r.get("register", ""), ""),
                         sense_of(r) if real else "", feats]
             got.append(row)
         if len({g[0] for g in got}) < len(got):              # two spellings of one reading that are the same now: gerA, garA
@@ -149,8 +214,10 @@ def build(directory: Path, problems: list[str] | None = None, listed: Collection
                 g[2], full[2] = full[2], g[2]
         return got
 
-    for kind in ("words", "senses"):
-        for d in rows(sorted(directory.rglob(f"{kind}_*.jsonl"))):
+    others: dict[str, set[str]] = {}
+    for kind in ("final", "words", "senses"):
+        lists = sorted(directory.rglob(f"{kind}_*.jsonl"))
+        for d in tabular(sorted(directory.rglob("final_*.tsv")), read, problems) if kind == "final" else rows(lists):
             if "readings" not in d:
                 continue
             word, got = fold(d["word"]), readings(d)
@@ -164,7 +231,7 @@ def build(directory: Path, problems: list[str] | None = None, listed: Collection
                     continue
                 base = stem_of(word, stem, g[0])
                 if base is None:
-                    if kind == "words":
+                    if kind != "senses":
                         problems.append(f"{word}\t{g[0]}\tis not {stem} + an ending")
                     continue
                 g[5]["Form"] = "1"
@@ -176,6 +243,10 @@ def build(directory: Path, problems: list[str] | None = None, listed: Collection
                     stems[stem][strict(base)] = [base, g[1], g[2], g[3], "", feats]
             if word in out:                                  # in both lists: the second look has the glosses
                 problems.append(f"{word}\t-\tin both lists")
+                said = {loose(g[0]) for g in got}            # the later list decides; a word that only the table knows is added
+                got += [g for g in out[word] if strict(g[0]) in others.get(word, ()) and loose(g[0]) not in said]
+            if kind == "final":
+                others[word] = {strict(r["phones"]) for r in d["readings"] if r.get("other")}
             out[word] = got
     for stem, by in stems.items():
         if stem not in out and stem not in listed:           # seen in one form: that says nothing about the other readings of the stem

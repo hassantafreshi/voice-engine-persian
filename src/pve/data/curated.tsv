@@ -1892,7 +1892,6 @@
 =نورالدین	nuroddin PROPN 97 Nur_al-Din | nureddin PROPN 3 Nur_al-Din VariantOf=nuroddin
 =روزبه	ruzbeh PROPN 100 Ruzbeh_(name)
 =کمپرسور	komperesor NOUN 100 compressor
-=یون	yon NOUN 100 ion
 =کمپین	kampeyn NOUN 100 campaign
 =هورمون	hormon NOUN 100 hormone
 =سنسور	sensor NOUN 100 sensor
@@ -1944,7 +1943,6 @@
 =شئ	Sey NOUN 100 thing,_object
 =مای	mAy PROPN 100 My,_Mai_(in_names)
 =ولنتاین	velentAyn PROPN 100 Valentine
-=چن	Cen PROPN 100 Chen
 =هو	hu PROPN 85 Hu;_He,_God_(Sufi) | how NOUN 15l booing,_jeering
 =پیکره	peykare NOUN 90 body,_statue;_corpus | pikare NOUN 10 body,_statue;_corpus VariantOf=peykare
 =اسپرانتو	?esperAnto PROPN 100 Esperanto
@@ -1975,7 +1973,6 @@
 =برندسازی	berandsAzi NOUN 100 branding
 =کنفدراسیون‌ها	konfederAsiyonhA NOUN 100 confederations
 =حسام	hesAm PROPN 98 Hesam_(man's_name);_sword | hosAm PROPN 2l sword VariantOf=hesAm
-=بدوی	badavi ADJ 97 Bedouin,_primitive | bedavi VERB 3 (that)_you_run Person=2,Number=Sing,Mood=Sub,VerbForm=Fin,Tense=Pres
 =لوور	luvr PROPN 100 Louvre
 =سدیم	sodiyom NOUN 100 sodium
 =نوامبر	novAmbr PROPN 75 November | novambr PROPN 25 November VariantOf=novAmbr
@@ -2006,7 +2003,7 @@
 =موروثی	mowrusi ADJ 95 hereditary | murusi ADJ 5 hereditary VariantOf=mowrusi
 =بخوان	bexAn VERB 65 read!_(command) VerbForm=Fin,Person=2,Number=Sing,Mood=Imp | bexAn VERB 35c that_they_want VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Sub
 =نخوان	naxAn VERB 60 do_not_read! VerbForm=Fin,Person=2,Number=Sing,Mood=Imp,Polarity=Neg | naxAn VERB 40c that_they_do_not_want VerbForm=Fin,Person=3,Number=Plur,Tense=Pres,Mood=Sub,Polarity=Neg
-=کشتی	keSti NOUN 55 ship | koSti NOUN 31 wrestling | kaSti NOUN 6 ship VariantOf=keSti | koSti VERB 8 you_killed VerbForm=Fin,Tense=Past,Mood=Ind,Person=2,Number=Sing,Polarity=Pos
+=کشتی	keSti NOUN 54 ship | koSti NOUN 31 wrestling | kaSti NOUN 6 ship VariantOf=keSti | koSti VERB 8 you_killed VerbForm=Fin,Tense=Past,Mood=Ind,Person=2,Number=Sing,Polarity=Pos | keSti VERB 1 you_planted VerbForm=Fin,Tense=Past,Mood=Ind,Person=2,Number=Sing,Polarity=Pos
 =کره	kore NOUN 72 Korea,sphere | kare NOUN 18 butter | korre NOUN 10 foal
 سر	sar NOUN 86 head | serr NOUN 11 secret | ser NOUN 1.2 numb,Sir | sor NOUN 0.8 slippery
 بعد	ba?d ADV 96 after | bo?d NOUN 4 dimension
@@ -2029,6 +2026,180 @@
 =خواید	xAyd VERB 100c you_want_(after_mi) VerbForm=Fin,Tense=Pres,Mood=Ind,Person=2,Number=Plur
 =بسا	basA ADV 100 many_a,_perhaps
 =حر	hor PROPN 80 free;_Hurr_(name) | harr NOUN 20 heat
+رسد	rasad NOUN 5 squad,_share
+آرد	?Ard NOUN 97 flour | ?Arad VERB 3l brings VerbForm=Fin,Tense=Pres,Mood=Ind,Person=3,Number=Sing,Polarity=Pos
+=سموم	somum NOUN 85 poisons | samum NOUN 15 hot_desert_wind
+=غلات	qallAt NOUN 97 cereals | qolAt NOUN 3 extremist_Shiites
+=ربع	rob? NOUN 98 quarter | rab? NOUN 2l dwelling,_abode
+=عقیلی	?aqili PROPN 75 Aqili | ?oqeyli PROPN 25 Oqeyli
+=نیچه	niCe PROPN 98 Nietzsche | neyCe NOUN 2 little_reed
+=بدوی	badavi ADJ 91 Bedouin,_primitive | badvi ADJ 6 initial | bedavi VERB 3 (that)_you_run Person=2,Number=Sing,Mood=Sub,VerbForm=Fin,Tense=Pres
+=یون	yon NOUN 100 ion
+=چن	Cen PROPN 85 Chen | Can NUM 15c some,_how_many
+=کلن	koln PROPN 90 Cologne | kollan ADV 10 totally
+=باین	be?in ADP 60 to_this | bAyn PROPN 25 Bain | bAyen ADJ 15 irrevocable_(divorce)
+=وهوا	?ohavA NOUN 85 and_weather Liaison=1 | vahavA NOUN 15 and_weather
+=آگه	?Agah ADJ 100 aware_(poetic)
+=ووک	vuk PROPN 100 Vuk
+=نووی	novi PROPN 60 Novi_(Sad) | navavi PROPN 40 Nawawi
+=فتحعلی‌شاه	fathaliSAh PROPN 100 Fath-Ali_Shah
+=زیادی	ziyAdi ADJ 100 many,_much Ye=i
+=بیشتری	biStari ADJ 100 more Ye=i
+=مختلفی	moxtalefi ADJ 100 various Ye=i
+=مجددی	mojaddadi ADJ 100 renewed,_another Ye=i
+=مدیدی	madidi ADJ 100 long_(time) Ye=i
+=پلی‌استیشن	peley?esteySen NOUN 100 PlayStation
+=گیم‌پلی	geympeley NOUN 100 gameplay
+=گوگل‌پلی	gugelpeley PROPN 100 Google_Play
+=پلی‌لیست	peleylist NOUN 100 playlist
+=پلی‌تکنیک	politeknik NOUN 100 polytechnic
+=پلی‌اتیلن	poli?etilen NOUN 100 polyethylene
+=پلی‌کربنات	polikarbonAt NOUN 100 polycarbonate
+=نفرت‌انگیز	nefratangiz ADJ 100 hateful,_disgusting
+=نفرت‌پراکنی	nefratparAkani NOUN 100 spreading_hatred
+=محبت‌آمیز	mohabbatAmiz ADJ 100 affectionate
+=محبت‌انگیز	mohabbatangiz ADJ 100 inspiring_affection
+=محبت‌آمیزش	mohabbatAmizaS ADJ 100 his/her_affectionate
+=شکل‌پذیری	Seklpaziri NOUN 100 malleability
+=یک‌شکل	yekSekl ADJ 100 uniform,_alike
+=گنبدی‌شکل	gonbadiSekl ADJ 100 dome-shaped
+=مستطیل‌شکل	mostatilSekl ADJ 100 rectangular
+=قوسی‌شکل	qowsiSekl ADJ 100 arched
+=یک‌طرفه	yektarafe ADJ 100 one-way,_one-sided
+=هنگ‌کنگ	hongkong PROPN 100 Hong_Kong
+=کپی‌رایت	kopirAyt NOUN 100 copyright
+=یک‌سوم	yeksevvom NUM 100 one_third
+=زیاده‌روی	ziyAderavi NOUN 100 excess,_going_too_far
+=کج‌روی	kajravi NOUN 100 deviance
+=تک‌روی	takravi NOUN 100 going_it_alone
+=دنباله‌روی	donbAleravi NOUN 100 following_blindly
+=به‌سزایی	besezAyi ADJ 100 considerable
+=نهج‌البلاغه	nahjolbalAqe PROPN 100 Nahj_al-Balagha
+=طیب‌نیا	tayyebniyA PROPN 100 surname
+=دانش‌پژوهان	dAneSpaZuhAn NOUN 100 scholars,_students
+=خلق‌شده	xalqSode ADJ 100 created
+=گل‌ولای	gelolAy NOUN 100 mud
+=گردن‌بلند	gardanboland ADJ 100 long-necked
+=گران‌قیمتش	gerAnqeymataS ADJ 100 his/her_expensive
+=کهنه‌فروشی	kohneforuSi NOUN 100 second-hand_trade
+=کنگره‌دار	kongeredAr ADJ 100 serrated,_crenellated
+=کم‌چالش	kamCAleS ADJ 100 with_few_challenges
+=کلمه‌سازی	kalemesAzi NOUN 100 word_formation
+=کلمه‌ایست	kaleme?ist NOUN 100 it_is_a_word
+=کرک‌دار	korkdAr ADJ 100 fuzzy,_downy
+=چوب‌لباسی	CublebAsi NOUN 100 coat_hanger
+=یک‌چشم	yekCeSm ADJ 100 one-eyed
+=بی‌چشم	biCeSm ADJ 100 eyeless
+=بی‌چشم‌داشت	biCeSmdASt ADJ 100 expecting_nothing
+=چشم‌درد	CeSmdard NOUN 100 eye_pain
+=چشم‌غره	CeSmqorre NOUN 100 glare,_angry_look
+=چشم‌گیرند	CeSmgirand ADJ 100 they_are_striking
+=چشم‌اندازش	CeSmandAzaS NOUN 100 its_view
+=هیزم‌کش	hizomkeS NOUN 100 wood_carrier
+=هیئت‌امنا	hey?ate?omanA NOUN 100 board_of_trustees
+=هم‌نسلانش	hamnaslAnaS NOUN 100 his/her_generation
+=هفده‌سالگی	hefdahsAlegi NOUN 100 age_of_seventeen
+=نیم‌ساعته	nimsA?ate ADJ 100 half-hour
+=نسخ‌پذیر	nasxpazir ADJ 100 revocable
+=مشقت‌بار	maSaqqatbAr ADJ 100 laborious
+=مشغول‌به‌کارند	maSqulbekArand ADJ 100 they_are_at_work
+=مستمری‌بگیر	mostamerribegir NOUN 100 pensioner
+=مراعات‌النظیر	morA?Atonnazir NOUN 100 figure_of_speech:_matched_words
+=متفق‌القول	mottafeqolqowl ADJ 100 unanimous
+=خوش‌قول	xoSqowl ADJ 100 true_to_one's_word
+=خوش‌بیان	xoSbayAn ADJ 100 eloquent
+=لوازم‌التحریرمان	lavAzemottahriremAn NOUN 100 our_stationery
+=قاضی‌القضات	qAziyolqozAt NOUN 100 chief_justice
+=فیس‌تایم	feystAym PROPN 100 FaceTime
+=آپتایم	?AptAym NOUN 100 uptime
+=فرهنگ‌دوستان	farhangdustAn NOUN 100 lovers_of_culture
+=غیرقابل‌عبور	qeyreqAbele?obur ADJ 100 impassable
+=عین‌القضات	?eynolqozAt PROPN 100 Ayn_al-Quzat
+=علی‌الطلوع	?alattolu? ADV 100 at_daybreak
+=عقب‌مانده	?aqabmAnde ADJ 100 backward
+=طبیعت‌دوست	tabi?atdust ADJ 100 nature-loving
+=طبیعت‌دوستی	tabi?atdusti NOUN 100 love_of_nature
+=طاق‌بستان	tAqbostAn PROPN 100 Taq-e_Bostan
+=صبح‌به‌خیر	sobhbexeyr INTJ 100 good_morning
+=شرف‌یاب	SarafyAb ADJ 100 received_in_audience
+=شبه‌خاطرات	SebhexAterAt NOUN 100 pseudo-memoirs
+=سنبل‌الطیب	sonbolottib NOUN 100 valerian
+=رباط‌کریم	robAtkarim PROPN 100 Robat_Karim
+=دمدمی‌مزاج	damdamimezAj ADJ 100 fickle
+=دم‌کشیده	damkeSide ADJ 100 brewed
+=دست‌وبال	dastobAl NOUN 100 limbs,_means
+=دق‌الباب	daqqolbAb NOUN 100 knock_at_the_door
+=درست‌درمون	dorostdarmun ADJ 100 proper,_decent
+=خیانت‌آمیز	xiyAnatAmiz ADJ 100 treacherous
+=خود‌کفایی	xodkafAyi NOUN 100 self-sufficiency
+=خط‌وخش	xattoxaS NOUN 100 scratches
+=جهان‌نو	jahAnenow NOUN 100 new_world
+=جهان‌شمولی	jahAnSomuli NOUN 100 universality
+=تکیه‌گاهی	tekyegAhi NOUN 100 a_support
+=تکیه‌کلامت	tekyekalAmat NOUN 100 your_pet_phrase
+=تکیه‌بر	tekyebar NOUN 100 reliance_on
+=باتکیه‌بر	bAtekyebar ADP 100 relying_on
+=بی‌کرانی	bikarAni NOUN 100 boundlessness
+=بی‌دردی	bidardi NOUN 100 painlessness,_indifference
+=بی‌تفاوتت	bitafAvotat ADJ 100 your_indifferent
+=بی‌اراده	bi?erAde ADJ 100 weak-willed,_involuntary
+=بچه‌گوزن	baCCegavazn NOUN 100 fawn
+=به‌هم‌پیوسته	behampeyvaste ADJ 100 connected
+=به‌خط	bexatt ADV 100 lined_up,_online
+=بزرگ‌منشی	bozorgmaneSi NOUN 100 magnanimity
+=برهم‌زدن	barhamzadan NOUN 100 disrupting
+=ارباب‌رجوع	?arbAbroju? NOUN 100 client,_visitor
+=آی‌کلود	?Aykelod PROPN 100 iCloud
+=آی‌کلاود	?AykelAvd PROPN 100 iCloud
+=آلوئه‌ورا	?Alo?everA NOUN 100 aloe_vera
+=آهن‌ربایی	?AhanrobAyi ADJ 100 magnetic
+=تک‌بعدی	takbo?di ADJ 100 one-dimensional
+=ری‌استارت	ri?estArt NOUN 100 restart
+=تله‌کابین	telekAbin NOUN 100 cable_car
+=آنتی‌باکتریال	?AntibAkteriyAl ADJ 100 antibacterial
+=وسیله‌شون	vasilaSun NOUN 100 their_means
+=قبلی‌شون	qabliSun ADJ 100 their_previous
+=عملی‌شون	?amaliSun ADJ 100 their_practical
+=سیاسی‌شون	siyAsiSun ADJ 100 their_political
+=سلامتی‌شون	salAmatiSun NOUN 100 their_health
+=تنهایی‌شون	tanhAyiSun NOUN 100 their_loneliness
+=اصلی‌شون	?asliSun ADJ 100 their_main
+=اتللو	?otello PROPN 100 Othello
+=اسمر	?asmar ADJ 100 dark-skinned
+=اسمره	?asmare PROPN 100 Asmara
+=اسکواش	?eskovAS NOUN 100 squash
+=اوتیسمم	?otismam NOUN 100 my_autism
+=اپلای	?aplAy NOUN 100 application_(to_a_university)
+=اپلیکیشنی	?aplikeySeni NOUN 100 an_app
+=اکوسیستمم	?ekosistemam NOUN 100 my_ecosystem
+=اینتروال	?intervAl NOUN 100 interval
+=ترموگرافی	termogerAfi NOUN 100 thermography
+=سوپرمارکتی	supermArketi NOUN 100 a_supermarket,_grocer
+=سینماگر	sinemAgar NOUN 100 film-maker
+=سینماگران	sinemAgarAn NOUN 100 film-makers
+=سینماگری	sinemAgari NOUN 100 film-making
+=فریز	feriz NOUN 100 freezing
+=فیزیوتراپ	fiziyoterAp NOUN 100 physiotherapist
+=فیزیوتراپی	fiziyoterApi NOUN 100 physiotherapy
+=لپم	lopam NOUN 100 my_cheek
+=لپهای	lophA NOUN 100 cheeks Number=Plur,Ezafe=ye
+=مارکوپولو	mArkopolo PROPN 100 Marco_Polo
+=مایکت	mAyket PROPN 100 an_app_store
+=مایکرو	mAykro ADJ 100 micro
+=هلیومی	helyomi ADJ 100 of_helium
+=هلیکوپتر	helikopter NOUN 100 helicopter
+=پروژه‌اش	poroZe?aS NOUN 100 his/her_project
+=کارتونی	kArtuni ADJ 100 cartoon-like
+=کامپیوترت	kAmpiyuterat NOUN 100 your_computer
+=کامپیوترتان	kAmpiyuteretAn NOUN 100 your_computer
+=کامپیوتریم	kAmpiyuteriyam NOUN 100 I_am_a_computer_person
+=کلوخشکنی	koluxSekani NOUN 100 breaking_clods
+=یوتوب	yutub PROPN 100 YouTube
+=یوتوبی	yutubi ADJ 100 of_YouTube
+=یوتوبر	yutuber NOUN 100 YouTuber
+=یوتوبی‌اش	yutubiyaS ADJ 100 its_YouTube
+=ریمیل	rimel NOUN 100 mascara
+=فیزیوتراپیست	fiziyoterApist NOUN 100 physiotherapist
 =نیوجرسی	niyujersi PROPN 100 New_Jersey
 =آلفا	?AlfA NOUN 100 alpha
 =تایم	tAym NOUN 100 time_(Time_magazine,_half-time)
@@ -2070,7 +2241,6 @@
 =حاتمی	hAtami PROPN 100 Hatami_(surname)
 =لردگان	lordegAn PROPN 100 Lordegan_(city)
 =نقدینگی	naqdinegi NOUN 100 liquidity
-=نیچه	niCe PROPN 100 Nietzsche
 =رستگاری	rastegAri NOUN 100 salvation
 =ممیز	momayyez NOUN 100 decimal_point;_auditor
 =مسرت	masarrat NOUN 100 joy
@@ -2140,7 +2310,7 @@
 =رودستر	rodester NOUN 100 roadster_(car_type)
 # --- sounds that are one word, or none: judged after the writers of the training sentences had tried them -----
 !فیلسوفان	filsufAn=filasufAn,filosofAn,filasofAn
-!ویکی‌پدیای	vikipedyA=vikipediyA
+!ویکی‌پدیای	vikipediyA=vikipedyA
 !خدای	xodA=xodAy
 !رفاه	refAh=rafAh
 !ثبات	sobAt=sabAt
@@ -2321,7 +2491,7 @@
 !امنای	-?amnA
 !سواد	-sovAd
 !نابودگر	-nAbudger,nAbudegar,nAbudegger
-!تریسی	terisi=tarisi,tereysi | -terisA,tarisA
+!تریسی	tereysi=terisi,tarisi,teresi | -terisA,tarisA
 !وارون	-vAravan
 !شرکای	-SorkA
 !ابطال	-?abtAl
@@ -2368,8 +2538,6 @@
 !بتنی	-batani
 !زدایی	-zadAyi
 !گروگان	gerowgAn=gerugAn
-!رسد	-rasad
-!کلن	-kollan
 !ثور	-sur
 !قوس	-qus
 !کلینتون	-kelinetun
@@ -2381,11 +2549,9 @@
 !حجت	-hajjat
 !خیام	-xeyAm,xiyam
 !جهات	jahAt=jehAt
-!ربع	-rab?
 !بقعه	-baq?e,baqe?e,boqa?e
 !بخارست	-boxArast
 !عرشه	-?araSe
-!آرد	-?Arad
 !آرم	-?Aram
 !برهان	-barhAn,berahAn
 !رانش	-rAnaS
@@ -2474,6 +2640,10 @@
 !نیازمندی‌ها	-neyAzmandihA
 !منازعات	-monAza?At
 !کردان	-kardAn
+!متداول‌ترین	motedAveltarin=motadAveltarin
+!متداولترین	motedAveltarin=motadAveltarin
+!الکترون‌ها	?elektronhA=?elekteronhA
+!الکترون‌های	?elektronhA=?elekteronhA
 # --- meanings only, for words that no source explains ------------------------------------------------------
 ~تحت	taht ADP under, below
 ~سیاه	siyAh ADJ black

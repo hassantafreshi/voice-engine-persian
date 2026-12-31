@@ -16,8 +16,10 @@ from .verbs import COLLOQUIAL, LITERARY, Analysis
 PREFER = {"curated": 1e6, "own": 50.0, "form": 50.0, "wiktionary": 10.0, "sokhan": 10.0, "aryanpour": 10.0, "cc0": 5.0, "morph": 400.0,
           "moein": 1.0, "dehkhoda": 0.5, "names": 1.0, "geonames": 0.5}
 NAMES = {"geonames", "names"}
+WEAK = {"moein", "dehkhoda"}             # they list «سختی» without a word class: that says nothing against "a hard one"
 _CLASS_TRUST = {"curated": 1e8, "own": 1e6, "form": 1e6, "wiktionary": 1e3, "sokhan": 1e3, "aryanpour": 1e3}     # of the word class it gives
 HEADWORDS = {"curated", "own", "wiktionary", "moein", "dehkhoda", "sokhan", "aryanpour"}
+PREVERBS = ("باز", "فرا", "وا", "بر", "در", "فرو", "ور", "داده")
 FINITE = ("Person", "Number", "Tense", "Aspect", "Mood", "Polarity", "Clitic", "CliticRole")
 
 
@@ -83,6 +85,14 @@ class Cand:
     @property
     def register(self) -> str:
         return max(self.registers, key=self.registers.__getitem__) if self.registers else ""
+
+
+def _bare(c: Cand) -> bool:
+    """A command without be-, «شکاف», and a present without mi- that has a preverb, «واگذاری», are nouns nine times in ten."""
+    f = c.feats
+    if f.get("Mood") == "Imp" and f.get("Polarity") != "Neg":
+        return c.morph < 3
+    return (f.get("Tense"), f.get("Mood"), f.get("Person"), f.get("Number")) == ("Pres", "Ind", "2", "Sing") and c.lemma.startswith(PREVERBS)
 
 
 class Pool:
@@ -201,7 +211,7 @@ class Pool:
         by_hand = 1.0 if pos == "VERB" and group == "wiktionary" else _CLASS_TRUST.get(group, 1.0)      # it calls infinitives verbs
         if pos and group not in NAMES:
             c.pos[pos] = c.pos.get(pos, 0.0) + w * by_hand
-            if group != "morph":
+            if group != "morph" and group not in WEAK:           # they file «شوند» as a noun; it is "they become" all the same
                 c.listed_as.add(pos)
         c.registers[register] = c.registers.get(register, 0.0) + w * by_hand
         c.weight += weight
@@ -226,9 +236,11 @@ class Pool:
         for a in analyses:
             old = self.cands.get((self._heard(self.key(a.phones)), ""))
             own = joined and a.source == "morph:noun" and old is not None and (
-                old.groups & HEADWORDS or old.explained
+                old.groups & HEADWORDS - WEAK or old.groups & WEAK and a.weight < 0.05 or old.explained
                 or a.feats.get("Clitic") == "2Sing" and old.count > 10 * a.weight                       # «مراقبت» is no "your"
                 or a.register == COLLOQUIAL and old.count > 100 * a.weight and a.pos not in ("PRON", "DET", "ADV"))      # «متحده» no "is united"
+            # «وارون» upside down is no other way to say "are vAro", nor the name «هوگان» "the Hugs"; «پهلوانان» follows its stem
+            named = own and (a.feats.get("Number") != "Plur" or old is not None and old.best_pos == "PROPN")
             c = self.add(a.phones, a.pos, a.weight, "morph", a.source, a.register, None if own else a.feats)
             if a.cut and a.weight > c.cut_w:
                 c.cut, c.cut_w = a.cut, a.weight
@@ -238,7 +250,7 @@ class Pool:
                 c.lemma = a.lemma
             if a.sense and not c.sense and (not own or a.feats.get("Number") == "Plur" or a.feats.get("Ye")):       # «بازیکنان» is listed, unexplained
                 c.sense = "-i form of: " + a.sense if own and a.feats.get("Ye") else a.sense
-            if "VariantOf" in a.feats and not c.variant_of:
+            if "VariantOf" in a.feats and not c.variant_of and not named:
                 c.variant_of = a.feats["VariantOf"]
 
     def spoken_is(self, analyses: Iterable[Analysis]) -> None:
@@ -262,13 +274,16 @@ class Pool:
         for (key, kind), c in list(self.cands.items()):
             listed = c.weight - c.morph
             if kind or listed <= 0 or c.share or c.listed_as - {"VERB", "AUX", "PROPN"} or (
-                    c.pos.keys() - {"VERB", "AUX", "PROPN"} and not c.morph):
+                    c.pos.keys() - {"VERB", "AUX", "PROPN"} and not c.morph and not c.groups <= WEAK | {"cc0", *NAMES}):
                 continue
             if c.listed_as == {"PROPN"} and c.groups & {"own", "form"}:      # «جو» jo is Joe, whatever else the letters may do
                 continue
             forms = [f for (k, kd), f in self.cands.items() if k == key and kd not in ("", "Ezafe")]
             total = c.morph + sum(f.morph for f in forms)
             if not forms or total <= 0:
+                continue
+            if not c.listed_as and "cc0" in c.groups and all(_bare(f) for f in forms):
+                c.pos["NOUN"] = c.pos.get("NOUN", 0.0) + 0.01
                 continue
             for f in forms:
                 if len(sounds) < 2:

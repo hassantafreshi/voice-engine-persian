@@ -28,6 +28,7 @@ from convert import (
     regular,
 )
 
+from pve.lexicon import Lexicon
 from pve.lexicon.pool import loose as pool_key
 from pve.lexicon.spelling import ZWNJ, fold, well_formed
 from pve.lexicon.store import SHARDS
@@ -339,7 +340,9 @@ def main() -> None:
         report["wiktionary"] = write(wiktionary(src), a.out / "wiktionary.tsv")
     if "own" in want and a.own:                              # after the other two: it only adds the stems they do not have
         problems: list[str] = []
-        report["own"] = own_words.write(own_words.build(a.own, problems, words_of(a.out, "curated", "cc0", "wiktionary")), a.out / "own.tsv")
+        others = Lexicon(a.out, shards=("cc0", "wiktionary"))
+        listed = words_of(a.out, "curated", "cc0", "wiktionary")
+        report["own"] = own_words.write(own_words.build(a.own, problems, listed, others.readings), a.out / "own.tsv")
         print(f"own: {len(problems)} entries whose spelling does not show the reading (kept)")
     if "moein" in want:
         report["moein"] = write(classical(src, "moein", 0.3), a.out / "moein.tsv")

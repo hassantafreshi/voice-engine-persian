@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from pve.ir import Reading
+from pve.ir import Kind, Reading, Sentence, Utterance, Word
 from pve.lexicon import SHARDS, Lexicon, all_glossed
 from pve.lexicon.guess import by_pattern
 from pve.lexicon.lexicon import DATA, _relations
@@ -458,3 +458,132 @@ def test_another_word_is_no_variant(lex):
 def test_well_known_second_words_stay_within_reach(lex, word, second):
     rs = lex.readings(word.replace("_", "\u200c"))
     assert rs[0].scores["lex"] - max(r.scores["lex"] for r in rs if r.phones == second) < 2.2
+
+
+# ------------------------------------------------------------------------------------------------ the second word list
+def _table(tmp_path: Path, *rows: str, classes: str = "") -> tuple[dict[str, dict[str, list]], list[str]]:
+    (tmp_path / "final_0.tsv").write_text("".join(z(r).replace(" ", "\t").replace("~", " ") + "\n" for r in rows), "utf-8")
+    if classes:
+        (tmp_path / "pos.tsv").write_text(z(classes), "utf-8")
+    problems: list[str] = []
+    table = own_words.build(tmp_path, problems)
+    return {w: {r[0]: r for r in items} for w, items in table.items()}, problems
+
+
+def test_table_weights_variants_and_second_words(tmp_path):
+    table, problems = _table(
+        tmp_path, "تریسی tereysi teresi  person Tracy 1", "پنگ peng   person Peng 0", "منا menA  mennA:0.1:of~us place Mina 1",
+        "وضیعت vazi?at   misspelling situation 1", "ادسخر -   fragment unknown 0", "شکسته row", classes="منا\tNOUN\nوضیعت\tNOUN\n")
+    main, variant = table["تریسی"]["tereysi"], table["تریسی"]["teresi"]
+    assert main[1] == "PROPN" and main[2] > 5 * variant[2] and variant[5] == {"VariantOf": "tereysi"}
+    assert 0 < table["پنگ"]["peng"][2] < 0.5 * main[2]
+    assert table["منا"]["mennA"][4] == "of us" and "VariantOf" not in table["منا"]["mennA"][5]
+    assert table["وضیعت"]["vazi?at"][2] < table["پنگ"]["peng"][2]
+    assert "ادسخر" not in table and sum("seven columns" in p for p in problems) == 1
+
+
+def test_table_marks_second_halves_and_written_ezafe(tmp_path):
+    table, _ = _table(
+        tmp_path, "وگو ?ogu vagu  fragment (goft)~o~gu 1", "الادب ?al?adab ?ol?adab  native literature 1", "الیگارشی ?oligArSi   loan oligarchy 1",
+        "الفتی ?olfati   person Olfati 1", "پانل_های pAnelhAy   inflected panels 1")
+    liaison = {ph for by in table.values() for ph, r in by.items() if "Liaison" in r[5]}
+    assert liaison == {"?ogu", "?ol?adab"}
+    assert "pAnelhA+ye" in table[z("پانل_های")] and "pAnel" in table["پانل"]
+
+
+def test_an_older_entry_keeps_its_line_and_gains_the_new_word(tmp_path):
+    (tmp_path / "words_n1_1.jsonl").write_text(json.dumps(
+        {"word": "منا", "readings": [{"phones": "monA", "pos": "NOUN", "usual": 1.0}], "sure": True}, ensure_ascii=False) + "\n", "utf-8")
+    table, problems = _table(tmp_path, "منا menA  mennA:0.1:of~us place Mina 1")
+    assert set(table["منا"]) == {"monA", "mennA"} and any("both lists" in p for p in problems)
+
+
+# ------------------------------------------------------------------------------------------------ what is written down beats what is made up
+def _private(tmp_path: Path, **shards: str) -> Lexicon:
+    for path in DATA.iterdir():
+        if path.name not in ("moein.tsv", "dehkhoda.tsv", "names.tsv", *(f"{n}.tsv" for n in shards)):
+            (tmp_path / path.name).symlink_to(path)
+    for name, text in shards.items():
+        (tmp_path / f"{name}.tsv").write_text(text, "utf-8")
+    return Lexicon(tmp_path, shards=(*PUBLIC, *(n for n in shards if n not in PUBLIC)))
+
+
+def test_the_weakest_dictionary_beats_a_made_up_word(tmp_path):
+    lexicon = _private(tmp_path, dehkhoda="کمرشکن\tkamarSekan||0.1\n")
+    assert first(lexicon, "کمرشکن").phones == "kamarSekan" and share(first(lexicon, "کمرشکن")) > 0.9
+
+
+def test_two_listed_parts_beat_a_bare_guess(lex):
+    for word, phones in (("گردوشکن", "gerduSekan"), ("کمرشکن", "kamarSekan"), ("مهرورزی", "mehrvarzi")):
+        assert first(lex, word).phones == phones
+
+
+def test_two_old_dictionaries_correct_an_unsure_entry_only(tmp_path):
+    old = "پنگ\tpang||0.3\nکروم\tkarum||0.3\n"
+    lexicon = _private(tmp_path, own="پنگ\tpeng|PROPN|1.5||Peng\nکروم\tkorom|NOUN|6||chrome\n", wiktionary="", cc0="", geonames="", moein=old, dehkhoda=old)
+    assert first(lexicon, "پنگ").phones == "pang" and first(lexicon, "کروم").phones == "korom"
+    assert first(Lexicon(tmp_path, shards=("own", "moein")), "پنگ").phones == "peng"
+
+
+@pytest.mark.parametrize("word, phones", [("بندهای", "bande?i"), ("تیرهای", "tire?i"), ("خانهای", "xAne?i")])
+def test_a_lost_half_space_is_within_reach(lex, word, phones):
+    assert phones in sounds(lex, word)
+    assert not any(p.endswith("e?i") for p in sounds(lex, word[:-3] + "_های"))
+
+
+def _said(lex: Lexicon, text: str) -> list[Reading]:
+    words = [Word(w, w, 0, 0, Kind.WORD if w != "." else Kind.PUNCT) for w in text.split()]
+    lex.annotate(Utterance(text, [Sentence(words, 0, 0)]))
+    return [w.readings[0] for w in words if w.readings]
+
+
+def test_second_halves_need_a_first_one(lex):
+    assert [r.phones for r in _said(lex, "گفت وگو")][1] == "?ogu" and [r.phones for r in _said(lex, "آب وهوا")][1] == "?ohavA"
+    for text in ("وگو", "وهوا", "الادب", "آب . وهوا"):
+        r = _said(lex, text)[-1]
+        assert "Liaison" not in r.feats and "VariantOf" not in r.feats, text
+    assert _said(lex, "علم الادب")[1].phones == "?ol?adab" and _said(lex, "از الادب")[1].phones == "?al?adab"
+    assert [r.phones for r in _said(lex, "گفت و گو")][1:] == [lex.readings("و")[0].phones, lex.readings("گو")[0].phones]
+
+
+@pytest.mark.parametrize("word, second", [
+    ("قوام", "qavAm"), ("یون", "yon"), ("نیچه", "neyCe"), ("آرد", "?Arad"), ("غلات", "qolAt"), ("ربع", "rab?"), ("رسد", "rasad"), ("سموم", "samum"),
+    ("عقیلی", "?oqeyli"), ("باین", "bAyen"),
+])
+def test_rare_words_are_offered(lex, word, second):
+    assert second in sounds(lex, word)
+
+
+@pytest.mark.parametrize("shards", [None, ("own", "wiktionary", "cc0", "geonames")])
+@pytest.mark.parametrize("word", ["پهناوری", "سختی", "جدیدی", "عجیبی", "زیادی", "مختلفی", "بیشتری", "گرانی", "نادانی", "زیبنده‌ای"])
+def test_an_adjective_keeps_its_i_whoever_lists_it(shards, word):
+    first = Lexicon(shards=shards).readings(word)[0]
+    assert (first.pos, first.feats.get("Ye")) == ("ADJ", "i")
+
+
+@pytest.mark.parametrize("word", ["گرانی", "نادانی", "سختی", "پهناوری", "بزرگی", "زیبایی"])
+def test_an_adjective_with_i_is_also_the_name_of_the_quality(word):
+    found = {(r.pos, r.feats.get("Ye")) for r in Lexicon().readings(word)}
+    assert {("ADJ", "i"), ("NOUN", None)} <= found
+
+
+@pytest.mark.parametrize("word", ["مختلفی", "بیشتری", "دومی"])
+def test_no_quality_from_participles_comparatives_and_ordinals(word):
+    assert all(r.pos != "NOUN" for r in Lexicon().readings(word))
+
+
+def test_the_second_class_does_not_put_another_sound_first():
+    assert Lexicon().readings("شادمانی")[0].phones == "SAdmAni"
+
+
+def test_a_weak_shard_does_not_make_a_verb_a_noun():
+    assert Lexicon().readings("شوند")[0].pos == "VERB"
+
+
+@pytest.mark.parametrize(("word", "phones"), [("تله‌کابین", "telekAbin"), ("تک‌بعدی", "takbo?di"), ("ری‌استارت", "ri?estArt")])
+def test_wrong_labels_of_the_corpus_are_corrected(word, phones):
+    assert [r.phones for r in Lexicon().readings(word)] == [phones]
+
+
+def test_you_planted():
+    assert any(r.phones == "keSti" and r.pos == "VERB" for r in Lexicon().readings("کشتی"))

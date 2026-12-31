@@ -295,6 +295,8 @@ def _made(st: Analysis, ph: str, end: End, more: dict[str, str] | None = None, k
         pos = "ADJ"
     elif feats.get("Derived") == "یت" or pos == "VERB" and st.feats.get("VerbForm") == "Part":
         pos = "NOUN"
+    elif pos == "VERB" and not st.feats.get("VerbForm") and feats.get("Ye"):      # «زیبنده‌ای», «نوازنده‌ای», «پختگی»
+        pos = "ADJ" if st.phones.endswith("ande") and "Derived" not in feats else "NOUN"
     elif pos in ("ADJ", "VERB") and feats.get("Number") and not st.feats.get("Number") and ph.endswith("An"):
         pos = "NOUN"                                              # «بزرگان», «سازندگان»: people, no quality and no action
     if pos == "ADJ" and feats.get("CliticRole") == "Poss":        # «رسمیت» is hardly "your official"
