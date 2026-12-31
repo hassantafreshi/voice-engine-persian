@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from ..ir import Break, Ezafe, Sentence
 from .grammar import Grammar
+from .pairs import PAIR
 from .view import Token, View, tag_of
 
 LONGEST = 9              # spoken words in one breath
@@ -23,6 +24,8 @@ def _tag(t: Token) -> str:
 def tight(t: Token, n: Token, grammar: Grammar) -> bool:
     """No pause may fall between these two words."""
     if t.word.ezafe is not Ezafe.NONE or (t.word.start, t.word.end) == (n.word.start, n.word.end):
+        return True
+    if n.form == "و" and n.word.reading is not None and PAIR in n.word.reading.feats:      # «رفت و آمد»
         return True
     a, b = _tag(t), _tag(n)
     if a in "PD" or t.form in ("و", "یا", "که", "هر", "این", "آن", "نه", "هیچ") or n.form in ("را", "رو", "هم", "نیز"):

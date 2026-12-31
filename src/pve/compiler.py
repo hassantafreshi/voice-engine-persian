@@ -11,6 +11,7 @@ The passes, in the order they run (every one but the first two and `search` can 
 
     text        normalise, tokenise, verbalise numbers                    pve.text
     lexicon     all candidate readings with their natural frequency       pve.lexicon
+    pairs       fixed pairs with «و»: «رفت و آمد» is one noun             passes/pairs
     word        context evidence for words seen in training               passes/linear
     shape       context evidence from the grammar of a reading            passes/linear
     structure   the learned encoder, when its weights are installed       pve.structure
@@ -34,7 +35,7 @@ from pathlib import Path
 from . import codegen
 from .ir import Utterance
 from .lexicon import Lexicon, Overrides
-from .passes import document, prosody
+from .passes import document, pairs, prosody
 from .passes.collocation import Collocation
 from .passes.explain import explain
 from .passes.grammar import Grammar
@@ -45,7 +46,7 @@ from .passes.view import View
 from .text import TextOptions, parse
 
 DATA = Path(__file__).resolve().parent / "data"
-SWITCHES = ("structure", "word", "shape", "ezafe", "collocation", "grammar", "document", "prosody")
+SWITCHES = ("pairs", "structure", "word", "shape", "ezafe", "collocation", "grammar", "document", "prosody")
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +102,8 @@ class Compiler:
         self.lexicon.annotate(u, o.overrides)
         clock("lexicon")
         views = [v for v in (View(s) for s in u.sentences) if v.tokens]
+        if on("pairs"):
+            views = [View(v.sentence) if pairs.annotate(v, self.grammar.data) else v for v in views]
         clock("view")
         self._evidence(views, on, clock)
         weights = self._weights(u)

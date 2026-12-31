@@ -17,6 +17,7 @@ from pathlib import Path
 
 from ..ir import Break, Ezafe, Kind, Sentence, Word
 from ..phonemes import CONSONANTS, VOWELS, ezafe_form
+from .pairs import PAIR
 from .view import SILENT, is_finite
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -29,7 +30,7 @@ _DOUBLED = re.compile(f"([{CONSONANTS}])\\1(?![{VOWELS}])")            # a doubl
 class Style:
     """How the voice speaks. The defaults are the careful standard of a news reader."""
     colloquial: bool = False
-    link_o: str = "pairs"        # «و» as -o: "never", "pairs" (زن و مرد, between two like words without a pause), "always"
+    link_o: str = "pairs"        # «و» as -o: "never", "pairs" (زن و مرد, between two like words without a pause; رفت و آمد, a fixed pair), "always"
     assimilate: bool = True      # Sanbe -> Sambe
     drop_initial_glottal: bool = False   # keep "?" for a voice that has the phone
 
@@ -92,7 +93,7 @@ def _leans(w: Word, before: Word | None, after: Word | None, style: Style) -> bo
         return True
     if style.link_o == "never" or before is None or after is None or before.brk is not Break.NONE or before.reading is None or after.reading is None:
         return False
-    if style.link_o == "always" or style.colloquial:
+    if style.link_o == "always" or style.colloquial or w.reading is not None and PAIR in w.reading.feats:
         return True
     a, b = before.reading, after.reading
     short = len(before.norm) <= 5 and len(after.norm) <= 5

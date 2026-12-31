@@ -14,6 +14,7 @@ with a log of its own in DIR/logs:
     senses        word and sense vectors                                             senses.npz
     light_verbs   the words that make a verb with a light verb                       light_verbs.tsv
     compounds     the compounds that are also written with a space                   compounds.tsv
+    pairs         the fixed pairs with «و»                                           pairs.tsv
     fit           the weights of all passes, on the development split                weights.json
     dev           the engine before and after on the development sets, never on a frozen one, and on the fold of the own
                   sentences that is held out
@@ -32,8 +33,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLES = ("scorers.npz", "senses.npz", "light_verbs.tsv", "compounds.tsv", "weights.json")
-STAGES = ("definitions", "prep", "scorers", "senses", "light_verbs", "compounds", "fit", "dev")
+TABLES = ("scorers.npz", "senses.npz", "light_verbs.tsv", "compounds.tsv", "pairs.tsv", "weights.json")
+STAGES = ("definitions", "prep", "scorers", "senses", "light_verbs", "compounds", "pairs", "fit", "dev")
 READINGS = ["--word-l1", "1.0", "--word-l2", "3", "--word-epochs", "2", "--shape-epochs", "2"]
 EZAFE = ["--ezafe-l1", "0.25", "--ezafe-l2", "0.5", "--ezafe-epochs", "4", "--ezafe-bits", "22"]
 
@@ -82,6 +83,7 @@ def main() -> None:
         "senses": [tool("passes/senses.py", "--prep", prep, "--out", out / "senses.npz", "--definitions", work / "definitions.jsonl", "--own-out", a.own_out)],
         "light_verbs": [tool("passes/light_verbs.py", "--prep", prep, "--out", out / "light_verbs.tsv")],
         "compounds": [tool("passes/compounds.py", "--rows", rows, "--out", out / "compounds.tsv")],
+        "pairs": [tool("passes/pairs.py", "--rows", rows, "--out", out / "pairs.tsv")],
         "fit": [tool("passes/fit.py", "--out", out / "weights.json", "--rows", 3000)],
         "dev": [dev("before", "--data", work / "before"), dev("after"), *([dev("model", *model)] if model else [])],
     }
