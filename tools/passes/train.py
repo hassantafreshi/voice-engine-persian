@@ -29,7 +29,7 @@ from pve.passes.tables import FEATURES
 from pve.passes.view import Sound, Token, loose
 from pve.text.normalize import normalize
 
-L_SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart", "own"]
+L_SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart", "own", "spoken"]
 OWN = L_SRC.index("own")
 K1, K2 = L._K1, L._K2
 _NUMBER = {"s": "Sing", "p": "Plur"}

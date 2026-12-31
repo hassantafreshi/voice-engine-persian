@@ -15,6 +15,9 @@ unflagged in every part). It is derived: the phones of a word are one of its rea
 Many people write a compound with a space («کشتی گیر», «آهنگ ساز») that the data set writes with a half-space. Every
 sentence with such a compound is therefore read a second time with the parts written apart (source "apart"); the
 phones of the compound say whether there is an ezafe between them (koStigir: no; taxtexAb: yes).
+
+Labels that the annotating machine gave without looking at the sentence are repaired first, and some sentences are read
+again in spoken spelling (source "spoken"): see repair.py.
 """
 from __future__ import annotations
 
@@ -30,11 +33,12 @@ from typing import NamedTuple
 
 import numpy as np
 
-SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart", "own"]
+SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart", "own", "spoken"]
 SPLIT = ["train", "dev", "test"]
 EZAFE_ROWS = {"GPT-4o": 90_000}                 # rows of the training split used for the ezafe tagger; others: all
 ENDINGS = frozenset(["ها", "هاش", "هام", "هات", "هاشان", "هاشون", "هاتون", "هامون", "هاییست", "هاییه", "ترها", "های", "هایی", "هایم", "هایت", "هایش", "هایمان", "هایتان", "هایشان", "ای", "ام", "ات", "اش", "ایم", "اید", "اند", "تر", "ترین", "مان", "تان", "شان", "ی", "م", "ت", "ش", "ست"])
 APART = 20_000_000                              # row numbers of the sentences written apart
+SPOKEN = 25_000_000                             # row numbers of the sentences in spoken spelling
 CAP = 900                                       # samples of one form from running text, per job
 
 
@@ -193,8 +197,31 @@ def apart(S: Samples, lex, words: Vocabulary, r: dict, toks: list, labels: list,
     return [v.tokens[i].stem for v, i in new]
 
 
-def work(job: tuple[int, list[dict], str, str, Vocabulary, float]) -> dict:
-    n, rows, out, src, words, weight = job
+def spoken(S: Samples, lex, r: dict, rng: random.Random, stat: Counter) -> list[str]:
+    """The same sentence with a word in its spoken spelling. Returns its stems, [] when it has none."""
+    from repair import restyled
+
+    from pve.passes.view import View, sound_of
+    from pve.text import parse
+    new = restyled(r["g"], r["pw"], r["t"], rng)
+    if new is None:
+        return []
+    text, said = new
+    toks = [(v, i) for v in (View(s) for s in lex.annotate(parse(text)).sentences) for i in range(len(v))]
+    if len(toks) != len(r["pw"]):
+        return []
+    for k, sound in said.items():
+        v, i = toks[k]
+        g = sound_of(v.tokens[i].sounds, sound)
+        if g < 0:
+            return []
+        S.reading(v, i, g, 0, SRC.index("spoken"), SPLIT.index(r["split"]), SPOKEN + r["id"], k)
+        stat[f"spoken: {sound}"] += 1
+    return [v.tokens[i].stem for v, i in toks]
+
+
+def work(job: tuple[int, list[dict], str, str, Vocabulary, float, bool]) -> dict:
+    n, rows, out, src, words, weight, mend = job
     sys.path.insert(0, src)
     from public import public_lexicon
 
@@ -202,10 +229,15 @@ def work(job: tuple[int, list[dict], str, str, Vocabulary, float]) -> dict:
     from pve.text import parse
 
     lex = public_lexicon()
+    if mend:
+        from repair import Repair, suspect
+        repair, rng = Repair(), random.Random(n)
     seen: Counter = Counter()
     S = Samples()
     stat: Counter = Counter()
     bow: list[tuple[int, int, list[str]]] = []
+    changes: Counter = Counter()
+    unsure: set[tuple[int, int]] = set()
     for r in rows:
         try:
             u = lex.annotate(parse(r["g"]))
@@ -224,6 +256,19 @@ def work(job: tuple[int, list[dict], str, str, Vocabulary, float]) -> dict:
             stems = apart(S, lex, words, r, toks, labels, weight, stat)
             if stems:
                 bow.append((APART + r["id"], 3, stems))                     # split 3: for the samples above only
+        if mend and aligned and len(r["t"]) == len(r["pw"]) and (stems := spoken(S, lex, r, rng, stat)):
+            bow.append((SPOKEN + r["id"], 3, stems))
+        if mend and split_i == 0 and any(g >= 0 and suspect(v.tokens[i]) for (v, i), (g, _) in zip(toks, labels)):
+            deep = [(v, i) for v in repair.views(r["g"]) for i in range(len(v))]
+            for k, ((v, i), (g, ez)) in enumerate(zip(toks, labels)):
+                if len(deep) == len(toks) and g >= 0 and suspect(v.tokens[i]):
+                    v2, i2 = deep[k]
+                    x = repair.label(v2, i2, g) if [s.key for s in v2.tokens[i2].sounds] == [s.key for s in v.tokens[i].sounds] else g
+                    if x != g:
+                        stat["label left out" if x < 0 else "label changed"] += 1
+                        changes[v.tokens[i].form, v.tokens[i].sounds[g].key, v.tokens[i].sounds[x].key if x >= 0 else "-"] += 1
+                        labels[k] = (x, ez)
+                        unsure.add((r["id"], k)) if x < 0 else None
         target = -1
         if r["hg"] and r["hp"]:
             target = find(toks, r["hg"], r["hp"], r["pw"] if aligned else None)
@@ -231,7 +276,7 @@ def work(job: tuple[int, list[dict], str, str, Vocabulary, float]) -> dict:
             t = v.tokens[i]
             g, ez = labels[k] if aligned else (-1, -1)
             kind = 0
-            if k == target:
+            if k == target and (r["id"], k) not in unsure:
                 g2 = curated(t, r["hp"])
                 if g2 >= 0 and (g < 0 or g == g2):
                     g, kind = g2, 1
@@ -250,6 +295,7 @@ def work(job: tuple[int, list[dict], str, str, Vocabulary, float]) -> dict:
             stat["token"] += aligned
             stat["token without gold"] += aligned and g < 0
     S.save(Path(out), n, bow)
+    (Path(out) / f"changes_{n}.json").write_text(json.dumps([[*k, c] for k, c in changes.most_common()], ensure_ascii=False), "utf-8")
     return dict(stat)
 
 
@@ -282,7 +328,9 @@ def own_sentences(out: Path) -> None:
     """The labelled word of each sentence of `own_sentences.py`. Which folds are held out is decided when they are trained on."""
     import own_sentences as own
     from public import public_lexicon
+    from repair import rare
 
+    from pve.passes import tense
     from pve.passes.view import View
     from pve.text import parse
     lex, S, bow = public_lexicon(), Samples(), []
@@ -301,6 +349,8 @@ def own_sentences(out: Path) -> None:
             lost[r["word"], r["phones"]] += 1
         elif not v.tokens[i].ambiguous:
             stat["only one reading"] += 1
+        elif any(v.tokens[i].word.readings[j].lemma == tense.two_tenses(v.tokens[i]) for j in v.tokens[i].sounds[g].readings) and not rare(v.tokens[i]):
+            stat["a tense, which the words around do not tell"] += 1
         else:
             row = own.ROW + 10 * n + r["fold"]
             bow.append((row, 3, [w.tokens[j].stem for w, j in toks]))         # split 3: not for the word vectors
@@ -346,6 +396,7 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--apart", type=float, default=0.5, help="weight of a compound written apart, against 1 for a word as the data set has it")
+    ap.add_argument("--no-repair", action="store_true", help="the labels as they are, and no sentences in spoken spelling")
     ap.add_argument("--src", default=str(Path(__file__).resolve().parents[2] / "src"))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -370,7 +421,7 @@ def main() -> None:
     if a.limit:
         rows = rows[: a.limit]
     size = 22_000
-    jobs = [(n, rows[k : k + size], str(a.out), a.src, words, a.apart) for n, k in enumerate(range(0, len(rows), size))]
+    jobs = [(n, rows[k : k + size], str(a.out), a.src, words, a.apart, not a.no_repair) for n, k in enumerate(range(0, len(rows), size))]
     del rows
     total: Counter = Counter()
     with mp.get_context("spawn").Pool(a.jobs, maxtasksperchild=4) as pool:

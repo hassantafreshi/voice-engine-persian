@@ -58,6 +58,7 @@ class Token:
     gap: str                                 # the mark between this word and the next, "" = none, "." = the end
     before: str = ""                         # the mark before this word, "^" = the start
     sounds: list[Sound] = field(default_factory=list)
+    verb: str = ""                           # infinitive of the verb that `person` belongs to: رفتن for «برم», whose lemma is «برم»
 
     @property
     def ambiguous(self) -> bool:
@@ -90,6 +91,12 @@ def tag_of(r: Reading) -> str:
             return "C"
         return "V" if is_finite(r) else "A" if r.feats.get("VerbForm") == "Part" else "N"
     return _TAG.get(r.pos, "X")
+
+
+def infinitive(r: Reading) -> str:
+    """The infinitive of a verb form. The lexicon files the most frequent colloquial forms and imperatives under themselves
+    («کنه», «بده», «برم»); the list `infinitive` of data/grammar.tsv says of which verb they are."""
+    return r.lemma if r.lemma.endswith(("دن", "تن")) else _infinitives().get(r.phones.removeprefix("?"), r.lemma)
 
 
 def main_phones(r: Reading) -> str:
@@ -139,6 +146,13 @@ def group_sounds(word: Word) -> list[Sound]:
 def _doubled() -> frozenset[str]:
     lines = (DATA / "grammar.tsv").read_text("utf-8").splitlines()
     return frozenset(w for line in lines if line.startswith("doubled\t") for w in line.split("\t")[1].split())
+
+
+@lru_cache(maxsize=1)
+def _infinitives() -> dict[str, str]:
+    lines = (DATA / "grammar.tsv").read_text("utf-8").splitlines()
+    rows = (item.partition(":") for line in lines if line.startswith("infinitive\t") for item in line.split("\t")[1].split())
+    return {phones: verb for verb, _, forms in rows for phones in forms.split(",")}
 
 
 @lru_cache(maxsize=1)
@@ -222,7 +236,8 @@ class View:
             form = w.norm
             cls, lemma, person = class_of(w)
             stem = lemma or form.split(ZWNJ, 1)[0]
-            self.tokens.append(Token(w, i, form, stem, cls, person, "", gap, group_sounds(w)))
+            verb = infinitive(next(r for r in w.live if person_of(r) == person and r.lemma == lemma)) if person and lemma != "بودن" else lemma
+            self.tokens.append(Token(w, i, form, stem, cls, person, "", gap, group_sounds(w), verb))
             gap = ""
         if self.tokens:
             self.tokens[-1].gap = "."

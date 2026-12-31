@@ -2,6 +2,7 @@
 
     $PVE_SCRATCH/data/own/senses/sentences_w*.jsonl     {"word", "phones", "text", "ezafe", maybe "occurrence"}
     $PVE_SCRATCH/data/own/train2/sentences_t*.jsonl     the same
+    $PVE_SCRATCH/data/own/train3/final_*.jsonl          the same; the first two files are the verbs with two tenses
     $PVE_SCRATCH/data/own/own_homographs_[12].tsv       sentence, word, phones; the last one of a reading is a test item
 
 A sentence is left out when it shares five words in a row (a shorter one: all its words) with a sentence of a
@@ -9,7 +10,8 @@ development, test or golden set, and when two labels for the same place contradi
 
 Every sentence belongs to one of five folds. Fold 4 is held out: `run.py` reports it, and nothing is trained on it,
 neither these scorers nor the structural model that reads their output. Settings are chosen on fold 3. The fold comes
-from a hash of the text, and a near copy goes where the first of its kind went, so new files move no sentence. The
+from a hash of the text, and a near copy goes where the first of its kind went, so new files move no sentence. For the
+verbs with two tenses a sentence of the same pattern (`frame`) counts as a near copy: the tense is learned from it. The
 folds are written to data/own/folds.json as {text: fold}; once a sentence stands there it keeps its fold. A sentence
 that is not listed was left out and is not to be used.
 """
@@ -31,6 +33,7 @@ import sets as T
 FOLDS = 5
 ROW = 30_000_000                                 # row numbers of these sentences in the samples: ROW + 10 n + fold
 RUN = 5
+TENSES = ("train3/final_0", "train3/final_1")
 ALIKE = 0.6                                      # share of common words that makes two sentences near copies
 
 
@@ -84,11 +87,31 @@ def near_copies(texts: list[str]) -> list[list[int]]:
     return [sorted(o) for o in out]
 
 
-def deal(texts: list[str], known: dict[str, int]) -> list[int]:
-    """The fold of each text, -1 for one that is a near copy of sentences in two different folds."""
+@lru_cache(maxsize=1)
+def _time_words() -> frozenset[str]:
+    names = ("clause", "time", "then", "when", "modal", "past_time", "present_time", "occasion", "daypart")
+    lines = (ROOT / "src/pve/data/grammar.tsv").read_text("utf-8").splitlines()
+    words = {w for line in lines if line.partition("\t")[0] in names for w in line.partition("\t")[2].split()}
+    return frozenset(words | {"آن", "این", "هر", "و", "داشت", "دارد", "داشتم", "دارم", "داشتند", "دارند", "بود", "است"})
+
+
+def frame(text: str, word: str) -> str:
+    """The pattern of a sentence about a verb with two tenses: the words in it that tell the time or join clauses, and
+    where among them the verb stands (_)."""
+    return " ".join("_" if w == T.norm(word) else w for w in T.norm(text).split() if w == T.norm(word) or w in _time_words())
+
+
+def deal(texts: list[str], known: dict[str, int], frames: dict[str, str] | None = None) -> list[int]:
+    """The fold of each text, -1 for one that is a near copy of sentences in two different folds. `frames`: the pattern of
+    some texts; those of one pattern stay together."""
     fold: list[int] = []
     order = sorted(range(len(texts)), key=lambda n: texts[n] not in known)       # those with a fold first
     copies = near_copies([texts[n] for n in order])
+    first: dict[str, int] = {}
+    for at, n in enumerate(order):
+        pattern = (frames or {}).get(texts[n])
+        if pattern is not None and first.setdefault(pattern, at) != at:
+            copies[at].append(first[pattern])
     for n, near in zip(order, copies):
         t = texts[n]
         theirs = {fold[j] for j in near} - {-1}
@@ -122,7 +145,7 @@ def choose(rows: list[dict], shut: set[str], known: dict[str, int]) -> tuple[lis
         else:
             good.append(r | {"occurrence": p[2]})
     texts = list(dict.fromkeys(r["text"] for r in good))
-    fold = dict(zip(texts, deal(texts, known)))
+    fold = dict(zip(texts, deal(texts, known, {r["text"]: r["frame"] for r in good if "frame" in r})))
     out = [r | {"fold": fold[r["text"]]} for r in good if fold[r["text"]] >= 0]
     stat["near copy of two folds"] = len(good) - len(out)
     stat["used"] = len(out)
@@ -136,12 +159,14 @@ def load() -> tuple[list[dict], Counter]:
     for name in ("own_homographs_1.tsv", "own_homographs_2.tsv"):
         if (folder / name).exists():
             rows += _split_tsv(_tsv(folder / name))[0]
-    for path in [*sorted(folder.glob("senses/sentences_w*.jsonl")), *sorted(folder.glob("train2/sentences_t*.jsonl"))]:
+    for path in [*sorted(folder.glob("senses/sentences_w*.jsonl")), *sorted(folder.glob("train2/sentences_t*.jsonl")), *sorted(folder.glob("train3/final_*.jsonl"))]:
         for n, line in enumerate(path.read_text("utf-8").splitlines(), 1):
             if line.strip():
                 try:
                     r = json.loads(line)
-                    rows.append({k: r[k] for k in ("text", "word", "phones")} | {k: r[k] for k in ("ezafe", "occurrence") if k in r})
+                    rows.append({k: r[k] for k in ("text", "word", "phones")} | {k: r[k] for k in ("ezafe", "occurrence") if k in r} | {"file": f"{path.parent.name}/{path.stem}"})
+                    if rows[-1]["file"] in TENSES:
+                        rows[-1]["frame"] = frame(r["text"], r["word"])
                 except (ValueError, KeyError) as e:
                     raise SystemExit(f"{path}, line {n}: {e!r}") from e
     path = folder / "folds.json"

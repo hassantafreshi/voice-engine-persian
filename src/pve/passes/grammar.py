@@ -11,6 +11,7 @@ Two kinds of knowledge, both driven by the word lists of data/grammar.tsv and da
 """
 from __future__ import annotations
 
+import itertools
 from collections.abc import Iterator
 from dataclasses import replace
 from functools import cached_property
@@ -22,7 +23,7 @@ from ..ir import Reading
 from ..phonemes import VOWELS
 from . import tense
 from .linear import level
-from .view import ZWNJ, Token, View, is_stem, person_of, sound_of, tag_of
+from .view import ZWNJ, Token, View, infinitive, is_stem, person_of, sound_of, tag_of
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -40,7 +41,9 @@ RULES: dict[str, float] = {
     "r.compound": 4.0, "r.after_object": 3.0, "r.place_number": 2.0, "e.indefinite_adjective": 2.0,
     "r.inside": 6.0, "r.prefix": 12.0, "r.no_prefix": 6.0, "r.me_and_you": 4.0, "r.phrase": 5.0,
     "r.tense_progressive": 8.0, "r.tense_adverb": 4.0, "r.tense_joined": 4.0, "r.tense_but_now": 5.0, "r.tense_no_modal": 2.0,
-    "r.tool": 5.0, "r.subject_of": 5.0, "r.transitive": 6.0, "r.when": 2.5, "r.around": 3.0,
+    "r.tense_until": 4.0, "r.tense_result": 3.0, "r.tense_relative": 2.5, "r.object_of": 6.0, "r.two_verbs": -4.0,
+    "r.tool": 5.0, "r.subject_of": 5.0, "r.transitive": 9.0, "r.when": 2.5, "r.around": 3.0,
+    "r.with_pronoun": 7.0, "r.light_object": 5.0, "r.yours": 3.0, "r.light_closes": 2.0, "r.goal": 5.0, "r.setting": 4.0, "r.when_subject": 7.0, "r.not_inside": 5.0, "r.ordinal": -2.5, "r.second_object": 5.0, "r.object_marker": 5.0, "r.lies_on": 4.0,
     "e.that": 9.0, "e.larger_part": 5.0, "e.each": 6.0, "e.at_most": -5.0, "e.phrase": 8.0, "e.object_owner": 3.0,
 }
 PRODUCTIVE = 8                                    # a second part with so many first parts also makes new compounds
@@ -93,9 +96,31 @@ class Grammar:
         return {(word, x): phones for word, phones, after in rows for x in after.split(",")}
 
     @cached_property
+    def beside(self) -> dict[tuple[str, str, int], str]:
+        """(homograph, word, infinitive of a verb or two words «و_…», «به_…», «در_…» beside it, 1 after or -1 before it) -> its sound there, never with an ezafe
+        between them: «سری به … زدن» sari, «چه خبره» xabare."""
+        lists = ((1, self.sets.get("sound_before", ())), (-1, self.sets.get("sound_after", ())))
+        return {(word, x, side): phones for side, items in lists for word, phones, near in (item.split(":") for item in items) for x in near.split(",")}
+
+    def _beside(self, ts: list[Token], i: int) -> str:
+        for side in (1, -1):
+            j = i + side
+            if not 0 <= j < len(ts) or ts[min(i, j)].gap:
+                continue
+            if side > 0 and (ts[j].cls == "P" or ts[j].person) and i and not ts[i - 1].gap and ts[i - 1].form in ("این", "آن", "اون", "هر"):
+                continue                                         # «این سری به کسی نگیم»: the preposition begins another phrase
+            near = [ts[j].form, ts[j].verb]
+            if ts[j].form in ("و", "به", "در") and 0 <= j + side < len(ts) and not ts[min(j, j + side)].gap:
+                near.append(f"{ts[j].form}_{ts[j + side].form}")
+            for x in near:
+                if sound := self.beside.get((ts[i].form, x, side)):
+                    return sound
+        return ""
+
+    @cached_property
     def pairs_of(self) -> dict[str, dict[str, frozenset[str]]]:
-        """The lists "verb:word,word …" by name and verb."""
-        return {name: {verb: frozenset(ws.split(",")) for verb, _, ws in (item.partition(":") for item in self.sets.get(name, ()))} for name in ("verb_tool", "verb_subject")}
+        """The lists "word:word,word …" by name and first word."""
+        return {name: {verb: frozenset(ws.split(",")) for verb, _, ws in (item.partition(":") for item in self.sets.get(name, ()))} for name in ("verb_tool", "verb_subject", "light_object", "with_you", "verb_object")}
 
     @cached_property
     def noun_verbs(self) -> dict[str, tuple[str, frozenset[str]]]:
@@ -112,8 +137,11 @@ class Grammar:
             return out
         for lemma in lemmas:
             tools, subjects = self.pairs_of["verb_tool"].get(lemma, ()), self.pairs_of["verb_subject"].get(lemma, ())
+            objects = self.pairs_of["verb_object"].get(lemma, ())
             for j in range(lo, i):
                 x = ts[j]
+                if objects and any(b in objects for b in (x.stem, *self._bases(x.form))) and self._object(ts, j, i):
+                    out[lemma] = "r.object_of"
                 if x.form in tools and j > lo and ts[j - 1].form == "با":
                     out[lemma] = "r.tool"
                 if x.stem in subjects or subjects and any(b in subjects for b in self._bases(x.form)):
@@ -126,15 +154,113 @@ class Grammar:
             out["شستن"] = "r.transitive"
         return out
 
+    def _object(self, ts: list[Token], j: int, i: int) -> bool:
+        """Is noun j the object of verb i: «طناب را … ببرید», «چاه می‌کند», «باغچه رو می‌کند»; not «با طناب», «زمین را آماده
+        می‌کند», «گوشت را به آشپزخانه ببرید»?"""
+        between = ts[j + 1 : i]
+        if any(x.form in ("را", "رو") for x in between):
+            if j and not ts[j - 1].gap and ts[j - 1].cls == "P" or ts[i - 1].form not in ("را", "رو") and (ts[i].verb == "کردن" or self.is_compound(ts[i - 1], ts[i])):
+                return False
+            to = [y for x, y in itertools.pairwise(between) if x.form in ("به", "تا", "پیش", "نزد")]
+            return all(y.stem in self.sets["cut_to"] for y in to) and not any(x.stem in self.sets["away"] for x in between)
+        k = j
+        while k and not ts[k - 1].gap and ts[k - 1].cls[:1] in "NAD" and ts[k - 1].word.ezafe_logit.get("linear", 0.0) > 0:
+            k -= 1
+        return j + 1 == i and not (k and not ts[k - 1].gap and ts[k - 1].cls == "P")
+
+    def _two_verbs(self, ts: list[Token], i: int) -> bool:
+        """«چوپان کرد گله‌اش را پایین آورد», «تو خونه کردی حرف می‌زنه»: the clause goes on to another verb, so this word is none,
+        unless it makes a verb with the word before it («شروع کرد خندید») or has its object («او را پیش پزشک نبرد»)."""
+        t, a = ts[i], ts[i - 1] if i and not ts[i - 1].gap else None
+        if not t.person or t.verb not in ("کردن", "کشتن", "مردن", "بردن", "خوردن", "شکستن") or a is None or a.cls[:1] not in "NE" or self.is_compound(a, t) or any(t.verb in self.light.get(x, ()) for x in {r.lemma for r in a.word.live}) or any(x.form in ("را", "رو") for x in ts[clause(ts, i)[0] : i]):
+            return False
+        for k in range(i + 1, len(ts)):
+            x = ts[k]
+            if x.cls in ("S", "K") or x.form in ("و", "که"):
+                return False
+            if x.person or x.cls == "C" or _is_so(x):
+                return k > i + 1
+            if x.gap:
+                return False
+        return False
+
     def _asks_when(self, ts: list[Token], i: int, verb: str) -> bool:
         """«کی اومدی؟», «شما کی می‌روید؟»: with a verb of the first or second person «کی» is no subject, so it is key; not
         «با کی اومدی», «کی را دیدی», «کی هستی»."""
         b = ts[i + 1] if i + 1 < len(ts) else None
-        if ts[i].form != "کی" or b is None or ts[i].gap or verb[:1] not in ("1", "2") or b.form in ("را", "رو", "و"):
+        if ts[i].form != "کی" or b is None or ts[i].gap or b.form in ("را", "رو", "و"):
             return False
-        _, hi = clause(ts, i)
+        _lo, hi = clause(ts, i)
+        if verb[:1] not in ("1", "2"):                           # «کی این دوره تموم می‌شه؟»: the subject is there already
+            return False
         end = next((x for x in ts[i + 1 : hi] if x.person), None)
-        return end is not None and end.cls != "C" and end.stem not in ("شدن", "بودن") and not (i and not ts[i - 1].gap and ts[i - 1].cls[:1] in "PN" and ts[i - 1].word.ezafe_logit.get("linear", 0.0) > -3)
+        return end is not None and end.cls != "C" and end.stem not in ("شدن", "بودن") and not end.form.startswith(("هست", "نیست")) and not (i and not ts[i - 1].gap and (ts[i - 1].cls == "P" or ts[i - 1].cls[:1] in "PN" and ts[i - 1].word.ezafe_logit.get("linear", 0.0) > -3))
+
+    def _when_subject(self, ts: list[Token], i: int, hi: int) -> bool:
+        """«کی این دوره تموم می‌شه؟», «کی اون بسته می‌رسه؟»: the subject is there already, and the verb has no object."""
+        if ts[i].form != "کی" or ts[i].gap or i + 1 == len(ts) or ts[i + 1].form not in ("این", "اون", "آن"):
+            return False
+        k = next((k for k in range(i + 3, hi) if ts[k].person), 0)
+        if not k or any(x.form in ("را", "رو") or x.cls[:1] == "P" for x in ts[i:k]):
+            return False
+        verb = ts[k + 1].verb if ts[k].verb == "خواستن" and k + 1 < len(ts) else ts[k].verb
+        return verb in ("رسیدن", "آمدن", "برگشتن", "شدن") and (verb != "شدن" or k > i + 3 and self.is_compound(ts[k - 1], ts[k]))
+
+    @staticmethod
+    def _finite_after(ts: list[Token], i: int, hi: int) -> Token | None:
+        """The verb of the clause after word i: a finite verb, or «مهمه», «ایرانه». After «باید» it is the next one."""
+        found = next((j for j in range(i + 1, hi) if ts[j].person or ts[j].cls == "C" or ts[j].cls[:1] == "A" and _is_so(ts[j])), -1)
+        if found >= 0 and ts[found].form in ("باید", "نباید", "بایستی"):
+            for x in ts[found + 1 : found + 6]:
+                if x.person and not ts[found].gap:
+                    return x
+        return ts[found] if found >= 0 else None
+
+    def _with_pronoun(self, ts: list[Token], i: int, hi: int) -> bool:
+        """«بهت گفتم», «خیلی روش کار کردم»: is the word a preposition with its pronoun, and not the noun of the same spelling
+        («در بهت فرو رفت», «این روش کار می‌کند»)? The preposition has all it needs: it stands before the verb or its noun."""
+        t, a, b = ts[i], ts[i - 1] if i and not ts[i - 1].gap else None, ts[i + 1] if i + 1 < len(ts) and not ts[i].gap else None
+        if a is not None and (a.cls[:1] in "PDM" and a.form != "تا" or a.form in self.sets["determiner"] or a.form.endswith("ترین")) or b is not None and b.form in ("را", "رو", "و"):
+            return False
+        usual = any("Clitic" in t.word.readings[k].feats and tag_of(t.word.readings[k]) == "P" for k in t.sounds[0].readings)
+        if usual:                                                # «بهت»: the noun is rare
+            return self._finite_after(ts, i, hi) is not None or a is not None and bool(a.person)
+        if t.cls[:1] == "V" or b is None or a is not None and a.word.ezafe_logit.get("linear", 0.0) > 0 and a.cls[:1] == "N":
+            return False
+        j = i + 1 + (b.form in ("هم", "نمی", "می"))
+        if j >= len(ts) or ts[j - 1].gap:
+            return False
+        verb = ts[j] if ts[j].person else ts[j + 1] if j + 1 < len(ts) and self.is_compound(ts[j], ts[j + 1]) and not ts[j].gap else None
+        return verb is not None and _only_verb(verb) and not (a is None and verb.verb == "شدن")
+
+    def _light_object(self, ts: list[Token], i: int, r: Reading) -> bool:
+        """«کارت دارم», «ولش کن»: the noun of a compound verb with the pronoun that is its object, not another word that is
+        spelled so («کارت», a card). With «کارت داری؟» the owner would be the subject, so it is the card."""
+        clitic = r.feats.get("Clitic", "")
+        t, b = ts[i], ts[i + 1] if i + 1 < len(ts) and not ts[i].gap else None
+        if b is None or t.form[-1:] not in ("ش", "ت", "م", "ن") or not clitic and r.register != "colloquial" or tag_of(r) not in "NA":
+            return False
+        base = r.lemma if r.lemma != t.form else t.form[:-1]
+        if base == t.form or not b.person or b.verb not in self.light.get(base, frozenset()) | self.pairs_of["light_object"].get(base, frozenset()):
+            return False
+        if clitic and b.verb in self.light.get(t.form, ()):
+            return False
+        return not (clitic == "2Sing" and b.person == "2s" or clitic == "1Sing" and b.person == "1s")
+
+    def _yours(self, ts: list[Token], i: int) -> bool:
+        """«همه‌ی زندگیت رو وقف کارت می‌کنی»: a word of the list `with_you` in a sentence that speaks to somebody."""
+        t, a, b = ts[i], ts[i - 1] if i and not ts[i - 1].gap else None, ts[i + 1] if i + 1 < len(ts) and not ts[i].gap else None
+        apart = self.pairs_of["with_you"].get(t.form)
+        if apart is None or a is not None and (a.cls[:1] in "DM" or a.form in self.sets["determiner"]):
+            return False
+        if b is not None and b.cls[:1] in "NAE" and t.word.ezafe_logit.get("linear", 0.0) > 0:
+            return False
+        lo, hi = clause(ts, i)
+        verb = self._finite_after(ts, i, hi)
+        if verb is not None and verb.verb in apart:
+            return False
+        return any(x.person == "2s" or x.form == "تو" and self._nominative(ts, j) or x.word.readings and x.sounds and x.word.readings[x.sounds[0].readings[0]].feats.get("Clitic") == "2Sing"
+                   for j, x in enumerate(ts[lo:hi], lo) if j != i)
 
     @staticmethod
     def _bases(second: str) -> list[str]:
@@ -164,11 +290,22 @@ class Grammar:
     # ---------------------------------------------------------------------------------- constraint
     def is_compound(self, noun: Token, verb: Token) -> bool:
         """«کشتی گرفت», «رخ داد»: a word and its light verb, said in one breath."""
-        return verb.stem in self._light_of(noun)
+        return bool({verb.stem, verb.verb} & self._light_of(noun))
+
+    @staticmethod
+    def _in_phrase(ts: list[Token], i: int) -> bool:
+        """Does the noun before verb i belong to a preposition: «تو آشپزی برم», «به دنبال کنه عشق است»? «به پا کنه» is a verb."""
+        p = ts[i - 2] if i > 1 and not ts[i - 2].gap else None
+        if p is None or p.cls != "P" and p.form not in ("تو", "توی"):
+            return False
+        return p.form != "به" or i + 2 < len(ts) and not ts[i].gap and not ts[i + 1].gap and ts[i + 2].cls == "C"
 
     def _light_of(self, noun: Token) -> frozenset[str]:
-        """«شکست» is filed under شکستن, its reading as a verb being the more frequent one."""
-        return self.light.get(noun.form) or (self.light.get(noun.stem) if noun.person else None) or frozenset()
+        """«شکست» is filed under شکستن, its reading as a verb being the more frequent one; «کمکشون کرد» is کمک کردن."""
+        if found := self.light.get(noun.form) or (self.light.get(noun.stem) if noun.person else None):
+            return found
+        r = noun.word.live[0] if noun.word.live else None
+        return self.light.get(r.lemma, frozenset()) if r and r.pos == "NOUN" and r.feats.get("Clitic") else frozenset()
 
     def may_link(self, t: Token, r: Reading, nxt: Token | None, n: Reading | None) -> bool:
         """Can word t, read as r, carry an ezafe to the next word, read as n?"""
@@ -232,17 +369,28 @@ class Grammar:
         governed = a is not None and not a.gap and (a.cls == "P" or a.form in ("این", "آن", "هر", "یک", "چند", "همین", "همان"))
         inside = self._in_compound(ts, i)
         after_object = a is not None and not a.gap and a.form in ("را", "رو") and "R" not in a.cls and self._closes_clause(ts, i)
-        uncounted = b is None or t.gap or b.cls[:1] not in "NAM" or i + 2 < len(ts) and not b.gap and self.is_compound(b, ts[i + 2])
+        uncounted = b is None or t.gap or b.cls[:1] not in "NAMX" or i + 2 < len(ts) and not b.gap and self.is_compound(b, ts[i + 2])
         in_place = uncounted and governed and a is not None and (a.form in ("در", "توی", "داخل") or a.form in DEMONSTRATIVE) and self._no_sum(ts, i)
+        beside = sound_of(t.sounds, self._beside(ts, i))
+        with_pronoun = len(t.sounds) > 1 and any(tag_of(r) == "P" and "Clitic" in r.feats for r in t.word.live) and self._with_pronoun(ts, i, hi)
+        yours = self._yours(ts, i)
+        goal = t.form == "تو" and (self._goal(ts, i) or self._placed(ts, i))
+        second_object = t.form == "رو" and b is not None and not t.gap and b.cls[:1] in "NEDR" and any(x.form == "را" for x in ts[lo:i])
+        marks_object = t.form == "رو" and self._marks_object(ts, i)
+        lies_on = t.form == "رو" and b is not None and not t.gap and (a is None and b.cls[:1] in "NDE" and not (i + 2 < len(ts) and self.is_compound(b, ts[i + 2])) or i + 2 < len(ts) and self._lies(ts, i, hi))
         in_phrase = sound_of(t.sounds, self.phrase_sounds.get((t.form, b.form), "")) if b is not None and not t.gap else -1
         within = t.form == "تو" and self._inside(ts, i)
         me_and = t.form == "تو" and a is not None and not a.gap and a.form == "و" and i > 1 and not ts[i - 2].gap and ts[i - 2].form in self.pronouns
         prefix = self._prefix(ts, i) if t.form in ("می", "نمی") else 0
         lemmas = self._verb_rules(ts, i, lo) if t.cls[:1] == "V" else {}
         when_ = self._asks_when(ts, i, verb)
+        when_subject = self._when_subject(ts, i, hi)
+        setting = t.form == "تو" and not within and not goal and self._setting(ts, i)
+        with_object = t.form == "تو" and i + 3 < len(ts) and not t.gap and ts[i + 1].form in ("این", "اون") and ts[i + 2].cls[:1] == "N" and ts[i + 3].form in ("را", "رو")
         noun, verbs = self.noun_verbs.get(t.form, ("", frozenset()))
-        around = sound_of(t.sounds, noun) if verbs and b is not None and not t.gap and b.cls[:1] in "NE" and any(x.person and x.stem in verbs for x in ts[i + 2 : hi]) else -1
-        times = list(tense.evidence(ts, i, self.sets, self.is_compound)) if tense.two_tenses(t) else ()
+        around = sound_of(t.sounds, noun) if verbs and b is not None and not t.gap and (b.cls[:1] in "NE" or b.form in ("هم", "به")) and any(x.person and x.stem in verbs for x in ts[i + 2 : hi]) else -1
+        times = list(tense.evidence(ts, i, self.sets, self.is_compound, bool(lemmas.keys() & {tense.two_tenses(t)}))) if tense.two_tenses(t) else ()
+        two_verbs = b is not None and not t.gap and len(t.sounds) > 1 and self._two_verbs(ts, i)
         for n, s in enumerate(t.sounds):
             for k in s.readings:
                 r = t.word.readings[k]
@@ -251,12 +399,36 @@ class Grammar:
                         yield k, rule
                 if r.lemma in lemmas and person_of(r):
                     yield k, lemmas[r.lemma]
+                if two_verbs and person_of(r):
+                    yield k, "r.two_verbs"
                 if when_ and tag_of(r) == "B":
                     yield k, "r.when"
+                if when_subject and tag_of(r) == "B":
+                    yield k, "r.when_subject"
+                if setting and tag_of(r) == "P":
+                    yield k, "r.setting"
                 if n == around:
                     yield k, "r.around"
-                if within and tag_of(r) == "P":
-                    yield k, "r.inside"
+                if with_object and tag_of(r) == "R":
+                    yield k, "r.not_inside"
+                if tag_of(r) == "P" and (within or goal):
+                    yield k, "r.inside" if within else "r.goal"
+                if n == beside:
+                    yield k, "r.phrase"
+                if with_pronoun and tag_of(r) == "P" and "Clitic" in r.feats:
+                    yield k, "r.with_pronoun"
+                if yours and r.feats.get("Clitic") == "2Sing":
+                    yield k, "r.yours"
+                if len(t.sounds) > 1 and self._light_object(ts, i, r):
+                    yield k, "r.light_object"
+                if marks_object and tag_of(r) == "I":
+                    yield k, "r.object_marker"
+                if lies_on and tag_of(r) == "N":
+                    yield k, "r.lies_on"
+                if second_object and tag_of(r) == "N":
+                    yield k, "r.second_object"
+                if r.pos == "ADJ" and len(t.sounds) > 1 and t.form.endswith("کم") and self._no_ordinal(a):
+                    yield k, "r.ordinal"
                 if me_and and tag_of(r) == "R":
                     yield k, "r.me_and_you"
                 if prefix and (prefix > 0) == (tag_of(r) == "I") and (prefix > 0 or r.phones == "mey"):
@@ -272,8 +444,10 @@ class Grammar:
                     yield k, "r.particle"
                 if tag == "R" and verb and len(t.sounds) > 1 and self._nominative(ts, i) and (person := self.pronouns.get(t.form) or "3s" * (t.form in self.sets["question"])):
                     yield k, "r.subject" if verb == person else "r.no_subject"
-                if who and a is not None and not a.gap and r.lemma in self._light_of(a):
+                if who and a is not None and not a.gap and infinitive(r) in self._light_of(a) and (infinitive(r) == r.lemma or not self._in_phrase(ts, i)):
                     yield k, "r.light_verb"
+                    if len(t.sounds) > 1 and self._closes(ts, i, hi):
+                        yield k, "r.light_closes"
                 if who:
                     if subject:
                         yield k, "r.agree" if who == subject else "r.disagree"
@@ -313,6 +487,76 @@ class Grammar:
                 if tag == "P" and r.pos == "ADP" and len(t.sounds) > 1 and "Clitic" not in r.feats:     # «رویش» on it: has its object
                     yield k, "r.preposition_open" if b is None or t.gap or b.cls[:1] in "VCKSP" or b.form in ("را", "رو", "هم") else "r.preposition_closed"
 
+    def _goal(self, ts: list[Token], i: int) -> bool:
+        """«بری تو دل طبیعت», «ریختم تو کوله‌م», «اون رو تو وضعیتی قرار بدی»: in spoken Persian the place follows the verb of motion."""
+        a, b = ts[i - 1] if i and not ts[i - 1].gap else None, ts[i + 1] if i + 1 < len(ts) and not ts[i].gap else None
+        if a is None or b is None or not a.person or a.verb not in self.sets["motion"] or b.cls[:1] not in "NAEXDM" or b.form in self.pronouns:
+            return False
+        hi = clause(ts, i + 1)[1]
+        after = self._finite_after(ts, i, hi)
+        return (b.cls != "D" or b.form in self.sets["determiner"]) and (after is None or after.person != "2s") and not any(x.form == "را" for x in ts[i + 1 : hi])
+
+    def _setting(self, ts: list[Token], i: int) -> bool:
+        """«تو این شرایط بچه می‌خوای چیکار», «فعالیت تو این شغل», «تو هر موقعیتی», «از اون تو»: said even to a «you», unless
+        the phrase is the object («تو این کتاب رو خوندی»)."""
+        a, b, n = ts[i - 1] if i and not ts[i - 1].gap else None, ts[i + 1] if i + 1 < len(ts) and not ts[i].gap else None, ts[i + 2] if i + 2 < len(ts) else None
+        if a is not None and a.form in ("اون", "این") and (b is None or b.person and b.person != "2s"):
+            return True
+        if b is None or a is not None and (a.cls[:1] in "PK" or a.form == "و"):
+            return False
+        pointed = b.form in ("این", "اون", "یه", "همین", "همون", "هر") and n is not None and not b.gap
+        _, hi = clause(ts, i + 1)
+        if any(x.form in ("را", "رو") for x in ts[i + 1 : hi]) or n is None:
+            return False
+        if pointed and (n.stem in self.sets["setting"] or n.stem in self.sets["container"]):
+            return True
+        if pointed and b.form == "هر" and n.sounds and n.stem not in self.sets["time"] and n.word.readings[n.sounds[0].readings[0]].feats.get("Ye") == "i":
+            return True
+        spoken_to = any(self._second_person(x) for x in ts[i + 1 : hi])
+        return a is not None and not spoken_to and (pointed and b.form != "یه" and n.cls[:1] == "N" and not n.word.readings[n.sounds[0].readings[0]].feats.get("Clitic") or b.stem in self.sets["setting"]) and a.stem not in self.sets["relative"]
+
+    def _placed(self, ts: list[Token], i: int) -> bool:
+        """«تو یه موقعیت قرار گرفتی»: «قرار گرفتن», «قرار دادن» ask for a place, and no other word names it."""
+        hi = clause(ts, i + 1)[1] if i + 1 < len(ts) and not ts[i].gap else 0
+        j = next((j for j in range(i + 2, hi) if ts[j].form == "قرار" and j + 1 < len(ts) and ts[j + 1].verb in ("گرفتن", "دادن")), -1)
+        return j > 0 and ts[i + 1].cls[:1] in "NDMAX" and ts[i + 1].form not in self.pronouns and not any(x.cls[:1] == "P" or x.form in ("را", "رو", "مورد", "تحت") for x in ts[i + 1 : j])
+
+    def _lies(self, ts: list[Token], i: int, hi: int) -> bool:
+        """«گربه رو دیوار نشسته بود», «فروش رو به کاهش است»: the verb has no object, so «رو» is no mark of one."""
+        b = ts[i + 1]
+        if b.form == "به":
+            end = next((x for x in ts[i + 2 :] if x.person or x.cls in "CSK" or x.gap), None)
+            return end is not None and end.cls == "C"
+        if b.cls[:1] not in "NED" or b.form.startswith("یاد"):
+            return False
+        verb = next((x for x in ts[i + 2 : hi + 1] if x.person or x.form in self.sets["lies"]), None)
+        return verb is not None and bool({verb.form, verb.verb} & self.sets["lies"]) and not any(x.form in ("را", "رو") for x in ts[i + 1 : hi])
+
+    def _marks_object(self, ts: list[Token], i: int) -> bool:
+        """«خودش رو پس کشید», «جایی رو پیدا کرد», «اینا رو ولشون کن»: no noun follows that «on» could belong to."""
+        a, b, n = ts[i - 1] if i and not ts[i - 1].gap else None, ts[i + 1] if i + 1 < len(ts) and not ts[i].gap else None, ts[i + 2] if i + 2 < len(ts) else None
+        if a is None or b is None or a.cls[:1] == "P" and a.form not in self.sets["also_noun"] or a.form in ("پیش", "و") or a.form in ("این", "آن", "همین", "همان") and i > 1 and ts[i - 2].form == "از":
+            return False                                         # «پیش رو», «پشت و رو», «از این رو»
+        if b.form == "در" and i + 2 < len(ts) and ts[i + 2].form == "رو":
+            return False                                         # «رو در رو»
+        if b.cls == "P" and b.form != "به":                      # «کنترلم رو از دست دادم», but «رو به شمال»
+            return True
+        if b.person and b.cls[:1] == "V":
+            return b.verb not in ("زدن", "آوردن", "کردن", "شدن") # «به کسی رو زدن», «رو آوردن»
+        if n is None or b.gap or b.form in ("هم", "تا"):
+            return False
+        return b.cls in ("D", "B") and n.cls[:1] not in "N" or bool(n.person) and b.cls[:1] in "ADB" and self.is_compound(b, n)
+
+    @staticmethod
+    def _no_ordinal(a: Token | None) -> bool:
+        """«یکم صبر کن», «میشه یکم بخوابم»: yekam, a little. The ordinal follows a noun, a name or a number: «قرن بیست و یکم»."""
+        return a is None or a.form != "و" and a.cls[:1] not in "NEMX"
+
+    @staticmethod
+    def _closes(ts: list[Token], i: int, hi: int) -> bool:
+        """Is word i the last of its clause, «گوش بدی و …» included?"""
+        return i == hi - 1 or bool(ts[i].gap) or ts[i + 1].form in ("و", "که", "تا", "یا")
+
     @staticmethod
     def _prefix(ts: list[Token], i: int) -> int:
         """Is a «می» that stands alone the prefix of the verb after it (1), or wine (-1)? «می شد», «می و معشوق»; 0 not known."""
@@ -332,7 +576,7 @@ class Grammar:
         if t.gap or j >= len(ts) or ts[j - 1].gap or ts[j].cls[:1] not in "NAEX" or a is not None and (a.cls[:1] in "PK" or a.form == "و"):
             return False
         _, hi = clause(ts, j)
-        if not any(x.person or x.cls == "C" for x in ts[j + 1 : hi]) or any(self._second_person(x) for x in ts[i + 1 : hi]):
+        if self._finite_after(ts, j, hi) is None or any(self._second_person(x) for x in ts[i + 1 : hi]):
             return False
         end = j
         while end + 1 < hi and not ts[end].gap and ts[end + 1].cls[:1] in "NAER" and not ts[end + 1].person:
@@ -341,7 +585,11 @@ class Grammar:
         if owned and end + 1 < len(ts) and not ts[end].gap and ts[end + 1].form in ("را", "رو"):
             return False
         if a is None or not owned:
-            return a is not None or ts[j].stem in self.sets["container"] or ts[i + 1].form in DEMONSTRATIVE
+            verb = self._finite_after(ts, j, hi)
+            return a is not None or ts[j].stem in self.sets["container"] or ts[i + 1].form in DEMONSTRATIVE or verb is not None and verb.person[:1] in ("1", "2") or self._complete(ts[j])
+        r = ts[j].word.readings[ts[j].sounds[0].readings[0]] if ts[j].sounds else None
+        if r is not None and r.feats.get("Clitic", "2Sing") != "2Sing" and a.stem not in self.sets["relative"]:
+            return True                                          # «شیمی تو زندگیمون مهمه»: the noun has its possessor
         return ts[j].stem in self.sets["container"] and a.stem not in self.sets["relative"] and not (j + 1 < hi and self.is_compound(ts[j], ts[j + 1]))
 
     @staticmethod
@@ -585,6 +833,18 @@ class Grammar:
         if b.form in verbs:
             return True
         return any(r.lemma in verbs for r in b.word.live[:2] if r.feats.get("VerbForm") in ("Inf", "Part"))
+
+
+def _is_so(t: Token) -> bool:
+    """«مهمه», «خوبه»: an adjective with the spoken «is»."""
+    r = t.word.readings[t.sounds[0].readings[0]] if t.sounds else None
+    return r is not None and tag_of(r) == "A" and r.feats.get("Clitic") == "3Sing" and r.register == "colloquial"
+
+
+def _only_verb(t: Token) -> bool:
+    """A finite verb that is nothing else: not «ساختن», «بیان», nor the second part of «روش شناسی»."""
+    return bool(t.person) and all(tag_of(r) in "VC" for r in t.word.live if r.scores.get("lex", 0.0) > -4) and not any(
+        r.feats.get("Tense") == "Pres" and r.feats.get("Mood", "Ind") == "Ind" and r.feats.get("Aspect") != "Imp" for r in t.word.live[:1])
 
 
 def clause(ts: list[Token], i: int) -> tuple[int, int]:
