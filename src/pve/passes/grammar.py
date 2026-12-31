@@ -20,7 +20,7 @@ import numpy as np
 from ..ir import Reading
 from ..phonemes import VOWELS
 from .linear import level
-from .view import ZWNJ, Token, View, is_stem, person_of, tag_of
+from .view import ZWNJ, Token, View, is_stem, person_of, sound_of, tag_of
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -35,6 +35,7 @@ RULES: dict[str, float] = {
     "e.indefinite": -1.5, "e.pronoun": 1.0, "e.preposition": 0.5,
     "e.clock": 2.0, "e.quantity": 1.0, "e.name_first": -1.0, "e.hour": 3.0, "e.date": 3.0, "e.compound": -3.0, "e.second_part": -1.0, "e.particle_noun": -2.0,
     "e.possessor": 3.5, "e.no_possessor": -3.0, "e.date_then_this": -3.0, "e.date_of_this": 4.0,
+    "r.compound": 4.0, "r.after_object": 3.0, "r.place_number": 2.0, "e.indefinite_adjective": 2.0,
 }
 PRODUCTIVE = 8                                    # a second part with so many first parts also makes new compounds
 _NOMINAL = frozenset("NAEMRDLX")
@@ -71,11 +72,37 @@ class Grammar:
         rows = (line.split("\t") for line in path.read_text("utf-8").splitlines() if line and line[0] != "#")
         return {r[0]: frozenset(r[1].split()) for r in rows}
 
-    def _first_parts(self, second: str) -> frozenset[str]:
+    @cached_property
+    def compound_sounds(self) -> dict[tuple[str, str], tuple[str, str]]:
+        """(first part, second part) -> the sounds they have in the compound; "" for one that is no homograph."""
+        path = self.data / "compounds.tsv"
+        rows = (line.split("\t") for line in path.read_text("utf-8").splitlines() if line and line[0] != "#") if path.exists() else ()
+        return {(x, r[0]): (a, b) for r in rows if len(r) > 2 for x, a, b in (item.split(":") for item in r[2].split())}
+
+    @staticmethod
+    def _bases(second: str) -> list[str]:
         """«فروش», also in «کتاب فروش‌ها», «کتاب فروشی», «کتاب فروشان», «کتاب فروشا»."""
         bare = second.split(ZWNJ, 1)[0]
-        forms = {second, bare, *(bare[: -len(x)] for x in ("ی", "ان", "ها", "ا") if bare.endswith(x))}
-        return frozenset().union(*(self.compounds[x] for x in forms if x in self.compounds))
+        return list(dict.fromkeys([second, bare, *(bare[: -len(x)] for x in ("ی", "ان", "ها", "ا") if bare.endswith(x))]))
+
+    def _first_parts(self, second: str) -> frozenset[str]:
+        return frozenset().union(*(self.compounds[x] for x in self._bases(second) if x in self.compounds))
+
+    def _in_compound(self, ts: list[Token], i: int) -> int:
+        """The sound that word i has as a part of a compound written with a space: «کشتی کار» koSti kAr; -1 when none is known.
+        Not in «کشتی کار می‌کند», where the second word belongs to the verb, and not when a noun that also stands alone
+        goes on as a phrase of its own: «ناخدای کشتی کار را تعطیل کرد»."""
+        t = ts[i]
+        for first, second, part in ((i, i + 1, 0), (i - 1, i, 1)):
+            if first < 0 or second >= len(ts) or ts[first].gap or second + 1 < len(ts) and not ts[second].gap and self.is_compound(ts[second], ts[second + 1]):
+                continue
+            after = ts[second + 1] if second + 1 < len(ts) and not ts[second].gap else None
+            if after is not None and after.cls != "C" and ts[second].form == ts[second].stem and ts[second].form in self.light:
+                continue
+            for base in self._bases(ts[second].form)[: 1 if part else None]:
+                if sound := self.compound_sounds.get((ts[first].form, base), ("", ""))[part]:
+                    return sound_of(t.sounds, sound)
+        return -1
 
     # ---------------------------------------------------------------------------------- constraint
     def is_compound(self, noun: Token, verb: Token) -> bool:
@@ -142,9 +169,15 @@ class Grammar:
         particle = bool(t.sounds) and tag_of(t.word.readings[t.sounds[0].readings[0]]) in "PKSRDI" and t.sounds[0].lex > -0.05
         object_ = b is not None and not t.gap and b.form in ("را", "رو") and "R" not in b.cls
         governed = a is not None and not a.gap and (a.cls == "P" or a.form in ("این", "آن", "هر", "یک", "چند", "همین", "همان"))
-        for s in t.sounds:
+        inside = self._in_compound(ts, i)
+        after_object = a is not None and not a.gap and a.form in ("را", "رو") and "R" not in a.cls and self._closes_clause(ts, i)
+        uncounted = b is None or t.gap or b.cls[:1] not in "NAM" or i + 2 < len(ts) and not b.gap and self.is_compound(b, ts[i + 2])
+        in_place = uncounted and governed and a is not None and (a.form in ("در", "توی", "داخل") or a.form in DEMONSTRATIVE) and self._no_sum(ts, i)
+        for n, s in enumerate(t.sounds):
             for k in s.readings:
                 r = t.word.readings[k]
+                if n == inside:
+                    yield k, "r.compound"
                 tag, who = tag_of(r), person_of(r)
                 if casual is not None and r.register == "colloquial":
                     yield k, "r.colloquial" if casual else "r.colloquial_alone"
@@ -159,6 +192,8 @@ class Grammar:
                         yield k, "r.agree" if who == subject else "r.disagree"
                     if last and not others:
                         yield k, "r.last_verb"
+                    if after_object:
+                        yield k, "r.after_object"
                     if b is not None and not t.gap and (b.person or b.cls == "C") and b.form not in ("که",):
                         yield k, "r.verb_before_verb"
                     if object_:
@@ -175,8 +210,10 @@ class Grammar:
                         yield k, "r.counted"
                     elif a is not None and a.form in self.sets["numeral_after"]:
                         yield k, "r.after_counter"
-                    elif b is None or b.cls[:1] not in "NAM":
+                    elif uncounted:
                         yield k, "r.number_alone"
+                if in_place and tag == "N" and any(tag_of(x) == "M" for x in t.word.live):
+                    yield k, "r.place_number"
                 if tag == "E" and a is not None and not a.gap:
                     if a.form in self.sets["title"] or a.form in self.sets["title_ezafe"]:
                         yield k, "r.title_name"
@@ -188,6 +225,33 @@ class Grammar:
                     yield k, "r.neither_nor"
                 if tag == "P" and r.pos == "ADP" and len(t.sounds) > 1 and "Clitic" not in r.feats:     # «رویش» on it: has its object
                     yield k, "r.preposition_open" if b is None or t.gap or b.cls[:1] in "VCKSP" or b.form in ("را", "رو", "هم") else "r.preposition_closed"
+
+    def _equation(self, ts: list[Token], i: int) -> bool:
+        """«مشکل گرانی است»: one noun is the other. With another subject it is noun and adjective: «ایران کشور پهناوری است»."""
+        first = i == 0 or bool(ts[i - 1].gap) or ts[i - 1].cls[:1] in "KSCV"
+        return first and i + 2 < len(ts) and ts[i + 2].cls == "C"
+
+    def _closes_clause(self, ts: list[Token], i: int) -> bool:
+        """After an object with را the clause needs its verb. Is word i the last that can be it? «پشه را کشتی؟», «پشه را کشتی و
+        پنجره را نبستی»; not «او را کشتی نجات داد», «او را کشتی و هواپیما نجات داد»."""
+        t = ts[i]
+        if i + 1 == len(ts) or t.gap and t.gap not in "«»()" or ts[i + 1].cls == "S" or ts[i + 1].form == "که":
+            return True
+        if ts[i + 1].form != "و" or i + 2 == len(ts):
+            return False
+        who = {person_of(r) for r in t.word.live} - {""}
+        for x in ts[i + 2 :]:                                    # the second clause has an object of its own, or the same subject
+            if x.form in ("را", "رو") or x.person in who:
+                return True
+            if x.person or x.gap:
+                break
+        return False
+
+    @staticmethod
+    def _no_sum(ts: list[Token], i: int) -> bool:
+        """«پنج ضرب در ده می‌شود پنجاه», «یک در ده»: the number is a number."""
+        sums = ("ضرب", "تقسیم", "ضربدر")
+        return not (i > 1 and ts[i - 2].cls == "M") and not any(x.form in sums for x in ts[max(0, i - 3) : i + 3])
 
     def _nominative(self, ts: list[Token], j: int) -> bool:
         """Is the pronoun a subject: no preposition or possible ezafe before it, no را after it?"""
@@ -239,6 +303,10 @@ class Grammar:
             yield "e.superlative"
         if r is not None and (r.feats.get("Ye") == "i" or r.feats.get("Clitic")) and t.cls[:1] == "N":
             yield "e.indefinite"
+        elif t.cls[:1] == "N" and b.cls[:1] == "A" and b.sounds and not (i and ts[i - 1].form in DEMONSTRATIVE) and not self._equation(ts, i):
+            q = b.word.readings[b.sounds[0].readings[0]]
+            if q.pos == "ADJ" and q.feats.get("Ye") == "i":
+                yield "e.indefinite_adjective"
         if b.form in self.pronouns and t.cls[:1] == "N":
             yield "e.pronoun"
         if t.cls[:1] in "ANB" and (b.form in self.pronouns or b.form in DEMONSTRATIVE):
