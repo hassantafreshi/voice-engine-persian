@@ -83,7 +83,7 @@ def main():
     if due("features"):
         py("pt_feats.py", "--encoder", enc, "--out", feats, "--jobs", a.jobs, *(["--reuse", a.reuse or feats] if a.reuse or os.path.exists(feats) else []))
     if due("train"):
-        py("pt_train.py", "--feats", feats, "--out", run, "--steps", a.steps)
+        py("pt_train.py", "--part", "held", "--feats", feats, "--out", run, "--steps", a.steps)
         py("pt_ezafe.py", "--feats", feats, "--out", run)
         py("pt_memory.py", run)
     if due("pack"):

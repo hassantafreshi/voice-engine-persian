@@ -59,6 +59,10 @@ def main():
         torch.onnx.export(eh, (torch.randn(3, 3 * e["dim"]),), os.path.join(a.out, "ezafe.onnx"), input_names=["x"], output_names=["logit"],
                           dynamic_axes={"x": {0: "n"}, "logit": {0: "n"}}, opset_version=17, dynamo=False)
         state["ezafe"] = e["model"]
+    tuned = os.path.join(a.run, "tagger.pt")                   # pt_tagger.py: the encoder and both heads were trained together
+    if os.path.exists(tuned) and os.path.exists(os.path.join(a.encoder, "ezafe.onnx")):
+        state["tagger_head"] = {k[5:]: v for k, v in torch.load(tuned, map_location="cpu").items() if k.startswith("head.")}
+        shutil.copyfile(os.path.join(a.encoder, "ezafe.onnx"), os.path.join(a.out, "ezafe.onnx"))
     torch.save(state, os.path.join(a.out, "model.pt"))
     for fn in ("encoder.onnx", "sentencepiece.bpe.model", "pieces.npy"):
         src = os.path.join(a.encoder, fn)
@@ -69,7 +73,7 @@ def main():
     key = lambda r: D["readings"][r][0] + "|" + D["readings"][r][1]
     meta = {
         "kind": "sense",
-        "encoder": "intfloat/multilingual-e5-small (MIT), ONNX int8, frozen",
+        "encoder": "intfloat/multilingual-e5-small (MIT), ONNX int8, " + ("fine-tuned" if os.path.exists(tuned) else "frozen"),
         "gloss_keys": [str(x) for x in Z["desc"]],
         "known_readings": {key(r): int(D["r_ident"][r]) for r in np.flatnonzero(ck["known"]) if r > 0},
         "heldout": ck["heldout"],

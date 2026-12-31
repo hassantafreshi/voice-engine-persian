@@ -3,8 +3,8 @@
   python tools/structure/prep_own.py [--scorers DIR]
 Reads   DIR/data/own/own_homographs_{1,2}.tsv (group T: the last sentence of each (word, reading) block is a test item),
         own_homographs_z.tsv (group Z: test only; the model never sees these words as targets), readings.json,
-        senses/sentences_*.jsonl and, when present, train2/sentences_*.jsonl
-Writes  DIR/work/structure/own_train.pkl (training and development items, the last field tells which), own_dev.json,
+        senses/sentences_*.jsonl and, when present, train2/sentences_*.jsonl, train{3,4}/final_*.jsonl
+Writes  DIR/work/structure/own_train.pkl (training and development items; the last three fields: development or not, fold, source), own_dev.json,
         own_test.json; appends the new token types and readings to data.pkl.
 A fifth of the sentences of every (word, reading) is the development set of the words HomoRich hardly covers; at
 least one sentence stays for training, and a text that is in it is in no training item, whatever its target word.
@@ -82,7 +82,7 @@ def add(s, w, g, occurrence=0, dev=False, source="", fold=-1):
             rids.append(rindex[q])
             shp = [rs[j].scores["shape"] for j in snd.readings if "shape" in rs[j].scores]
             ext.append(F.ext_feats(rs[snd.readings[0]].scores.get("word"), float(np.logaddexp.reduce(shp)) if shp else None))
-        train.append((np.array([type_id(x) for x in F.stream(sen)], np.int64), t.at, rids, gi, np.array([x.lex for x in t.sounds], np.float32), np.stack(ext), dev))
+        train.append((np.array([type_id(x) for x in F.stream(sen)], np.int64), t.at, rids, gi, np.array([x.lex for x in t.sounds], np.float32), np.stack(ext), dev, fold, source))
         if dev: dev_items.append({"s": s, "target": w, "gold": g, "occurrence": occurrence, "source": source})
         stat["development" if dev else "train"] += 1; return
     stat["target not found"] += 1
@@ -102,7 +102,7 @@ ztest = {t["target"] for t in test if t["group"] == "Z"}          # the Z words 
 overlap = set()
 if os.path.exists(S + "/data/own/overlap.json"):
     o = json.loads(Path(S + "/data/own/overlap.json").read_text("utf-8")); overlap = set(o if isinstance(o, list) and (not o or isinstance(o[0], str)) else [x.get("text", "") for x in o] if isinstance(o, list) else o.keys())
-for fn in sorted(glob.glob(S + "/data/own/senses/sentences_*.jsonl")) + sorted(glob.glob(S + "/data/own/train2/sentences_*.jsonl")):
+for fn in sorted(glob.glob(S + "/data/own/senses/sentences_*.jsonl")) + sorted(glob.glob(S + "/data/own/train2/sentences_*.jsonl")) + sorted(glob.glob(S + "/data/own/train[34]/final_*.jsonl")):
     for line in filter(None, Path(fn).read_text("utf-8").split("\n")):
         d = json.loads(line)
         if d["word"] in skip or d["word"].split(F.ZW)[0] in skip or d["text"] in overlap or T.norm(d["word"]) in ztest: stat["skipped (held-out word, Z word or overlap)"] += 1; continue
