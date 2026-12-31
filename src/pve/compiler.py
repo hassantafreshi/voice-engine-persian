@@ -108,7 +108,7 @@ class Compiler:
         self._evidence(views, on, clock)
         weights = self._weights(u)
         lattices = [Lattice(v, self.grammar if on("grammar") else None, weights) for v in views]
-        if on("document") and len(views) > 1 and document.annotate(views, [posteriors(x) for x in lattices]):
+        if on("document") and len(views) > 1 and document.annotate(views, [posteriors(x) for x in lattices], self.grammar.sets):
             lattices = [Lattice(v, self.grammar if on("grammar") else None, weights) for v in views]
         clock("document")
         for x in lattices:

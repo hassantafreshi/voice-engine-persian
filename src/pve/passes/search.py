@@ -20,7 +20,7 @@ import numpy as np
 from ..ir import Ezafe, Reading
 from ..phonemes import ezafe_form
 from .grammar import Grammar
-from .view import Token, View
+from .view import Token, View, tag_of
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 NEVER = -60.0            # log-probability of what grammar forbids; finite, so that a wrong rule cannot break a sentence
@@ -111,7 +111,14 @@ class Lattice:
         a, b = self.states[i], self.states[i + 1]
         t, n = self.view.tokens[i], self.view.tokens[i + 1]
         m = np.zeros((len(a), len(b)))
-        if self.grammar is None or t.word.ezafe_hard is not None:
+        if self.grammar is None:
+            return m
+        finite = [tag_of(n.word.readings[q.reading]) == "V" for q in b] if not t.gap else []
+        written = any(finite) and not all(finite)                    # «راننده‌ی کرد»: a written ezafe is no fault of ours, but no
+        for x, s in enumerate(a):                                    # finite verb can follow it when the word has another reading
+            if written and s.ezafe and tag_of(t.word.readings[s.reading]) in "NAE" and (t.word.ezafe_hard is not None or t.word.readings[s.reading].feats.get("Ezafe")):
+                m[x] = [NEVER if v else 0.0 for v in finite]
+        if t.word.ezafe_hard is not None:
             return m
         for x, s in enumerate(a):
             r = t.word.readings[s.reading]

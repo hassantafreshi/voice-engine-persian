@@ -20,6 +20,7 @@ import numpy as np
 
 from ..ir import Reading
 from ..phonemes import VOWELS
+from . import tense
 from .linear import level
 from .view import ZWNJ, Token, View, is_stem, person_of, sound_of, tag_of
 
@@ -38,6 +39,8 @@ RULES: dict[str, float] = {
     "e.possessor": 3.5, "e.no_possessor": -3.0, "e.date_then_this": -3.0, "e.date_of_this": 4.0,
     "r.compound": 4.0, "r.after_object": 3.0, "r.place_number": 2.0, "e.indefinite_adjective": 2.0,
     "r.inside": 6.0, "r.prefix": 12.0, "r.no_prefix": 6.0, "r.me_and_you": 4.0, "r.phrase": 5.0,
+    "r.tense_progressive": 8.0, "r.tense_adverb": 4.0, "r.tense_joined": 4.0, "r.tense_but_now": 5.0, "r.tense_no_modal": 2.0,
+    "r.tool": 5.0, "r.subject_of": 5.0, "r.transitive": 6.0, "r.when": 2.5, "r.around": 3.0,
     "e.that": 9.0, "e.larger_part": 5.0, "e.each": 6.0, "e.at_most": -5.0, "e.phrase": 8.0, "e.object_owner": 3.0,
 }
 PRODUCTIVE = 8                                    # a second part with so many first parts also makes new compounds
@@ -88,6 +91,50 @@ class Grammar:
         """(homograph, next word) -> its sound there: «چک بی‌محل» is a cheque."""
         rows = (item.split(":") for item in self.sets.get("phrase_sound", ()))
         return {(word, x): phones for word, phones, after in rows for x in after.split(",")}
+
+    @cached_property
+    def pairs_of(self) -> dict[str, dict[str, frozenset[str]]]:
+        """The lists "verb:word,word …" by name and verb."""
+        return {name: {verb: frozenset(ws.split(",")) for verb, _, ws in (item.partition(":") for item in self.sets.get(name, ()))} for name in ("verb_tool", "verb_subject")}
+
+    @cached_property
+    def noun_verbs(self) -> dict[str, tuple[str, frozenset[str]]]:
+        rows = (item.split(":") for item in self.sets.get("noun_verb", ()))
+        return {noun: (phones, frozenset(verbs.split(","))) for noun, phones, verbs in rows}
+
+    def _verb_rules(self, ts: list[Token], i: int, lo: int) -> dict[str, str]:
+        """lemma -> the rule that speaks for it, for a verb spelled like a form of another: «با چاقو ببرید» beborid,
+        «گیاهی نمی‌روید» nemiruyad, «ظرف را بشوی» beSuy: شدن has no object."""
+        out: dict[str, str] = {}
+        t = ts[i]
+        lemmas = {r.lemma for r in t.word.live if person_of(r)}
+        if len(lemmas) < 2 or len(t.sounds) < 2:
+            return out
+        for lemma in lemmas:
+            tools, subjects = self.pairs_of["verb_tool"].get(lemma, ()), self.pairs_of["verb_subject"].get(lemma, ())
+            for j in range(lo, i):
+                x = ts[j]
+                if x.form in tools and j > lo and ts[j - 1].form == "با":
+                    out[lemma] = "r.tool"
+                if x.stem in subjects or subjects and any(b in subjects for b in self._bases(x.form)):
+                    k = j
+                    while k > lo and ts[k - 1].cls[:1] in "NADM" and not ts[k - 1].gap and (ts[k - 1].cls[:1] == "D" or ts[k - 1].word.ezafe_logit.get("linear", 0.0) > 0):
+                        k -= 1
+                    if not (k > lo and ts[k - 1].cls == "P") and not any(self.pronouns.get(y.form, "") == "2p" for y in ts[lo:i]):
+                        out[lemma] = "r.subject_of"
+        if {"شدن", "شستن"} <= lemmas and any(x.form in ("را", "رو") for x in ts[lo:i]) and ts[i - 1].form not in self.sets["object_adjective"]:
+            out["شستن"] = "r.transitive"
+        return out
+
+    def _asks_when(self, ts: list[Token], i: int, verb: str) -> bool:
+        """«کی اومدی؟», «شما کی می‌روید؟»: with a verb of the first or second person «کی» is no subject, so it is key; not
+        «با کی اومدی», «کی را دیدی», «کی هستی»."""
+        b = ts[i + 1] if i + 1 < len(ts) else None
+        if ts[i].form != "کی" or b is None or ts[i].gap or verb[:1] not in ("1", "2") or b.form in ("را", "رو", "و"):
+            return False
+        _, hi = clause(ts, i)
+        end = next((x for x in ts[i + 1 : hi] if x.person), None)
+        return end is not None and end.cls != "C" and end.stem not in ("شدن", "بودن") and not (i and not ts[i - 1].gap and ts[i - 1].cls[:1] in "PN" and ts[i - 1].word.ezafe_logit.get("linear", 0.0) > -3)
 
     @staticmethod
     def _bases(second: str) -> list[str]:
@@ -191,9 +238,23 @@ class Grammar:
         within = t.form == "تو" and self._inside(ts, i)
         me_and = t.form == "تو" and a is not None and not a.gap and a.form == "و" and i > 1 and not ts[i - 2].gap and ts[i - 2].form in self.pronouns
         prefix = self._prefix(ts, i) if t.form in ("می", "نمی") else 0
+        lemmas = self._verb_rules(ts, i, lo) if t.cls[:1] == "V" else {}
+        when_ = self._asks_when(ts, i, verb)
+        noun, verbs = self.noun_verbs.get(t.form, ("", frozenset()))
+        around = sound_of(t.sounds, noun) if verbs and b is not None and not t.gap and b.cls[:1] in "NE" and any(x.person and x.stem in verbs for x in ts[i + 2 : hi]) else -1
+        times = list(tense.evidence(ts, i, self.sets, self.is_compound)) if tense.two_tenses(t) else ()
         for n, s in enumerate(t.sounds):
             for k in s.readings:
                 r = t.word.readings[k]
+                for rule, when in times:
+                    if tense.tense_of(r) == when:
+                        yield k, rule
+                if r.lemma in lemmas and person_of(r):
+                    yield k, lemmas[r.lemma]
+                if when_ and tag_of(r) == "B":
+                    yield k, "r.when"
+                if n == around:
+                    yield k, "r.around"
                 if within and tag_of(r) == "P":
                     yield k, "r.inside"
                 if me_and and tag_of(r) == "R":

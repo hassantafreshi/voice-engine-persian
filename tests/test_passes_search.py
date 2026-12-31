@@ -79,7 +79,7 @@ def test_reading_and_ezafe_are_decided_together():
     verb = r("mord", "VERB", math.log(0.6), feats={"VerbForm": "Fin", "Person": "3", "Number": "Sing"})
     noun = r("mard", "NOUN", math.log(0.4))
     s, _ = solve(word("صدای", r("sedA", feats={"Ezafe": "ye"})), word("مرد", verb, noun))
-    assert said(s)[1] == "mord"                                                    # a written ezafe leaves both open
+    assert said(s)[1] == "mard"                                                    # and so does a written one
     s, _ = solve(word("کتاب", r("ketAb"), z=3.0), word("مرد", verb, noun))
     assert said(s) == ["ketAbe", "mard"]
 
