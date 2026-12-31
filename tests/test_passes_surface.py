@@ -6,7 +6,7 @@ import pytest
 from pve.compiler import Compiler
 from pve.ir import Break, Ezafe, Reading, Sentence, Word
 from pve.passes.postlex import Style, surface
-from pve.passes.view import group_sounds, sound_of
+from pve.passes.view import View, group_sounds, sound_of
 
 
 @pytest.fixture(scope="module")
@@ -93,3 +93,21 @@ def test_the_article_leans_on_the_word_before():
         return surface(Sentence(words, 0, 0))
     assert said("hojjat") == ["hojjat", "ol?eslAm"]
     assert said("ruhA") == ["ruhA", "?ol?eslAm"]                            # after a vowel the stop stays
+
+
+def test_no_ezafe_before_a_word_that_leans(c):
+    """«حجت الاسلام»: the joint vowel is in the second word, hojjat-oleslAm, never hojjate."""
+    u = c.compile("حجت الاسلام آمد.")
+    assert u.words[1].reading.feats.get("Liaison") == "1"
+    assert u.words[0].ezafe is Ezafe.NONE and u.words[0].ezafe_p < 1e-9
+    assert "ol?eslAm" in c.phones(u) and "?ol?eslAm" not in c.phones(u)
+
+
+def test_a_preposition_with_its_pronoun_needs_nothing_after_it(c):
+    """«زیرش» under it: the object is in the word, unlike «زیر» under."""
+    def rules(feats):
+        words = [Word(f, f, 0, 0, readings=r) for f, r in (("آن", [Reading("?An", "PRON", scores={"lex": 0.0})]),
+                                                          ("رویش", [Reading("ruyaS", "ADP", feats=feats, scores={"lex": -0.2}), Reading("ruyeS", "NOUN", scores={"lex": -1.6})]),
+                                                          ("بود", [Reading("bud", "VERB", feats={"VerbForm": "Fin", "Person": "3", "Number": "Sing"}, scores={"lex": 0.0})]))]
+        return {rule for _, rule in c.grammar.reading_rules(View(Sentence(words, 0, 0)).tokens, 1)}
+    assert "r.preposition_open" in rules({}) and "r.preposition_open" not in rules({"Clitic": "3Sing"})

@@ -39,7 +39,7 @@ def test_same_input_same_output(c):
 
 
 def test_senses_of_a_homograph(c):
-    assert "kaSti" in c.phones(c.compile("ناخدا کشتی را به بندر برد."))
+    assert "keSti" in c.phones(c.compile("ناخدا کشتی را به بندر برد."))
     assert "koSti" in c.phones(c.compile("تیم ملی کشتی ایران مدال طلا گرفت."))
 
 
@@ -52,7 +52,7 @@ def test_diacritics_are_hard(c):
 def test_request_override_is_hard(c):
     o = Options(overrides=Overrides.of([{"word": "کشتی", "reading": "koSti", "scope": "request"}]))
     assert "koSti" in c.phones(c.compile("ناخدا کشتی را به بندر برد.", o))
-    assert "kaSti" in c.phones(c.compile("ناخدا کشتی را به بندر برد."))
+    assert "keSti" in c.phones(c.compile("ناخدا کشتی را به بندر برد."))
 
 
 def test_every_pass_can_be_switched_off(c):
@@ -70,7 +70,7 @@ def test_json_lists_candidates_nbest_and_the_source(c):
     d = c.json(c.compile(text), nbest=4)
     words = d["sentences"][0]["words"]
     assert text[words[1]["start"] : words[1]["end"]] == "کشتی"
-    assert {"kaSti", "koSti"} <= {x["phones"] for x in words[1]["candidates"]}
+    assert {"keSti", "koSti"} <= {x["phones"] for x in words[1]["candidates"]}
     assert sum(x["p"] for x in words[1]["candidates"]) <= 1.001
     best = d["sentences"][0]["nbest"]
     assert len(best) == 4 and best[0]["logp"] >= best[1]["logp"]
@@ -79,7 +79,7 @@ def test_json_lists_candidates_nbest_and_the_source(c):
 
 def test_explain_names_word_runner_up_and_evidence(c):
     text = c.explain(c.compile("ناخدا کشتی را به بندر برد."), "کشتی")
-    assert "kaSti" in text and "    before k" in text and "for:" in text
+    assert "keSti" in text and "    before k" in text and "for:" in text
 
 
 def test_trace_names_the_passes(c):
@@ -90,7 +90,7 @@ def test_trace_names_the_passes(c):
 def test_document_sense(c):
     """The bare second mention follows the first."""
     u = c.compile("ناخدا کشتی را از بندر بیرون برد. کشتی بزرگ بود.")
-    assert u.sentences[1].words[0].reading.phones == "kaSti"
+    assert u.sentences[1].words[0].reading.phones == "keSti"
 
 
 class Stub:

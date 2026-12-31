@@ -184,7 +184,7 @@ class Grammar:
                     yield k, "r.light_noun"
                 if t.form == "نه" and tag == "I" and any(x.form == "نه" for j, x in enumerate(ts) if j != i):
                     yield k, "r.neither_nor"
-                if tag == "P" and r.pos == "ADP" and len(t.sounds) > 1:
+                if tag == "P" and r.pos == "ADP" and len(t.sounds) > 1 and "Clitic" not in r.feats:     # «رویش» on it: has its object
                     yield k, "r.preposition_open" if b is None or t.gap or b.cls[:1] in "VCKSP" or b.form in ("را", "رو", "هم") else "r.preposition_closed"
 
     def _nominative(self, ts: list[Token], j: int) -> bool:

@@ -23,8 +23,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(Path(__file__).resolve().parent), str(ROOT / "tools/passes")]
+import own_sentences as own
 import sets as T
-from prep import between, clean, gold, respaced
+from prep import between, clean, curated, gold, respaced
 from public import public_lexicon, public_shards
 
 from pve.codegen import units
@@ -270,6 +271,34 @@ def compare(toks, c: T.Golden) -> list[str]:
     return errs
 
 
+def own_sentences(engine: Engine, fold: int, log: list | None = None) -> dict:
+    """The held-out fold of the project's own sentences: as many for a rare reading as for the usual one, so the figure is
+    about telling the readings apart, not about running text."""
+    corpus = {w for w, ps in T.known_words().items() if len(ps) > 1}
+    rs, links = [], Counter()
+    for r in own.load()[0]:
+        if r["fold"] != fold:
+            continue
+        toks = [t for s in engine.compile(r["text"]).sentences for t in View(s).tokens]
+        k = own.locate(toks, r)
+        g = curated(toks[k], r["phones"]) if k >= 0 else -1
+        if k >= 0 and not toks[k].ambiguous:
+            continue
+        said = next((j for j, s in enumerate(toks[k].sounds) if any(toks[k].word.readings[x] is toks[k].word.reading for x in s.readings)), -1) if k >= 0 else -1
+        ok = g >= 0 and g == said
+        rs.append({"ok": ok, "word": r["word"], "phones": r["phones"], "usual": g == 0, "corpus": T.norm(r["word"]) in corpus, "text": r["text"], "known": g >= 0})
+        if g >= 0 and r.get("ezafe") is not None:
+            links[bool(toks[k].word.ezafe.value), bool(r["ezafe"])] += 1
+        if not ok and log is not None:
+            log.append(f"own\t{r['word']}\twant {r['phones']}\tgot {toks[k].word.reading.phones if k >= 0 and toks[k].word.reading else ''}\t{r['text']}")
+    pick = lambda f: summary([r for r in rs if f(r)])
+    return {"all": pick(lambda r: True), "always the usual reading would be right in": T.rate(sum(r["usual"] for r in rs), len(rs)),
+            "words that HomoRich has homograph sentences for": pick(lambda r: r["corpus"]), "words that it has none for": pick(lambda r: not r["corpus"]),
+            "the usual reading was meant": pick(lambda r: r["usual"]), "another reading was meant": pick(lambda r: not r["usual"]),
+            "reading not in the lexicon": sum(not r["known"] for r in rs), "ezafe added / missed": f"{links[True, False]} / {links[False, True]} of {links[True, True] + links[False, True]} spoken",
+            "_rows": rs}
+
+
 def compounds(engine: Engine, rows: list[dict], log: list | None = None) -> dict:
     """The compounds of HomoRich («آهنگ‌ساز») written with a space: is an ezafe put between the parts where none is heard?"""
     words = T.vocabulary()
@@ -365,6 +394,7 @@ def main() -> None:
     ap.add_argument("--data", type=Path, help="another data directory, e.g. with a cc0 shard built without the test rows of HomoRich")
     ap.add_argument("--structure", help="directory of the structural model")
     ap.add_argument("--off", default="", help="passes to leave out everywhere, separated by commas")
+    ap.add_argument("--own-fold", type=int, default=4, help="fold of the own sentences to report, one that the tables were not trained on; -1: none")
     ap.add_argument("--limit", type=int, default=0, help="rows of each HomoRich part (0: all)")
     ap.add_argument("--json", type=Path)
     ap.add_argument("--known-failures", action="store_true", help="write tests/golden/known_failures.txt and stop")
@@ -393,6 +423,10 @@ def main() -> None:
     d |= by_group(rs)
     result["HomoRich development split"] = d
     result["calibration on running text, development"] = calibration(conf)
+    if a.own_fold >= 0:
+        d = own_sentences(e, a.own_fold, log)
+        d.pop("_rows")
+        result[f"own sentences, fold {a.own_fold}, held out"] = d
     for k, v in result.items():
         show(k, v)
     if not a.dev:

@@ -1,6 +1,6 @@
 """Everything that is trained for the decision passes, with one command.
 
-    export PVE_SCRATCH=...                              # data/work/homorich.pkl, data/dicts, data/work/label_fixes.jsonl
+    export PVE_SCRATCH=...                              # data/work, data/dicts, data/own; see own_sentences.py
     nice -n 10 python tools/passes/refit.py --work DIR                    # train, and compare on the development sets
     nice -n 10 python tools/passes/refit.py --work DIR --install          # and put the tables into src/pve/data
 
@@ -9,13 +9,14 @@ the passes while it runs cannot mix two states; the repository only changes with
 with a log of its own in DIR/logs:
 
     definitions   the Persian glosses of the dictionaries that may be used (Wiktionary)
-    prep          the training samples: readings, ezafes, compounds written with a space
+    prep          the training samples: readings, ezafes, compounds written with a space, and this project's own sentences
     scorers       word, shape and ezafe scorers, with the corrected labels           scorers.npz
     senses        word and sense vectors                                             senses.npz
     light_verbs   the words that make a verb with a light verb                       light_verbs.tsv
     compounds     the compounds that are also written with a space                   compounds.tsv
     fit           the weights of all passes, on the development split                weights.json
-    dev           the engine before and after on the development sets, never on a frozen one
+    dev           the engine before and after on the development sets, never on a frozen one, and on the fold of the own
+                  sentences that is held out
 
 --from STAGE goes on in an existing DIR from that stage. The list of known failures is not touched: see
 tools/eval/run.py --known-failures.
@@ -49,12 +50,14 @@ def main() -> None:
     ap.add_argument("--from", dest="first", choices=STAGES)
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--structure", type=Path, help="weights of the structural model: also measure the engine with it")
+    ap.add_argument("--own-out", default="4", metavar="FOLDS", help="folds of the own sentences that are held out; the structural model holds out the same")
     ap.add_argument("--no-fixes", action="store_true", help="train on the labels of the corpus as they are")
     ap.add_argument("--install", action="store_true", help="copy the tables into src/pve/data when every stage has succeeded")
     a = ap.parse_args()
     if not os.environ.get("PVE_SCRATCH"):
         sys.exit("Set PVE_SCRATCH to the directory that holds data/work and data/dicts.")
     data = Path(os.environ["PVE_SCRATCH"]) / "data"
+    need(data / "own")
     rows, dicts, work = need(data / "work/homorich.pkl"), need(data / "dicts"), a.work.resolve()
     fixes = [] if a.no_fixes else ["--fixes", need(data / "work/label_fixes.jsonl"), "--rows", rows]
     copy, prep, logs = work / "repo", work / "prep", work / "logs"
@@ -71,12 +74,12 @@ def main() -> None:
         sys.exit(f"{copy} is missing: start without --from")
     tool = lambda name, *args: [sys.executable, str(copy / "tools" / name), *map(str, args)]
     model = ["--structure", a.structure] if a.structure else []
-    dev = lambda name, *args: tool("eval/run.py", "--dev", "--errors", work / f"errors_{name}.txt", "--json", work / f"dev_{name}.json", *args)
+    dev = lambda name, *args: tool("eval/run.py", "--dev", "--own-fold", a.own_out.split(",")[0] or -1, "--errors", work / f"errors_{name}.txt", "--json", work / f"dev_{name}.json", *args)
     commands = {
         "definitions": [[sys.executable, "-I", *tool("passes/definitions.py", "--dicts", dicts, "--out", work / "definitions.jsonl")[1:]]],
-        "prep": [tool("passes/prep.py", "--rows", rows, "--out", prep, "--jobs", a.jobs)],
-        "scorers": [tool("passes/train.py", "--prep", prep, "--out", out / "scorers.npz", *READINGS, *EZAFE, *fixes)],
-        "senses": [tool("passes/senses.py", "--prep", prep, "--out", out / "senses.npz", "--definitions", work / "definitions.jsonl")],
+        "prep": [tool("passes/prep.py", "--rows", rows, "--out", prep, "--jobs", a.jobs), tool("passes/prep.py", "--own", "--out", prep)],
+        "scorers": [tool("passes/train.py", "--prep", prep, "--out", out / "scorers.npz", *READINGS, *EZAFE, *fixes, "--own-out", a.own_out)],
+        "senses": [tool("passes/senses.py", "--prep", prep, "--out", out / "senses.npz", "--definitions", work / "definitions.jsonl", "--own-out", a.own_out)],
         "light_verbs": [tool("passes/light_verbs.py", "--prep", prep, "--out", out / "light_verbs.tsv")],
         "compounds": [tool("passes/compounds.py", "--rows", rows, "--out", out / "compounds.tsv")],
         "fit": [tool("passes/fit.py", "--out", out / "weights.json", "--rows", 3000)],

@@ -4,7 +4,8 @@
 
 Follow-the-regularised-leader with L1 and L2 on hashed features (numpy only). Every example carries an offset,
 the log-share of its readings where it was drawn: the natural share in running text, the share in the balanced
-rows of the corpus for the curated homographs. What is learned is therefore what the CONTEXT adds. Regularisation
+rows of the corpus for the curated homographs, and the share among this project's own sentences for those (source "own",
+as many for a rare reading as for the usual one). What is learned is therefore what the CONTEXT adds. Regularisation
 was chosen on the development split; the test split is only counted at the end when --test is given.
 """
 from __future__ import annotations
@@ -20,12 +21,16 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from own_sentences import folds
+
 from pve.ir import Reading, Word
 from pve.passes import linear as L
 from pve.passes.tables import FEATURES
 from pve.passes.view import Sound, Token, loose
 from pve.text.normalize import normalize
 
+L_SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart", "own"]
+OWN = L_SRC.index("own")
 K1, K2 = L._K1, L._K2
 _NUMBER = {"s": "Sing", "p": "Plur"}
 
@@ -122,9 +127,6 @@ def ezafe(prep: Path, a) -> tuple[Ftrl, dict]:
     return m, {"res": res, "bias": bias, "t": float(t)}
 
 
-L_SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart"]
-
-
 # -------------------------------------------------------------------------------------------- readings
 def fake(sig: tuple) -> Token:
     form, stem, sounds = sig
@@ -188,20 +190,36 @@ def correct(d: dict, fixes: Path, rows: Path, undecided: float) -> None:
     print("label fixes", sum(map(len, want.values())), "sentences found", len(of), "labels", dict(stat), flush=True)
 
 
-def choose_stems(d: dict, least: int) -> tuple[dict[str, tuple[str, ...]], dict]:
-    """The words and verbs that get weights of their own, with the sounds seen for each."""
+def hold_out(d: dict, out: list[int], weight: float) -> None:
+    """The own sentences of the folds `out` teach nothing; the first of them is reported as development data."""
+    own = d["src"] == L_SRC.index("own")
+    fold = d["row"] % 10
+    d["w"][own] *= weight
+    d["split"] = np.where(own & np.isin(fold, out), np.where(fold == (out[0] if out else -1), 1, 9), d["split"])
+
+
+def shares(sig: tuple, c: Counter, whole: bool) -> np.ndarray:
+    """Log-share of the sounds of a word among sentences that were drawn by reading: c counts them, `whole` for the word itself."""
+    total = sum(c.values())
+    return np.log(np.array([(sum(n for k, n in c.items() if s[0] == k or (not whole and s[0].startswith(k))) + 0.5) / (total + 1.0) for s in sig[2]], np.float32))
+
+
+def choose_stems(d: dict, least: int, few: int) -> tuple[dict[str, tuple[str, ...]], dict, dict]:
+    """The words and verbs that get weights of their own, with the sounds seen for each: `least` times in the corpus or
+    in `few` own sentences. And how often each sound was drawn, in the corpus and in the own sentences."""
     train = d["split"] == 0
     forms: dict[str, Counter] = defaultdict(Counter)
     curated: dict[str, Counter] = defaultdict(Counter)
+    own: dict[str, Counter] = defaultdict(Counter)
     verbs: Counter = Counter()
     rivals: dict[str, set] = defaultdict(set)
-    pairs = Counter(zip(d["sig"][train].tolist(), d["gold"][train].tolist(), d["kind"][train].tolist()))
+    pairs = Counter(zip(d["sig"][train].tolist(), d["gold"][train].tolist(), (d["kind"] + (d["src"] == L_SRC.index("own")))[train].tolist()))
     for (s, g, kind), n in pairs.items():
         form, stem, sounds = d["sigs"][s]
         key, _, readings = sounds[g]
         forms[form][key] += n
         if kind:
-            curated[form][key] += n
+            (own if kind == 2 else curated)[form][key] += n
         verb = next((x[1] for x in readings if x[2]), "")
         if verb:
             verbs[verb] += n
@@ -213,13 +231,13 @@ def choose_stems(d: dict, least: int) -> tuple[dict[str, tuple[str, ...]], dict]
             pass
     stems = {}
     for form, c in forms.items():
-        keep = [k for k, n in c.most_common() if n >= least]
+        keep = [k for k, n in c.most_common() if n >= least or own[form][k] >= few]
         if len(keep) > 1:
             stems[form] = tuple(keep)
     for v, n in verbs.items():
         if any(verbs[o] >= least for o in rivals[v]) and n >= least:
             stems.setdefault(v, ("*",))
-    return stems, curated
+    return stems, curated, own
 
 
 def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
@@ -229,8 +247,9 @@ def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
         keep = d["w"] > 0
         print("without", int((~keep).sum()), "samples", flush=True)
         d["split"] = np.where(keep, d["split"], 9)
+    hold_out(d, a.own_out, a.own_weight)
     print("reading samples", len(d["gold"]), Counter(zip(d["split"].tolist(), d["kind"].tolist())), "signatures", len(d["sigs"]), flush=True)
-    stems, curated = choose_stems(d, a.least)
+    stems, curated, own = choose_stems(d, a.least, a.own_least)
     print("words with weights of their own", len(stems), flush=True)
     # per signature: rows of (class, candidate sound) for `word`; (class, candidate reading) for `shape`
     W, Sh, base = [], [], []
@@ -244,11 +263,10 @@ def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
         lex = np.array([s[1] for s in sig[2]], np.float32)
         c = curated.get(sig[0]) or next((curated[s] for s in (sig[1],) if s in curated), None)
         if c:
-            total = sum(c.values())
-            bal = np.log(np.array([(sum(n for k, n in c.items() if s[0] == k or (sig[0] not in curated and s[0].startswith(k))) + 0.5) / (total + 1.0) for s in sig[2]], np.float32))
+            bal = shares(sig, c, sig[0] in curated)
         else:
             bal = np.log((np.exp(lex) + 0.3) / (1 + 0.3 * len(lex)))
-        base.append((lex, bal))
+        base.append((lex, bal, shares(sig, own[sig[0]], True) if sig[0] in own else bal))
     has_word = np.array([len(x[0]) > 0 for x in W])
     # grammar is learned between readings whose part of speech is known
     tagged = [np.array([r[0][0] != L.UNTAGGED for r in rs]) for rs in ([r for _, _, x in sig[2] for r in x] for sig in d["sigs"])]
@@ -274,8 +292,8 @@ def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
                 w = d["word"][d["ow"][i] : d["ow"][i + 1]]
                 F[b, len(g) : len(g) + len(w)] = w
             s = d["sig"][i]
-            lex, bal = base[s]
-            o = bal if d["kind"][i] else lex
+            lex, bal, mine = base[s]
+            o = mine if d["src"][i] == OWN else bal if d["kind"][i] else lex
             if use_word:
                 c, own = W[s]
                 cand = len(lex)
@@ -330,7 +348,7 @@ def readings(prep: Path, a) -> tuple[Ftrl, Ftrl, dict, dict]:
         fit = sound & (has_word[d["sig"]] if use_word else known)
         sel = np.flatnonzero((d["split"] == 0) & fit)
         dev = {f"{L_SRC[s]}{'/curated' if k else '/running'}": np.flatnonzero((d["split"] == 1) & (d["src"] == s) & (d["kind"] == k) & fit)[: a.ndev]
-               for s in range(5) for k in (1, 0)}
+               for s in range(len(L_SRC)) for k in (1, 0)}
         for ep in range(epochs):
             rng.shuffle(sel)
             gp, ok = run(sel, m, use_word, True)
@@ -357,6 +375,9 @@ def main() -> None:
     ap.add_argument("--report", type=Path)
     ap.add_argument("--only", default="ezafe,readings")
     ap.add_argument("--least", type=int, default=12, help="occurrences a sound needs to get weights of its own")
+    ap.add_argument("--own-out", type=folds, default=[4], metavar="FOLDS", help="folds of the own sentences that are not trained on, '' for none; see own.py")
+    ap.add_argument("--own-weight", type=float, default=30.0, help="weight of an own sentence, against 1 for a row of the corpus")
+    ap.add_argument("--own-least", type=int, default=3, help="own sentences a sound needs to get weights of its own")
     ap.add_argument("--ndev", type=int, default=6000)
     ap.add_argument("--fixes", type=Path, help="corrected labels, see `correct`; needs --rows")
     ap.add_argument("--undecided", type=float, default=0.1, help="weight of the labels that the corrections call undecidable")

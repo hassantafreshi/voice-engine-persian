@@ -2,6 +2,7 @@
 
     python tools/passes/prep.py --rows homorich.pkl --out DIR [--jobs 2]
     python tools/passes/prep.py --examples corrections/examples.jsonl --out DIR      # adds corrections to it
+    python tools/passes/prep.py --own --out DIR                                      # adds the project's own sentences
 
 homorich.pkl: the rows of the data set with a fixed train/dev/test split, duplicates and everything that overlaps
 SentenceBench removed (notes/tools-g2p/prep.py). The sentence is read by the engine's own front end and lexicon,
@@ -29,7 +30,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart"]
+SRC = ["human", "GPT-4o", "GPTInformal", "ManaTTS", "CommonVoice", "apart", "own"]
 SPLIT = ["train", "dev", "test"]
 EZAFE_ROWS = {"GPT-4o": 90_000}                 # rows of the training split used for the ezafe tagger; others: all
 ENDINGS = frozenset(["ها", "هاش", "هام", "هات", "هاشان", "هاشون", "هاتون", "هامون", "هاییست", "هاییه", "ترها", "های", "هایی", "هایم", "هایت", "هایش", "هایمان", "هایتان", "هایشان", "ای", "ام", "ات", "اش", "ایم", "اید", "اند", "تر", "ترین", "مان", "تان", "شان", "ی", "م", "ت", "ش", "ست"])
@@ -235,9 +236,8 @@ def work(job: tuple[int, list[dict], str, str, Vocabulary, float]) -> dict:
                 if g2 >= 0 and (g < 0 or g == g2):
                     g, kind = g2, 1
             if t.ambiguous and g >= 0:
-                lx = [s.lex for s in t.sounds]
-                rival = max(x for j, x in enumerate(lx) if j != g)
-                if kind == 1 or (rival > -6.2 and (split_i or seen[t.form] < CAP)):
+                second = sorted(s.lex for s in t.sounds)[-2]                # not a rival of the label: that would keep the rare labels only
+                if kind == 1 or (second > -6.2 and (split_i or seen[t.form] < CAP)):
                     seen[t.form] += kind == 0
                     S.reading(v, i, g, kind, src_i, split_i, r["id"], k)
             if aligned and ez >= 0 and t.word.ezafe_hard is None and r["ez"]:
@@ -278,6 +278,38 @@ def examples(path: Path, out: Path, repeat: float) -> None:
     print(len(bow), "examples,", lost, "with a reading the lexicon does not have")
 
 
+def own_sentences(out: Path) -> None:
+    """The labelled word of each sentence of `own_sentences.py`. Which folds are held out is decided when they are trained on."""
+    import own_sentences as own
+    from public import public_lexicon
+
+    from pve.passes.view import View
+    from pve.text import parse
+    lex, S, bow = public_lexicon(), Samples(), []
+    rows, stat = own.load()
+    lost: Counter = Counter()
+    for n, r in enumerate(rows):
+        toks = [(v, i) for v in (View(s) for s in lex.annotate(parse(r["text"])).sentences) for i in range(len(v))]
+        k = own.locate([v.tokens[i] for v, i in toks], r)
+        if k < 0:
+            stat["word not found"] += 1
+            continue
+        v, i = toks[k]
+        g = curated(v.tokens[i], r["phones"])
+        if g < 0:
+            stat["reading not in the lexicon"] += 1
+            lost[r["word"], r["phones"]] += 1
+        elif not v.tokens[i].ambiguous:
+            stat["only one reading"] += 1
+        else:
+            row = own.ROW + 10 * n + r["fold"]
+            bow.append((row, 3, [w.tokens[j].stem for w, j in toks]))         # split 3: not for the word vectors
+            S.reading(v, i, g, 1, SRC.index("own"), 0, row, k)
+            stat["sample"] += 1
+    S.save(out, 2000, bow)
+    print("own sentences", dict(stat), "| without a reading:", " ".join(f"{w}={p}:{n}" for (w, p), n in lost.most_common(40)))
+
+
 def curated(t, hp: str) -> int:
     """The sound of word t that contains the annotated homograph: itself, with its ezafe, or in an inflected form."""
     from pve.passes.view import loose, sound_of
@@ -308,6 +340,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", type=Path)
     ap.add_argument("--examples", type=Path, help="examples.jsonl of pve.calibrate")
+    ap.add_argument("--own", action="store_true", help="add the sentences of own_sentences.py")
     ap.add_argument("--repeat", type=float, default=20.0, help="how many rows of the corpus a correction by a person is worth")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--jobs", type=int, default=2)
@@ -319,6 +352,9 @@ def main() -> None:
     if a.examples:
         sys.path.insert(0, a.src)
         examples(a.examples, a.out, a.repeat)
+    if a.own:
+        sys.path.insert(0, a.src)
+        own_sentences(a.out)
     if not a.rows:
         return
     with a.rows.open("rb") as f:

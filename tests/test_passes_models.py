@@ -46,7 +46,7 @@ def test_context_changes_the_evidence(scorers):
         scorers.score_words(v)
         t = next(t for t in v.tokens if t.form == "کشتی")
         s = {x.key: t.word.readings[x.readings[0]].scores["word"] for x in t.sounds}
-        return s["kaSti"] - s["koSti"]
+        return s["keSti"] - s["koSti"]
     assert lead("ناخدا کشتی را به بندر برد.") > lead("تیم ملی کشتی مدال طلا گرفت.") + 2
 
 
@@ -62,7 +62,7 @@ def test_collocation_is_bounded_and_only_for_homographs():
     Collocation(DATA / "senses.npz").annotate(v)
     t = next(t for t in v.tokens if t.form == "کشتی")
     s = {x.key: t.word.readings[x.readings[0]].scores["collocation"] for x in t.sounds if "collocation" in t.word.readings[x.readings[0]].scores}
-    assert s["kaSti"] > s["koSti"]
+    assert s["keSti"] > s["koSti"]
     assert all("collocation" not in r.scores for t in v.tokens if not t.ambiguous for r in t.word.readings)
 
 
@@ -70,11 +70,11 @@ def test_document_carries_a_sense_to_a_weak_mention():
     a, b = view("ناخدا کشتی را برد."), view("کشتی بزرگ بود.")
     i, j = (next(k for k, t in enumerate(v.tokens) if t.form == "کشتی") for v in (a, b))
     post = [[{s.key: 1.0 if n == 0 else 0.0 for n, s in enumerate(t.sounds)} for t in v.tokens] for v in (a, b)]
-    post[0][i] = {"kaSti": 0.98, "koSti": 0.02}
-    post[1][j] = {"kaSti": 0.45, "koSti": 0.55}
+    post[0][i] = {"keSti": 0.98, "koSti": 0.02}
+    post[1][j] = {"keSti": 0.45, "koSti": 0.55}
     assert document.annotate([a, b], post)
     s = {x.key: b.tokens[j].word.readings[x.readings[0]].scores.get("document", 0.0) for x in b.tokens[j].sounds}
-    assert s["kaSti"] > s["koSti"]
+    assert s["keSti"] > s["koSti"]
 
 
 def test_a_table_of_another_version_is_refused_by_name(tmp_path):
@@ -99,7 +99,7 @@ def test_sounds():
     assert loose("?olum") == "olum" and strict("bannA") != strict("banA")
     w = LEX.annotate(parse("کشتی")).words[0]
     keys = [s.key for s in group_sounds(w)]
-    assert len(keys) == len(set(keys)) and {"kaSti", "koSti"} <= set(keys)
+    assert len(keys) == len(set(keys)) and {"keSti", "koSti"} <= set(keys)
 
 
 @pytest.mark.parametrize("word, apart", [("بنا", {"banA", "bannA"}), ("سری", {"seri", "serri"}), ("سری‌ها", {"serihA", "serrihA"}), ("ماده", {"mAde", "mAdde"})])

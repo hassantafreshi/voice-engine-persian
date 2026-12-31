@@ -4,7 +4,8 @@
 
 Word vectors: positive pointwise mutual information of words that share a sentence, reduced by a singular value
 decomposition; training split of HomoRich only (CC0).
-Trained senses: multinomial logistic regression on the context vectors of the labelled homographs.
+Trained senses: multinomial logistic regression on the context vectors of the labelled homographs. It starts from the
+gloss sense, so that a word with a few of this project's own sentences keeps what its glosses say.
 Gloss senses: the lexicon explains both the sense and other words in English; the sense vector is the mean of the
 vectors of the words whose explanation shares rare terms with it (glosses: this project's own and Wiktionary,
 CC BY-SA 4.0). With --definitions (tools/passes/definitions.py) the words of the Persian definitions count too.
@@ -23,10 +24,13 @@ from pathlib import Path
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.optimize import minimize
 from scipy.sparse.linalg import svds
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+from own_sentences import folds
+from prep import SRC
 from public import public_lexicon
 
 from pve.ir import Word
@@ -36,6 +40,7 @@ from pve.passes.grammar import Grammar
 from pve.passes.tables import FEATURES
 from pve.passes.view import group_sounds, loose
 
+FREE = 1.0                                       # how freely a sense may be more likely than its share, whatever the context
 STOP = {"the", "and", "for", "with", "from", "that", "this", "of", "to", "in", "a", "an", "or", "by", "as", "on", "at", "is", "are", "be", "it", "its", "one", "who", "which", "what", "not", "no", "any", "some", "used", "using", "use", "see", "also", "form", "forms", "alternative", "plural", "singular", "present", "past", "stem", "person", "etc", "very", "more", "most", "other", "another", "such", "than", "into", "out", "up", "down", "name", "male", "female", "given", "surname", "common", "proper", "noun", "verb", "adjective", "adverb", "literary", "colloquial", "formal", "archaic", "obsolete", "dated", "figuratively", "especially", "usually", "often", "something", "someone", "being", "having", "have", "has", "make", "made", "do", "does", "esp", "kind", "type", "sort", "act", "state", "quality"}
 
 
@@ -96,6 +101,29 @@ def define(path: Path, index, vec, weight) -> dict[tuple[str, str], np.ndarray]:
     return out
 
 
+def fit_senses(x: np.ndarray, y: np.ndarray, w: np.ndarray, start: np.ndarray, prior: np.ndarray, c: float) -> tuple[np.ndarray, np.ndarray]:
+    """Multinomial logistic regression that is pulled towards `start`, the sense vectors of the glosses, instead of
+    towards nothing: with a few sentences the gloss still counts, with many it does not matter. `prior`: the shares
+    of the senses among the sentences; what is returned is the evidence without them."""
+    k, d = start.shape
+    hot = np.eye(k)[y]
+
+    def loss(v):
+        m, b = v[: k * d].reshape(k, d), v[k * d :]
+        z = x @ m.T + b + prior
+        z -= z.max(1, keepdims=True)
+        p = np.exp(z)
+        total = p.sum(1, keepdims=True)
+        p /= total
+        g = w[:, None] * (p - hot)
+        away = m - start
+        value = -(w * (z[np.arange(len(y)), y] - np.log(total[:, 0]))).sum() + (away * away).sum() / (2 * c) + (b * b).sum() / (2 * FREE)
+        return value, np.concatenate([(g.T @ x + away / c).ravel(), g.sum(0) + b / FREE])
+
+    r = minimize(loss, np.concatenate([start.ravel(), np.zeros(k)]), jac=True, method="L-BFGS-B", options={"maxiter": 300})
+    return r.x[: k * d].reshape(k, d).astype(np.float32), r.x[k * d :].astype(np.float32)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--prep", type=Path, required=True)
@@ -104,10 +132,12 @@ def main() -> None:
     ap.add_argument("--least", type=int, default=5)
     ap.add_argument("--definitions", type=Path)
     ap.add_argument("--verbs", type=int, default=1200, help="sentences for each verb of a pair that shares spellings")
+    ap.add_argument("--own-out", type=folds, default=[4], metavar="FOLDS", help="folds of the own sentences that are not trained on, see own.py")
+    ap.add_argument("--own-weight", type=float, default=10.0, help="weight of an own sentence, against 1 for a row of the corpus")
+    ap.add_argument("--own-least", type=int, default=3, help="own sentences a sense needs to be trained")
+    ap.add_argument("--anchor", type=float, default=1.0, help="how much of the gloss vector a trained sense starts from")
     ap.add_argument("--c", type=float, default=2.0)
     a = ap.parse_args()
-    from sklearn.linear_model import LogisticRegression
-
     grammar, lex = Grammar(), public_lexicon()
     closed = frozenset().union(*(v for k, v in grammar.sets.items() if k in ("no_ezafe", "no_ezafe_before", "clause", "question") or k.startswith("pronoun")))
     bow = {}
@@ -126,11 +156,17 @@ def main() -> None:
     # ------------------------------------------------------------------ labelled contexts
     X: dict[str, list] = defaultdict(list)
     tally: Counter = Counter()
+    ours: dict[str, list[bool]] = defaultdict(list)                      # which of them are own sentences
+    OWN = SRC.index("own")
     for p in sorted(a.prep.glob("ho_*.npz")):
         d = np.load(p)
         sigs = pickle.loads(p.with_name(p.name.replace("ho_", "sig_").replace(".npz", ".pkl")).read_bytes())
-        for sig, g, kind, row, tok, split in zip(d["sig"], d["gold"], d["kind"], d["row"], d["tok"], d["split"]):
+        for sig, g, kind, row, tok, split, src in zip(d["sig"], d["gold"], d["kind"], d["row"], d["tok"], d["split"], d["src"]):
             form, stem, sounds = sigs[sig]
+            if src == OWN and row % 10 in a.own_out:
+                if row % 10 != a.own_out[0]:
+                    continue
+                split = 1                                               # held out: reported below, never learned
             if split > 1:
                 continue
             verbs = [next((lemma for _, lemma, person, _ in rs if person), "") for _, _, rs in sounds]
@@ -140,36 +176,13 @@ def main() -> None:
                 x = context(bow[int(row)][1], int(tok), {form, stem}, index, vec, weight)
                 if x is not None:
                     X["/".join(pair)].append((int(split), verbs[g], x))
+                    ours["/".join(pair)].append(src == OWN)
             if not kind:
                 continue
             x = context(bow[int(row)][1], int(tok), {form, stem}, index, vec, weight)
             if x is not None:
                 X[form].append((int(split), sounds[g][0], x))
-    names, sv, bias, kinds = [], [], [], []
-    score: dict[bool, Counter] = {True: Counter(), False: Counter()}
-    for form, items in sorted(X.items()):
-        tr = [(k, x) for s, k, x in items if s == 0]
-        c = Counter(k for k, _ in tr)
-        keep = [k for k, m in c.items() if m >= 12]
-        if len(keep) < 2:
-            continue
-        tr = [(k, x) for k, x in tr if k in keep]
-        m = LogisticRegression(alpha=1 / a.c, max_iter=300).fit(np.stack([x for _, x in tr]), [k for k, _ in tr])
-        coef, b = m.coef_, m.intercept_
-        if len(keep) == 2:
-            coef, b = np.concatenate([-coef / 2, coef / 2]), np.concatenate([-b / 2, b / 2])
-        prior = np.log(np.array([c[k] for k in m.classes_]) / len(tr))
-        b = b - prior                                                   # evidence only: the natural prior is `lex`
-        dev = [(k, x) for s, k, x in items if s == 1 and k in keep]
-        for k, x in dev:
-            z = coef @ x + b + prior
-            score["/" in form].update(ok=int(m.classes_[z.argmax()] == k), base=int(c.most_common(1)[0][0] == k), n=1)
-        for j, k in enumerate(m.classes_):
-            names.append(f"{form}|{k}"); sv.append(coef[j]); bias.append(b[j]); kinds.append(1)
-    for verbs, r in score.items():
-        print(f"trained senses of {len({x.split('|')[0] for x in names if ('/' in x) == verbs})} {'pairs of verbs' if verbs else 'words'}; "
-              f"dev accuracy {r['ok'] / max(1, r['n']):.4f} (most frequent sense {r['base'] / max(1, r['n']):.4f}, n={r['n']})", flush=True)
-
+                ours[form].append(src == OWN)
     # ------------------------------------------------------------------ glosses
     gloss: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     listed = set(lex.curated)
@@ -249,6 +262,33 @@ def main() -> None:
     nll = lambda t: float(np.mean([np.log(np.exp(t * z - (t * z).max()).sum()) + (t * z).max() - t * z[g] for z, g in zip(Z, G)]))
     scale = min(np.linspace(0, 12, 49), key=nll)
     print(f"gloss route on the {len(set(X) & set(glossed))} trained words it covers: dev accuracy {acc:.4f} (chance {chance:.4f}, n={len(Z)}), scale {scale:.2f}", flush=True)
+    names, sv, bias, kinds = [], [], [], []
+    score: dict[str, Counter] = defaultdict(Counter)
+    for form, items in sorted(X.items()):
+        tr = [(k, x, a.own_weight if o else 1.0) for (s, k, x), o in zip(items, ours[form]) if s == 0]
+        n = Counter(k for k, _, _ in tr)
+        few = Counter(k for (s, k, _), o in zip(items, ours[form]) if s == 0 and o)
+        c: Counter = Counter()
+        for k, _, w in tr:
+            c[k] += w
+        keep = [k for k, m in n.items() if m >= 12 or few[k] >= a.own_least]
+        if len(keep) < 2:
+            continue
+        tr = [e for e in tr if e[0] in keep]
+        keep.sort()
+        start = [scale * a.anchor * glossed.get(form, {}).get(k, np.zeros(tr[0][1].shape, np.float32)) for k in keep]
+        prior = np.log(np.array([c[k] for k in keep]) / sum(c[k] for k in keep))
+        coef, b = fit_senses(np.stack([x for _, x, _ in tr]), np.array([keep.index(k) for k, _, _ in tr]), np.array([w for _, _, w in tr]), np.stack(start), prior, a.c)
+        for (s, k, x), o in zip(items, ours[form]):
+            if s == 1 and k in keep:
+                kind = "pairs of verbs" if "/" in form else "words, own sentences held out" if o else "words, corpus"
+                score[kind].update(ok=int(keep[(coef @ x + b + prior * (not o)).argmax()] == k), base=int(c.most_common(1)[0][0] == k), n=1)
+        for j, k in enumerate(keep):
+            names.append(f"{form}|{k}"); sv.append(coef[j]); bias.append(b[j]); kinds.append(1)
+    print("trained senses of", len({x.split("|")[0] for x in names}), "words and pairs of verbs")
+    for kind, r in sorted(score.items()):
+        print(f"  dev accuracy, {kind}: {r['ok'] / max(1, r['n']):.4f} (most frequent sense {r['base'] / max(1, r['n']):.4f}, n={r['n']})", flush=True)
+
     have = {x.split("|")[0] for x in names}
     extra = 0
     for w, vs in sorted(glossed.items()):
