@@ -178,6 +178,7 @@ class Heard:
     def of(cls, t: Token, last: bool) -> Heard:
         h = cls(t, last)
         r = t.word.reading
+        others = {s.key for s in t.sounds}
         for s in t.sounds:
             best = max((t.word.readings[k] for k in s.readings), key=lambda r: r.scores.get("lex", -99.0))
             mine = r is not None and any(t.word.readings[k] is r for k in s.readings)
@@ -186,7 +187,7 @@ class Heard:
             if (s.lex > PLAUSIBLE and len(h.plausible) < MOST) or mine:
                 h.plausible.append((s.key, best.phones))
                 also = {loose(r.phones): r.phones for r in map(t.word.readings.__getitem__, s.readings)}      # free variants that the lexicon lists
-                h.plausible += [(s.key, p) for k, p in also.items() if k != loose(best.phones)]
+                h.plausible += [(s.key, p) for k, p in also.items() if k != loose(best.phones) and k not in others - {s.key}]      # a form two sounds share stays with its own
             elif len(h.rare) < MOST:
                 h.rare.append((s.key, best.phones))
         return h
