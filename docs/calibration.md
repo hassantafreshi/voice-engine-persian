@@ -91,7 +91,18 @@ print(c.phones(c.compile("زرلیو آمد.")))   # zarlio ?Amad.   (بدون o
 - ترتیب دامنه‌ها: `core` < `global` = `calibrated` < `project` < `user` < `doc` < `request`؛ بالاتر برنده است. درون یک دامنه، مدخل شرط‌دار بر بی‌شرط و سپس سطر بعدی بر قبلی غلبه می‌کند.
 - شرط‌ها (`when`): `left`، `right`، `not_left`، `not_right`، `left_pos`، `right_pos`، `window`.
 - مدخلِ یک‌کلمه‌ایِ بی‌شرط صورت‌های صرف‌شدهٔ همان کلمه را هم پوشش می‌دهد.
-- دامنهٔ دارای شناسه (`project:x`، `doc:42`) فقط وقتی فعال است که در `Compiler.load(..., scopes={...})` نام برده شود. **`pve` و سرور شناسه‌ای نمی‌دهند**، پس چنین مدخل‌هایی در `overrides.jsonl` آن‌ها اثری ندارند.
+- دامنهٔ دارای شناسه (`project:x`، `doc:42`) فقط وقتی فعال است که نامش برده شود. برای فایل `overrides.jsonl` پوشهٔ اصلاح‌ها چهار راه هست:
+  1. در خط فرمان: `--scope ID` (قابل تکرار) در `say`، `phones`، `explain` و `serve`.
+  2. متغیر `PVE_SCOPES=project:a,doc:42`. اگر `--scope` داده شود، جای این متغیر را می‌گیرد.
+  3. در درخواست HTTP: فیلد `scope` (یک شناسه یا فهرست) در `/synthesize`، `/stream` و `/analyze`.
+  4. در Python: `scopes=` در `Engine.load`، `say` و `stream`.
+- اگر فایل مدخلی داشته باشد که دامنه‌اش در سطح موتور نام برده نشده، موتور هنگام خواندن فایل هشدار می‌دهد، مثلاً:
+
+```text
+.../overrides.jsonl: 1 corrections count only when their scope is named (--scope, PVE_SCOPES, "scope" in a request): project:demo (1)
+```
+
+  چنین مدخلی تا وقتی دامنه‌اش نام برده نشود اثری ندارد.
 
 ## ۵. برازش دوباره و آموزش دوبارهٔ مدل
 

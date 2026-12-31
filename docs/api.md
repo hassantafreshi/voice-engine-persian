@@ -15,6 +15,7 @@ pve serve --port 5000                 # --host --voice --workers
 | `PVE_WORKERS` | از تعداد CPU | ساخت‌های هم‌زمان |
 | `PVE_QUEUE` | `16` | درخواست‌های منتظر؛ بیشتر از آن `503` |
 | `PVE_CORRECTIONS` | `~/.local/share/pve/corrections` | پوشهٔ اصلاح‌ها |
+| `PVE_SCOPES` | خالی | شناسه‌های دامنه، جدا با ویرگول (`project:a,doc:42`)؛ اصلاح‌های آن‌ها در همهٔ درخواست‌ها اعمال می‌شود. `pve serve --scope ID` (قابل تکرار) جای آن را می‌گیرد |
 | `PVE_ACCEPT_FEEDBACK` | خاموش | با `1`، اصلاح با `accept` فوراً برای **همهٔ** درخواست‌ها اعمال می‌شود |
 
 کلید در سرآیند `xi-api-key: KEY` یا `Authorization: Bearer KEY`.
@@ -35,7 +36,11 @@ pve serve --port 5000                 # --host --voice --workers
 | `GET /voices` | صداها با مجوز و اعتبار |
 | `POST /voices`، `DELETE /voices/{id}` | ساخت و حذف صدای شبیه‌سازی‌شده |
 
-فیلدهای اختیاری `/synthesize` و `/stream`: `voice`، `style` (نام سبک یا شیء)، `speed`، `tone` (فقط اگر نام سبک باشد)، `emphasis`، `notation`، `colloquial`، `accurate`. فیلدهای دیگر نادیده گرفته می‌شوند.
+فیلدهای اختیاری `/synthesize` و `/stream`: `voice`، `style` (نام سبک یا شیء)، `speed`، `tone` (فقط اگر نام سبک باشد)، `emphasis`، `notation`، `colloquial`، `accurate`، `scope`. فیلدهای دیگر نادیده گرفته می‌شوند.
+
+`scope` یک شناسه یا فهرستی از شناسه‌ها است (`"project:demo"` یا `["project:demo","doc:42"]`) و در `/synthesize`، `/stream` و `/analyze` پذیرفته می‌شود. به شناسه‌های خود سرور افزوده می‌شود. مقدار بدشکل (مثلاً `"demo"` یا عدد) `400` می‌گیرد. مسیر هم‌شکل ElevenLabs چنین فیلدی ندارد و آن را نادیده می‌گیرد؛ آن‌جا فقط `PVE_SCOPES` یا `--scope` اثر دارد. جزئیات دامنه‌ها در [calibration.md](calibration.md).
+
+`GET /credits` همان خروجی `pve credits --json` است؛ `notices` جمله‌هایی است که محصول باید نشان دهد ([licences.md](licences.md)).
 
 ### نمونه‌ها
 
@@ -115,8 +120,9 @@ info = engine.analyse("علی سوار کشتی شد.", nbest=2)     # کلید�
 print(engine.explain("علی سوار کشتی شد.", "کشتی"))
 ```
 
-- `say` و `stream`: `voice`، `style`، `emphasis`، `notation`، `colloquial`، `accurate`.
+- `say` و `stream`: `voice`، `style`، `emphasis`، `notation`، `colloquial`، `accurate`، `scopes`.
 - `Engine.load(voice, corrections=...)`: بدون `corrections`، اصلاح‌ها اعمال نمی‌شوند و `report` خطا می‌دهد (`pve` و سرور این پوشه را خودشان می‌دهند).
+- `Engine.load(..., scopes=["project:demo"])` شناسه‌هایی را برای همهٔ فراخوانی‌ها فعال می‌کند؛ `scopes=` در `say` و `stream` فقط برای همان فراخوانی به آن‌ها می‌افزاید. شناسهٔ بدشکل `ValueError` می‌دهد.
 - دیگر متدها: `report`، `voices`، `clone(clip_bytes, name, consent, gender, base)`، `delete_voice`.
 - یک نمونهٔ `Engine` برای چند صدا و چند thread کافی است.
 

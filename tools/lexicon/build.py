@@ -296,8 +296,8 @@ SHARE_ALIKE = "built with data under CC BY-SA 4.0"
 
 def sources(data: Path, rows: str) -> dict[str, dict[str, object]]:
     """What data/sources.json says: origin, licence and attribution of every file the package ships."""
-    by_model = "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker"
-    rules = "written for this project by an AI model (Claude), not learned from data; no review by a native speaker is recorded"
+    by_model = "written entry by entry for this project by an AI model, not yet reviewed by a native speaker"
+    rules = "written for this project by an AI model, not learned from data; no review by a native speaker is recorded"
     trained = "the training rows of HomoRich (CC0) and this project's own labelled sentences"
     words = "words and readings of wiktionary.tsv"
     # table -> origin, what of wiktionary.tsv went into it. The tools say the same: tools/passes/, tools/synth/calibrate.py

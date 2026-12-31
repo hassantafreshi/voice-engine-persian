@@ -1,15 +1,15 @@
 {
  "curated.tsv": {
-  "origin": "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker; checked against corpus counts",
+  "origin": "written entry by entry for this project by an AI model, not yet reviewed by a native speaker; checked against corpus counts",
   "licence": "project licence"
  },
  "verbs.tsv": {
-  "origin": "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker; n= counts taken from HomoRich (CC0)",
+  "origin": "written entry by entry for this project by an AI model, not yet reviewed by a native speaker; n= counts taken from HomoRich (CC0)",
   "licence": "project licence",
   "counted": "HomoRich, its train rows only"
  },
  "preverbs.tsv": {
-  "origin": "written entry by entry for this project by an AI model (Claude), not yet reviewed by a native speaker",
+  "origin": "written entry by entry for this project by an AI model, not yet reviewed by a native speaker",
   "licence": "project licence"
  },
  "guess.tsv": {
@@ -45,11 +45,11 @@
   "licence": "project licence"
  },
  "grammar.tsv": {
-  "origin": "written for this project by an AI model (Claude), not learned from data; no review by a native speaker is recorded",
+  "origin": "written for this project by an AI model, not learned from data; no review by a native speaker is recorded",
   "licence": "project licence"
  },
  "colloquial.tsv": {
-  "origin": "written for this project by an AI model (Claude), not learned from data; no review by a native speaker is recorded",
+  "origin": "written for this project by an AI model, not learned from data; no review by a native speaker is recorded",
   "licence": "project licence"
  },
  "variants.json": {
