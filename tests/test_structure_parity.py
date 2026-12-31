@@ -8,8 +8,7 @@ import numpy as np
 import pytest
 
 WEIGHTS = os.environ.get("PVE_STRUCTURE_WEIGHTS", "")
-pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(WEIGHTS, "structure.onnx")), reason="structural weights not present")
-
+needs_weights = pytest.mark.skipif(not os.path.exists(os.path.join(WEIGHTS, "structure.onnx")), reason="structural weights not present")
 
 
 def _kind():
@@ -40,6 +39,7 @@ def _inputs():
         yield toks, cands
 
 
+@needs_weights
 def test_sense_heads_match_torch():
     """the pretrained-encoder model: its two heads as ONNX against the torch modules they were exported from"""
     if _kind() != "sense":
@@ -81,6 +81,7 @@ def test_sense_heads_match_torch():
     assert (words == again).all()
 
 
+@needs_weights
 def test_onnx_matches_torch():
     if _kind() != "scratch":
         pytest.skip("not a from-scratch model")
@@ -120,6 +121,7 @@ def test_onnx_matches_torch():
     assert worst < 2e-3, worst
 
 
+@needs_weights
 def test_annotate_fills_ir():
     from pve import ir
     from pve.structure import StructuralModel
@@ -151,3 +153,34 @@ def test_annotate_fills_ir():
     assert "structure" not in words[1].readings[2].scores  # pruned readings are not scored
     assert "structure" not in words[0].readings[0].scores  # a word with one sound has nothing to choose
     assert sm.annotate(ir.Sentence(words=[], start=0, end=0)).tokens == []
+
+
+@pytest.mark.parametrize("structure", [None, b"not a graph"])
+def test_incomplete_weights_leave_the_engine_as_it_is(tmp_path, structure):
+    """a missing or damaged file of the optional model: one warning, and no model"""
+    pytest.importorskip("onnxruntime")
+    pytest.importorskip("sentencepiece")
+    from pve.structure import StructuralModel
+
+    (tmp_path / "meta.json").write_text('{"kind": "sense"}', "utf-8")
+    if structure is not None:
+        (tmp_path / "structure.onnx").write_bytes(structure)
+    with pytest.warns(RuntimeWarning, match="the engine runs without it") as seen:
+        assert StructuralModel(str(tmp_path)) is None
+    assert len(seen) == 1
+
+
+@needs_weights
+def test_engine_survives_a_missing_encoder(tmp_path):
+    """the case met in practice: a weights directory copied without its largest file"""
+    import shutil
+
+    if _kind() != "sense":
+        pytest.skip("not a sense model")
+    from pve.structure import StructuralModel
+
+    for f in os.listdir(WEIGHTS):
+        if f not in ("encoder.onnx", "model.pt", "tree"):
+            shutil.copyfile(os.path.join(WEIGHTS, f), tmp_path / f)
+    with pytest.warns(RuntimeWarning, match="the engine runs without it"):
+        assert StructuralModel(str(tmp_path)) is None

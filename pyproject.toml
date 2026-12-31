@@ -21,7 +21,7 @@ pve = "pve.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"pve" = ["data/*"]
+"pve" = ["data/*", "data/structure/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

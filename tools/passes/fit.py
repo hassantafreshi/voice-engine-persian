@@ -217,7 +217,7 @@ def main() -> None:
     ap.add_argument("--ridge", type=float, default=0.0008)
     a = ap.parse_args()
     share = {k: float(v) for k, v in (x.split("=") for x in a.share.split(","))}
-    c = Compiler.load(shards=public_shards())
+    c = Compiler.load(structure="", shards=public_shards())
     c.structure = None
     s = collect(c, a.rows, a.speech)
     reading, r_rules = fit_readings(s, share, a.ridge)

@@ -11,7 +11,7 @@ from pve.lexicon import Overrides
 
 @pytest.fixture(scope="module")
 def c():
-    return Compiler.load()
+    return Compiler.load(structure="")
 
 
 STRANGE = ["", " ", ".", "؟!", "،،،", "«»", "😀", "a", "42", "۱۲/۳", "\u200c", "و", "را", "ا" * 60, "سلام\n\nخداحافظ", "hello دنیا 3", "(", "کتابِ", "ـــ", "؛ ؛ .", "ععع غغغ", "\x00"]
@@ -152,3 +152,10 @@ def test_a_model_without_weights_changes_nothing(c):
     silent = Compiler(c.lexicon, c.grammar, c.linear, c.collocation, Stub(), {"base": base, "structure": base})
     for text in ("علی سوار کشتی شد.", "مدیر فروش شرکت آمد و رفت.", "او کتاب فروش است؛ مردم از خستگی مردند."):
         assert _dump(silent, text) == _dump(c, text)
+
+
+def test_an_empty_structure_means_no_model(tmp_path, monkeypatch):
+    """The tools that fit the engine without the model must get it so, whatever is installed."""
+    (tmp_path / "structure.onnx").write_bytes(b"not a model")
+    monkeypatch.setenv("PVE_STRUCTURE", str(tmp_path))
+    assert Compiler.load(structure="").structure is None

@@ -29,8 +29,11 @@ import numpy as np
 
 HERE = Path(__file__).resolve(); ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools/eval"), str(ROOT / "tools/passes")]
-spec = importlib.util.spec_from_file_location("eval_run", ROOT / "tools/eval/run.py"); RUN = importlib.util.module_from_spec(spec); spec.loader.exec_module(RUN)
+spec = importlib.util.spec_from_file_location("eval_run", ROOT / "tools/eval/run.py")
+assert spec is not None and spec.loader is not None
+RUN = importlib.util.module_from_spec(spec); spec.loader.exec_module(RUN)
 T = RUN.T
+from doubt import undecided
 from public import public_shards
 
 from pve.compiler import Compiler, Options
@@ -54,7 +57,7 @@ name = a.name or Path(a.weights).name
 
 def engine(sm):
     """the compiler with the structural model (it is called after the linear scorers by the compiler itself)"""
-    c = Compiler.load(structure=None, shards=public_shards() if a.shards == "public" else None)
+    c = Compiler.load(structure="", shards=public_shards() if a.shards == "public" else None)
     c.ms_structure = []
     if sm is not None:
         inner = sm.annotate
@@ -126,8 +129,9 @@ if a.calibrate:
     heldw = set(meta.get("heldout") or [])
     cur = [(it, "held" if it.target in heldw else "curated") for src in ("human", "GPT-4o", "GPTInformal") for it in T.homorich_items("dev", src)]
     cur = [x for x in cur if x[1] == "held"][:1500] + [x for x in cur if x[1] == "curated"][: a.ndev]
-    BW = np.array([base.reading.get(k, 0.0) for k in ("lex", "word", "shape")])
-    REC = []                                           # (kind, form, bucket, base score [n], raw correction [n], gold)
+    WR = {k: x for k, x in base.reading.items() if k != "structure"}      # the engine as it ships, all its passes
+    KINDS = ("running", "curated", "held", "own")
+    REC: list[tuple] = []                                           # (kind, form, bucket, score of the engine without the model [n], raw correction [n], gold, share of collocation [n])
     EZ = []; EY = []
     def records(u, want):                              # want(view token number) -> (gold sound, kind) or None
         k = 0
@@ -136,19 +140,20 @@ if a.calibrate:
             for t in v.tokens:
                 g = want(k, t); k += 1
                 if g is None or len(t.sounds) < 2 or t.form == "و": continue
-                rs = t.word.readings; cs = []; z = []; raw = []
+                if g[1] == "running" and undecided([x.key for x in t.sounds], [x.lex for x in t.sounds], g[0]): continue
+                rs = t.word.readings; cs = []; z = []; raw = []; col = []
                 has = F.sense_flags(rs, [x.readings for x in t.sounds])
                 for snd, h in zip(t.sounds, has):
                     r0 = rs[snd.readings[0]]; pos, _reg, gl, fe = F.describe([rs[j] for j in snd.readings])
-                    shp = [rs[j].scores["shape"] for j in snd.readings if "shape" in rs[j].scores]
                     cs.append(type("C", (), {"phones": snd.key, "word": r0.scores.get("word"), "gloss": gl, "pos": pos, "feats": fe, "lex": snd.lex, "sense": h, "form": t.form}))
-                    z.append(BW[0] * snd.lex + BW[1] * r0.scores.get("word", 0.0) + BW[2] * (float(np.logaddexp.reduce(shp)) if shp else 0.0)); raw.append(r0.scores.get("structure_raw", 0.0))
-                REC.append((g[1], t.form, sm.bucket(F.stream(s)[t.at], cs), np.array(z), np.array(raw), g[0]))
+                    z.append(float(np.logaddexp.reduce([sum(x * rs[j].scores.get(k, 0.0) for k, x in WR.items()) for j in snd.readings])))
+                    raw.append(r0.scores.get("structure_raw", 0.0)); col.append(WR.get("collocation", 0.0) * r0.scores.get("collocation", 0.0))
+                REC.append((g[1], t.form, sm.bucket(F.stream(s)[t.at], cs), np.array(z), np.array(raw), g[0], np.array(col)))
     for r in nat:
         u = c.compile(r["g"], Options(off=frozenset()))
         toks = [t for s in u.sentences for t in View(s).tokens]
         if len(toks) != len(r["pw"]): continue
-        gl = [gold(t, p) for t, p in zip(toks, r["pw"])]
+        gl = [gold(t, p) for t, p in zip(toks, r["pw"])]  # type: ignore[operator]
         for t, (g, ez) in zip(toks, gl):
             if ez >= 0 and t.word.ezafe_hard is None and "structure" in t.word.ezafe_logit:
                 EZ.append(t.word.ezafe_logit["structure"] * sm.ez_T - sm.ez_b); EY.append(ez)
@@ -162,46 +167,65 @@ if a.calibrate:
         if g < 0:
             g = next((j for j, sd in enumerate(toks[i].sounds) if T.judge(sd.key, it.variants, it.golds)), -1)
         if g >= 0: records(u, lambda k, t, i=i, g=g, kind=kind: (g, kind) if k == i else None)
-    print("records", {k: sum(r[0] == k for r in REC) for k in ("running", "curated", "held")}, flush=True)
+    own_dev = S / "work/structure/own_dev.json"          # written sentences set aside by prep_own.py: words HomoRich hardly covers
+    for d in json.loads(own_dev.read_text("utf-8")) if own_dev.exists() else []:
+        u = c.compile(d["s"], Options(off=frozenset()))
+        toks = [t for s in u.sentences for t in View(s).tokens]
+        hits = [i for i, t in enumerate(toks) if t.form.replace(F.ZW, "") == d["target"].replace(F.ZW, "")]
+        if len(hits) <= d["occurrence"]: continue
+        i = hits[d["occurrence"]]; g = sound_of(toks[i].sounds, d["gold"])
+        if g >= 0: records(u, lambda k, t, i=i, g=g: (g, "own") if k == i else None)
+    print("records", {k: sum(r[0] == k for r in REC) for k in KINDS}, flush=True)
     (OUT / f"{name}_dev_records.pkl").write_bytes(__import__("pickle").dumps(REC))
-    # ---- the gate: how much of the correction to apply for each kind of decision; chosen so that no group falls below the linear scorers
+    # ---- the gate: how much of the correction to apply for each kind of decision. The largest gain in log-likelihood, each
+    # group of rows weighing the same, among the settings under which no group has significantly more rows spoiled than put right
     GRID = (0.0, 0.15, 0.25, 0.35, 0.5, 0.75, 1.0)
     def stats(recs, alpha):
         ok = nll = 0.0
-        for _, _, _, z, raw, g in recs:
+        for _, _, _, z, raw, g, _ in recs:
             x = z + alpha * raw; x = x - x.max(); ok += int(np.argmax(x) == g); nll -= x[g] - np.log(np.exp(x).sum())
         return ok, nll
-    key = sm.gate_key                                  # the gate depends on: sounds met in training (K), [complete glosses (C),] how far the prior decides (P)
+    def spoiled(recs, alpha):                          # one-sided sign test at 5 %, for any number of rows
+        d = [int(np.argmax(z + alpha * raw) == g) - int(np.argmax(z) == g) for _, _, _, z, raw, g, _ in recs]
+        up, down = d.count(1), d.count(-1)
+        return down > up and down - up > 1.64 * (up + down) ** 0.5
+    key = sm.gate_key                                  # the letters are explained at `bucket` of the model
     def fit(recs):
         gate = {}
         for b in sorted({key(r[2]) for r in recs}):
-            if b.endswith("P2"): gate[b] = 0.0; continue    # by design: where the prior is 4 nats clear, the correction stays out (it was trained on balanced rows; «به» be/beh)
+            # by design: where the prior is 4 nats clear, or a sound has no gloss to compare, the correction stays out
+            if b.endswith("P2") or "C0" in b: gate[b] = 0.0; continue
             rb = [r for r in recs if key(r[2]) == b]; kinds = sorted({r[0] for r in rb})
             n = {k: sum(r[0] == k for r in rb) for k in kinds}
             per = {k: [stats([r for r in rb if r[0] == k], al) for al in GRID] for k in kinds}
             best, best_v = 0.0, 0.0
-            for j, al in enumerate(GRID[1:], 1):       # no group may lose accuracy; among those, the largest gain in log-likelihood
-                if any(per[k][j][0] < per[k][0][0] for k in kinds if n[k] >= 30): continue
+            for j, al in enumerate(GRID[1:], 1):
+                if any(spoiled([r for r in rb if r[0] == k], al) for k in kinds): continue
                 v = sum((per[k][0][1] - per[k][j][1]) / n[k] for k in kinds if n[k] >= 30)
                 if v > best_v: best, best_v = al, v
             gate[b] = best
         return gate
     forms = sorted({r[1] for r in REC}); fold = {w: __import__("zlib").crc32(w.encode()) % 5 for w in forms}
-    cv = {k: [0, 0, 0] for k in ("running", "curated", "held")}
+    cv = {k: [0, 0, 0] for k in KINDS}
     for f in range(5):                                 # folds over WORDS: the gate is fitted on other words than it is tested on
         g_ = fit([r for r in REC if fold[r[1]] != f])
         for r in (r for r in REC if fold[r[1]] == f):
             cv[r[0]][0] += stats([r], 0.0)[0]; cv[r[0]][1] += stats([r], g_.get(key(r[2]), 0.0))[0]; cv[r[0]][2] += 1
     gate = fit(REC)
     meta["gate"] = gate
-    meta["gate_cv"] = {k: f"linear {100 * v[0] / max(1, v[2]):.2f}% -> with gated correction {100 * v[1] / max(1, v[2]):.2f}% (n={v[2]}, 5 folds over words)" for k, v in cv.items()}
+    meta["gate_cv"] = {k: f"engine {100 * v[0] / max(1, v[2]):.2f}% -> with gated correction {100 * v[1] / max(1, v[2]):.2f}% (n={v[2]}, 5 folds over words)" for k, v in cv.items()}
     print("gate", gate); print("gate, cross-validated over words:", json.dumps(meta["gate_cv"], indent=1))
     for b in sorted(gate):
         rb = [r for r in REC if key(r[2]) == b]
-        print("  ", b, "gate", gate[b], {k: f"n={len(x)} lin {100 * stats(x, 0)[0] / len(x):.1f} raw {100 * stats(x, 1.0)[0] / len(x):.1f} gated {100 * stats(x, gate[b])[0] / len(x):.1f}"
-                                    for k in ("running", "curated", "held") for x in [[r for r in rb if r[0] == k]] if x})
-    meta["gate_dev"] = {k: f"linear {100 * np.mean([stats([r], 0)[0] for r in REC if r[0] == k]):.2f}% -> gated {100 * np.mean([stats([r], gate[key(r[2])])[0] for r in REC if r[0] == k]):.2f}% (n={sum(r[0] == k for r in REC)})" for k in ("running", "curated", "held")}
+        print("  ", b, "gate", gate[b], {k: f"n={len(x)} engine {100 * stats(x, 0)[0] / len(x):.1f} raw {100 * stats(x, 1.0)[0] / len(x):.1f} gated {100 * stats(x, gate[b])[0] / len(x):.1f}"
+                                    for k in KINDS for x in [[r for r in rb if r[0] == k]] if x})
+    meta["gate_dev"] = {k: f"engine {100 * np.mean([stats([r], 0)[0] for r in REC if r[0] == k]):.2f}% -> with gated correction {100 * np.mean([stats([r], gate[key(r[2])])[0] for r in REC if r[0] == k]):.2f}% (n={sum(r[0] == k for r in REC)})" for k in KINDS if any(r[0] == k for r in REC)}
     print("gate on all dev records:", meta["gate_dev"])
+    for part in (1.0, 0.75, 0.5, 0.25, 0.0):           # the collocation pass knows the surrounding words too: is all of it still needed?
+        sub = [(*r[:3], r[3] - (1 - part) * r[6], *r[4:]) for r in REC]
+        print(f"   collocation x {part}:", {k: "accuracy without / with the model {:.2f} / {:.2f}, nll {:.3f} / {:.3f}".format(
+            *(100 * np.mean([stats([r], g(r))[0] for r in sub if r[0] == k]) for g in (lambda r: 0.0, lambda r: gate[key(r[2])])),
+            *(np.mean([stats([r], g(r))[1] for r in sub if r[0] == k]) for g in (lambda r: 0.0, lambda r: gate[key(r[2])]))) for k in KINDS if any(r[0] == k for r in REC)})
     if a.quick: meta_path.write_text(json.dumps(meta, ensure_ascii=False), "utf-8"); sys.exit(0)
     # ---- ezafe: temperature and bias
     ez = np.array(EZ); ey = np.array(EY)
@@ -257,7 +281,7 @@ if a.frozen:
     hr = T.homorich_items("test")[: a.limit or None]
     per = {}
     for nm, (w, off) in systems().items():
-        log = []
+        log: list[str] = []
         out, conf = RUN.frozen(use(w, off), hr, log)
         per[nm] = out; result[f"frozen {nm}"] = out
         result[f"calibration {nm}"] = RUN.calibration(conf)

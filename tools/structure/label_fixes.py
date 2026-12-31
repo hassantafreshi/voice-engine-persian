@@ -22,13 +22,13 @@ import sets as T
 PAST = {"دیروز", "دیشب", "پارسال", "قبلا", "قبلاً", "پریروز", "بود", "بودند", "بودم", "بودیم", "داشت", "داشتند", "کرد", "کردند", "شد", "شدند", "گفت", "رفت", "آمد"}
 PRES = {"امروز", "الان", "اکنون", "همیشه", "معمولا", "معمولاً", "است", "هست", "هستند", "دارد", "دارند", "می\u200cکند", "می\u200cکنند", "می\u200cشود", "می\u200cشوند", "می\u200cتواند", "هر"}
 ANIMAL = {"خر", "اسب", "الاغ", "اسبی", "خری", "شتر"}; GLOBE = {"زمین", "مریخ", "ماه", "جنوبی", "شمالی", "خاکی", "جغرافیایی"}
-ZW = "\u200c"; out = []; stat = collections.Counter()
+ZW = "\u200c"; out = []; stat: collections.Counter = collections.Counter()
 for split in ("train", "dev"):
     for r in T.homorich_rows(split):
         if not r["al"]: continue
         t, pw = r["t"], r["pw"]; ts = set(t)
         for i, (w, p) in enumerate(zip(t, pw)):
-            new = "same"; rule = ""
+            new: str | None = "same"; rule = ""
             if w.endswith("اند") and len(w) >= 5 and (p.endswith(("Anad", "And"))) and "توان" not in w and not w.endswith("داند") and not p.endswith("Andand"):
                 mi = w.startswith(("می", "نمی")) or i and t[i - 1] in ("می", "نمی") or p.startswith(("mi", "nemi"))
                 pre = (w[0] in "بن") and p[:1] in "bn" and p[:2] in ("be", "bo", "na", "ne", "bi", "ni")

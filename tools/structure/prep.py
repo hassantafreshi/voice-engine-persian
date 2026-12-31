@@ -1,12 +1,13 @@
 """Build the training/evaluation tables of the structural model.
 
-  python tools/structure/prep.py --passes-prep DIR --oof OOF_0.npz OOF_1.npz [--scratch DIR] [--jobs 2]
+  python tools/structure/prep.py --passes-prep DIR --scorers DIR [--scratch DIR] [--jobs 2]
 
 Every HomoRich row (CC0, with its fixed train/dev/test split) is read by the engine's own front end (pve.text.parse)
 and its PUBLIC lexicon (the shards that stay local, tools/passes/public.py, are off), and the candidates of a word
 are the sounds of pve.passes.view.View: the model trains on exactly what it meets at run time.
 The reading samples (which word, which sound is right) are those of tools/passes/prep.py (--passes-prep), joined
-by (row, word); for each the out-of-fold scores of the linear scorers come from tools/structure/oof_linear.py.
+by (row, word). Each is scored by the engine's own code (pve.passes.linear): a training row with the scorers that
+never saw it (--scorers, tools/structure/oof_scorers.py), any other row with those of the engine.
 UD_Persian-PerDT/Seraji (CC BY-SA 4.0, optional) give POS, dependencies and derived ezafe labels.
 Writes DIR/work/structure/data.pkl. Never reads the challenge set, SentenceBench, KaamelDict or any test audio.
 """
@@ -26,15 +27,35 @@ import numpy as np
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[2] / "src")); sys.path.insert(0, str(HERE.parents[1] / "passes"))
+sys.path.insert(0, str(HERE.parent))
+from oof_scorers import part_of
+
 from pve.structure import features as F
 
 SRC = ["GPT-4o", "human", "GPTInformal", "ManaTTS", "CommonVoice"]
 ZW = F.ZW
 
 
+LINEAR: dict = {}                   # part -> scorers, loaded once per process; -1: those of the engine
+
+
+def scorers(folder: str, part: int):
+    from pve.passes.linear import Linear
+
+    if part not in LINEAR:
+        LINEAR[part] = Linear(HERE.parents[2] / "src/pve/data/scorers.npz" if part < 0 else Path(folder) / f"scorers_{part}.npz")
+    return LINEAR[part]
+
+
+def linear_scores(readings, sound) -> tuple[float, float]:
+    """what the two scorers wrote for one sound of a word; nan where a scorer has nothing to say"""
+    shape = [readings[j].scores["shape"] for j in sound.readings if "shape" in readings[j].scores]
+    return readings[sound.readings[0]].scores.get("word", float("nan")), float(np.logaddexp.reduce(shape)) if shape else float("nan")
+
+
 def work(job):
     """rows -> per engine sentence: (row, first word number in the row, tokens, ezafe labels, [(k, at, form, sounds)])"""
-    rows, need = job
+    rows, need, folder, n_parts = job
     from public import public_lexicon
 
     from pve.passes.view import View
@@ -52,7 +73,9 @@ def work(job):
         flags = r["mw"] if r["mw"] and len(r["mw"]) == n else None
         want = need.get(r["id"], ())
         k = 0
+        lin = scorers(folder, int(part_of(r["id"], n_parts)) if r["split"] == "train" else -1) if want else None
         for v in views:
+            if lin is not None: lin.score_words(v)
             toks = F.stream(v.sentence); ez = [-1] * len(toks); groups = []
             for t in v.tokens:
                 if aligned:
@@ -61,7 +84,8 @@ def work(job):
                 if k in want:
                     rs = t.word.readings
                     has = F.sense_flags(rs, [s.readings for s in t.sounds])
-                    groups.append((k, t.at, t.form, [(s.key, round(s.lex, 3), *F.describe([rs[j] for j in s.readings]), h) for s, h in zip(t.sounds, has)]))
+                    groups.append((k, t.at, t.form, [(s.key, round(s.lex, 3), *F.describe([rs[j] for j in s.readings]), h) for s, h in zip(t.sounds, has)],
+                                   [linear_scores(rs, s) for s in t.sounds]))
                 k += 1
             if toks: out.append((r["id"], toks, ez, groups))
         stat["aligned" if aligned else "unaligned"] += 1
@@ -72,7 +96,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--scratch", default=os.environ["PVE_SCRATCH"])
     ap.add_argument("--passes-prep", required=True)
-    ap.add_argument("--oof", nargs="+", required=True)
+    ap.add_argument("--scorers", required=True)
     ap.add_argument("--vocab", type=int, default=40000)
     ap.add_argument("--max-ident", type=int, default=6000)
     ap.add_argument("--jobs", type=int, default=2)
@@ -87,20 +111,14 @@ if __name__ == "__main__":
         return i
 
     # ---- reading samples of the passes (gold sound, curated or running) and the out-of-fold linear scores
-    pp = Path(args.passes_prep); G = collections.defaultdict(list)
+    pp = Path(args.passes_prep); G0 = collections.defaultdict(list)
     for p in sorted(pp.glob("ho_*.npz"), key=lambda p: int(p.stem.split("_")[-1])):
         z = np.load(p)
-        for k in ("row", "tok", "gold", "kind"): G[k].append(z[k])
-    G = {k: np.concatenate(v) for k, v in G.items()}
+        for k in ("row", "tok", "gold", "kind"): G0[k].append(z[k])
+    G = {k: np.concatenate(v) for k, v in G0.items()}
     key = G["row"].astype(np.int64) << 12 | G["tok"]
-    o_key, o_n, o_word, o_shape = [], [], [], []
-    for p in args.oof:
-        z = np.load(p); o_key.append(z["row"].astype(np.int64) << 12 | z["tok"]); o_n.append(z["n"]); o_word.append(z["word"]); o_shape.append(z["shape"])
-    o_key = np.concatenate(o_key); o_n = np.concatenate(o_n).astype(np.int64); o_word = np.concatenate(o_word); o_shape = np.concatenate(o_shape)
-    o_off = np.concatenate([[0], np.cumsum(o_n)])
-    oof = {int(k): i for i, k in enumerate(o_key)}
     sample = {int(k): (int(g), int(kd)) for k, g, kd in zip(key, G["gold"], G["kind"])}
-    print("reading samples", len(sample), "with linear scores", len(oof), flush=True)
+    print("reading samples", len(sample), flush=True)
     need = collections.defaultdict(set)
     for r_, t_ in zip(G["row"].tolist(), G["tok"].tolist()): need[r_].add(t_)
 
@@ -109,15 +127,17 @@ if __name__ == "__main__":
     meta = [(r["split"], r["src"], r["hg"] or "") for r in rows]
     if args.limit: rows = rows[: args.limit]
     size = 4000
-    jobs = ([{k: r[k] for k in ("id", "g", "pw", "mw")} for r in rows[a: a + size]] for a in range(0, len(rows), size))
-    jobs = ((j, {r["id"]: need[r["id"]] for r in j if r["id"] in need}) for j in jobs)
+    parts = ([{k: r[k] for k in ("id", "g", "pw", "mw", "split")} for r in rows[a: a + size]] for a in range(0, len(rows), size))
+    n_scorers = len(list(Path(args.scorers).glob("scorers_*.npz")))
+    if not n_scorers: sys.exit(f"no scorers in {args.scorers}: run tools/structure/oof_scorers.py")
+    jobs = ((j, {r["id"]: need[r["id"]] for r in j if r["id"] in need}, args.scorers, n_scorers) for j in parts)
 
     readings: list[tuple] = [("", "", (), "", "", {})]   # rid -> (form, sound key, pos, register, gloss, feats)
     r_sense: list[bool] = [False]                        # the sound has a gloss (features.sense_flags)
     r_lex: list[float] = [0.0]; rindex: dict[tuple[str, str], int] = {}
     csets: list[tuple] = []; cset_id: dict[tuple, int] = {}; cset_words: list[str] = []
     H = {"tok": [], "off": [0], "ez": [], "split": [], "src": [], "row": [], "g_sent": [], "g_tok": [], "g_cset": [], "g_gold": [], "g_kind": [], "g_hg": [], "g_off": [0], "g_word": [], "g_shape": []}
-    hgs: dict[str, int] = {}; stat = collections.Counter(); t0 = time.time()
+    hgs: dict[str, int] = {}; stat: collections.Counter = collections.Counter(); t0 = time.time()
     with mp.get_context("spawn").Pool(args.jobs, maxtasksperchild=8) as pool:
         for n_, (out, st) in enumerate(pool.imap(work, jobs)):
             stat.update(st)
@@ -125,9 +145,9 @@ if __name__ == "__main__":
                 si = len(H["split"]); split, src, hg = meta[row]
                 H["tok"].extend(tid(t) for t in toks); H["off"].append(len(H["tok"])); H["ez"].extend(ez)
                 H["split"].append({"train": 0, "dev": 1, "test": 2}[split]); H["src"].append(SRC.index(src)); H["row"].append(row)
-                for k, at, form, sounds in groups:
-                    kk = row << 12 | k; gold, kind = sample[kk]; j = oof.get(kk)
-                    if j is None or o_n[j] != len(sounds) or gold >= len(sounds): stat["sample lost"] += 1; continue
+                for k, at, form, sounds, linear in groups:
+                    gold, kind = sample[row << 12 | k]
+                    if gold >= len(sounds): stat["sample lost"] += 1; continue
                     rids = []
                     for s in sounds:
                         q = (form, s[0])
@@ -138,7 +158,7 @@ if __name__ == "__main__":
                     if cs is None: cs = cset_id[q] = len(csets); csets.append(tuple(rids)); cset_words.append(form)
                     H["g_sent"].append(si); H["g_tok"].append(at); H["g_cset"].append(cs); H["g_gold"].append(gold); H["g_kind"].append(0 if kind else 1)
                     H["g_hg"].append(hgs.setdefault(hg, len(hgs)) if kind else -1)
-                    H["g_word"].extend(o_word[o_off[j]: o_off[j + 1]].tolist()); H["g_shape"].extend(o_shape[o_off[j]: o_off[j + 1]].tolist()); H["g_off"].append(len(H["g_word"]))
+                    H["g_word"].extend(x[0] for x in linear); H["g_shape"].extend(x[1] for x in linear); H["g_off"].append(len(H["g_word"]))
                     stat["target" if kind else "running"] += 1
             if n_ % 10 == 0: print(n_ * size, "%.0fs" % (time.time() - t0), dict(stat), flush=True)
     print("homorich sentences", len(H["split"]), dict(stat), "candidate sets", len(csets), "readings", len(readings), flush=True)
@@ -146,18 +166,18 @@ if __name__ == "__main__":
     gtrain = split[g_sent] == 0
 
     # the share of each sound among the curated (balanced) rows of a word: the offset of those rows in training
-    cnt = collections.defaultdict(collections.Counter)
+    cnt: collections.defaultdict = collections.defaultdict(collections.Counter)
     for cs, g in zip(g_cset[gtrain & (g_kind == 0)].tolist(), g_gold[gtrain & (g_kind == 0)].tolist()): cnt[cs][g] += 1
-    cset_bal = [None] * len(csets)
+    cset_bal: list = [None] * len(csets)
     for cs, c in cnt.items():
         tot = sum(c.values()); cset_bal[cs] = np.log(np.array([(c[j] + 0.5) / (tot + 1.0) for j in range(len(csets[cs]))], np.float32))
     cur_words = sorted(w for w, i in hgs.items() if w)
-    hg_names = [None] * len(hgs)
+    hg_names: list = [None] * len(hgs)
     for w, i in hgs.items(): hg_names[i] = w
 
-    tcnt = collections.Counter()
+    tcnt: collections.Counter = collections.Counter()
     tok = np.array(H["tok"], np.int32); off = np.array(H["off"], np.int64)
-    for si in np.flatnonzero(split == 0): tcnt.update(tok[off[si]:off[si + 1]].tolist())
+    for ts in np.flatnonzero(split == 0): tcnt.update(tok[off[ts]:off[ts + 1]].tolist())
     inv = {i: t for t, i in types.items()}
     vocab = ["<pad>", "<unk>", "<mask>"] + [inv[i] for i, _ in tcnt.most_common(args.vocab)]
 
@@ -253,12 +273,12 @@ if __name__ == "__main__":
         return toks, pos, head, rel, ez
 
     U = {"tok": [], "off": [0], "pos": [], "head": [], "rel": [], "ez": [], "split": [], "tb": []}
-    relcnt = collections.Counter(); ud_ok = True
+    relcnt: collections.Counter = collections.Counter(); ud_ok = True
     for tb in ("perdt", "seraji"):
         for sp in ("train", "dev", "test"):
-            p = f"{S}/data/ud/fa_{tb}-ud-{sp}.conllu"
-            if not os.path.exists(p): ud_ok = False; continue
-            for sent, mwt in read_conllu(p):
+            conllu = f"{S}/data/ud/fa_{tb}-ud-{sp}.conllu"
+            if not os.path.exists(conllu): ud_ok = False; continue
+            for sent, mwt in read_conllu(conllu):
                 toks, pos, head, rel, ez = ud_sentence(sent, mwt)
                 if len(toks) > 80 or len(toks) < 2: continue
                 U["tok"].extend(tid(t) for t in toks); U["off"].append(len(U["tok"])); U["pos"].extend(F.UPOS_ID.get(x, F.UPOS_ID["X"]) for x in pos)
@@ -273,7 +293,7 @@ if __name__ == "__main__":
 
 
     # ------------------------------------------------------------------ pack
-    type_list = [None] * len(types)
+    type_list = [""] * len(types)
     for t, i in types.items(): type_list[i] = t
     wid = {w: i for i, w in enumerate(vocab)}
     type_chars = np.stack([F.char_ids(t) for t in type_list]).astype(np.uint8)

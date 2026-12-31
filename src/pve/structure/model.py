@@ -80,15 +80,15 @@ class StructuralModel:
                 from .sense import SenseModel
 
                 return SenseModel(path, threads, totals)
-            except (ImportError, OSError, KeyError, ValueError, RuntimeError) as e:
-                # the model is optional: without its package or one of its files the engine runs as without it
+            except Exception as e:  # noqa: BLE001 - the errors of onnxruntime share no narrower class
+                # the model is optional: without its package, or with a missing or damaged file, the engine runs as without it
                 hint = ' (install it with: pip install "pve[structure]")' if isinstance(e, ImportError) else ""
                 warnings.warn(f"structural model in {path} not loaded, the engine runs without it: {e}{hint}", RuntimeWarning, stacklevel=2)
                 return None
         return super().__new__(cls)
 
     def __init__(self, path: str, threads: int = 1, totals: bool = False):
-        import onnxruntime as ort
+        import onnxruntime as ort  # type: ignore[import-untyped]
 
         with open(os.path.join(path, "meta.json"), encoding="utf-8") as f:
             meta = json.load(f)

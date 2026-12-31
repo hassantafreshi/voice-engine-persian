@@ -31,7 +31,7 @@ def main():
     os.environ["HF_HOME"] = a.hf_home
     import torch
     from huggingface_hub import hf_hub_download
-    from onnxruntime.quantization import QuantType, quantize_dynamic
+    from onnxruntime.quantization import QuantType, quantize_dynamic  # type: ignore[import-untyped]
     from transformers import AutoModel
 
     from pve.structure.encoder import Encoder

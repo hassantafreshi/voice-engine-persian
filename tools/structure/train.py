@@ -112,7 +112,7 @@ htrain = htrain[has_tgt[htrain] | (rng.random(len(htrain)) < args.nat_rows)]    
 CLZ = None
 if args.cloze > 0:
     DICT = pickle.loads(Path(S + "/work/structure/dict_snapshot.pkl").read_bytes())
-    tmap = {}; gl = []
+    tmap = {}; gl: list = []
     cur = set(D["cset_words"])
     for ti, t in enumerate(D["types"]):
         e = DICT.get(t)
@@ -332,11 +332,11 @@ def hr_batches():
             chunk = perm[i: i + args.bs * 50]; chunk = chunk[np.argsort(hlen[chunk], kind="stable")]
             bl = [chunk[j: j + args.bs] for j in range(0, len(chunk), args.bs)]
             for j in rng.permutation(len(bl)): yield bl[j]
-hb = hr_batches(); t0 = time.time(); run = {}; LOGN = int(os.environ.get("LOGN", "100"))
+hb = hr_batches(); t0 = time.time(); run: dict = {}; LOGN = int(os.environ.get("LOGN", "100"))
 net.train()
 while step < args.steps:
     opt.zero_grad()
-    o = hr_step(next(hb)); loss = sum(W[k] * v for k, v in o.items() if k in W)
+    o = hr_step(next(hb)); loss = torch.stack([W[k] * v for k, v in o.items() if k in W]).sum()
     if EXTRA is not None:
         ex = [EXTRA[i] for i in rng.integers(0, len(EXTRA), 16)]
         ids = pad_batch([e[0] for e in ex]); h, mk = encode_batch(ids, True)

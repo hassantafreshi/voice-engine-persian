@@ -21,7 +21,7 @@ MAX_PIECES = 480
 
 class Encoder:
     def __init__(self, path: str, threads: int = 1, file: str = "encoder.onnx"):
-        import onnxruntime as ort
+        import onnxruntime as ort  # type: ignore[import-untyped]
         import sentencepiece as spm
 
         self.sp = spm.SentencePieceProcessor(model_file=os.path.join(path, "sentencepiece.bpe.model"))
@@ -56,12 +56,12 @@ class Encoder:
     def states(self, tokens: list[str]) -> tuple[np.ndarray, np.ndarray]:
         """[T, dim] one vector per token, [dim] the mean over the sentence. A very long sentence is read in parts."""
         out = np.zeros((len(tokens), self.dim), np.float32)
-        means = []
-        weights = []
+        means: list[np.ndarray] = []
+        weights: list[int] = []
         a = 0
         while a < len(tokens) or not means:
             ids = [BOS, *self._prefix]
-            spans = []
+            spans: list[tuple[int, int]] = []
             b = a
             while b < len(tokens):
                 p = self.pieces(tokens[b])

@@ -73,20 +73,20 @@ class Compiler:
     @classmethod
     def load(cls, data: Path | str = DATA, *, overrides: Iterable[Path | str] = (), scopes: Iterable[str] | None = None,
              structure: Path | str | None = None, shards: Iterable[str] | None = None, options: Options | None = None) -> Compiler:
-        """`structure`: directory with structure.onnx; default: $PVE_STRUCTURE, then data/structure. Absent: the
-        engine works without it, with weights fitted for that case."""
+        """`structure`: directory with structure.onnx; default: $PVE_STRUCTURE, then data/structure; "": none.
+        Without it the engine works with weights fitted for that case."""
         data = Path(data)
         lexicon = Lexicon(data, shards=shards, overrides=Overrides.load(*overrides, scopes=scopes))
         weights_file = data / "weights.json"
         linear = Linear(data / "scorers.npz") if (data / "scorers.npz").exists() else None
         senses = Collocation(data / "senses.npz") if (data / "senses.npz").exists() else None
-        where = Path(structure or os.environ.get("PVE_STRUCTURE") or data / "structure")
+        where = Path(structure or os.environ.get("PVE_STRUCTURE") or data / "structure") if structure != "" else None
         model = None
-        if (where / "structure.onnx").exists():
+        if where and (where / "structure.onnx").exists():
             from .structure import StructuralModel
             model = StructuralModel(str(where))
         weights = {p: Weights.load(weights_file, p) for p in ("base", "structure")}
-        if model:
+        if model and where:
             weights["structure"] = weights["structure"].with_model(json.loads((where / "meta.json").read_text("utf-8")))
         grammar = Grammar(data, weights["structure" if model else "base"].rules)
         return cls(lexicon, grammar, linear, senses, model, weights, options)

@@ -33,7 +33,7 @@ from .model import Annotation, Candidate, StructuralModel, _logsumexp
 
 class SenseModel:
     def __init__(self, path: str, threads: int = 1, totals: bool = False):
-        import onnxruntime as ort
+        import onnxruntime as ort  # type: ignore[import-untyped]
 
         with open(os.path.join(path, "meta.json"), encoding="utf-8") as f:
             meta = json.load(f)
@@ -89,12 +89,12 @@ class SenseModel:
         return self.known.get((getattr(c, "form", "") or token) + "|" + c.phones, 0)
 
     def bucket(self, token: str, cs) -> str:
-        """The kind of decision, the key of the gate: K every sound has a learned identity, C every live sound
+        """The kind of decision, the key of the gate: W the linear word scorer knows the word, C every live sound
         has a gloss, P how far the prior already decides (0: under 1.5 nats, 1: under 4, 2: more)."""
-        k = all(self.identity(token, c) > 0 for c in cs)
+        w = any(c.word is not None for c in cs)
         lex = sorted((c.lex for c in cs), reverse=True)
         p = 0 if lex[0] - lex[1] < 1.5 else 1 if lex[0] - lex[1] < 4.0 else 2
-        return f"K{int(k)}C{int(self.gloss_side(token, cs)[2])}P{p}"
+        return f"W{int(w)}C{int(self.gloss_side(token, cs)[2])}P{p}"
 
     @staticmethod
     def gate_key(bucket: str) -> str:
