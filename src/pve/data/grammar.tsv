@@ -42,3 +42,15 @@ quantity	بیشتر اکثر همه تمام کل بقیه نصف باقی ما�
 # months; those of the second list are words or names as well
 month	فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند ژانویه فوریه مارس آوریل مه ژوئن ژوئیه جولای اوت آگوست سپتامبر اکتبر نوامبر دسامبر محرم صفر رجب شعبان رمضان شوال
 month_or_word	تیر مهر آذر دی بهمن مه مارس اوت صفر محرم
+# nouns that say when, without a preposition («هفته گذشته او را دیدم»); no words that are things as well (ساعت، بار)
+time	سال ماه هفته روز شب صبح عصر ظهر غروب بامداد تابستان زمستان پاییز قرن سده دهه
+# adjectives with which somebody is addressed («دوست عزیز، شما را دعوت می‌کنیم»)
+address	عزیز گرامی محترم ارجمند
+# what follows a noun to say which time or which one («دفعه قبل»، «بار اول»)
+occasion	گذشته قبل بعد آینده پیش اخیر اول دوم سوم چهارم پنجم ششم هفتم هشتم نهم دهم آخر نخست
+# a part of what follows «از» («یکی از دوستان»)
+part	یکی بعضی برخی بخشی قسمتی تعدادی شماری بسیاری نیمی خیلی
+# parts of a book, a film, a house, a law
+portion	فصل جلد صفحه بخش قسمت طبقه ماده بند سطر پرده
+# nouns that say when only together with one of the words of the list «occasion» («بار اول»; «بار سنگین» is a load)
+turn	بار دفعه مرتبه نوبت

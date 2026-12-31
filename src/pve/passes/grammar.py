@@ -34,9 +34,11 @@ RULES: dict[str, float] = {
     "e.number": -2.0, "e.title": -2.5, "e.title_link": 2.0, "e.place": 2.0, "e.name_vowel": -2.0, "e.light": -1.5, "e.superlative": -1.5,
     "e.indefinite": -1.5, "e.pronoun": 1.0, "e.preposition": 0.5,
     "e.clock": 2.0, "e.quantity": 1.0, "e.name_first": -1.0, "e.hour": 3.0, "e.date": 3.0, "e.compound": -3.0, "e.second_part": -1.0, "e.particle_noun": -2.0,
+    "e.possessor": 3.5, "e.no_possessor": -3.0, "e.date_then_this": -3.0, "e.date_of_this": 4.0,
 }
 PRODUCTIVE = 8                                    # a second part with so many first parts also makes new compounds
 _NOMINAL = frozenset("NAEMRDLX")
+DEMONSTRATIVE = frozenset(["این", "آن"])
 _CLOSED_MARK = frozenset(",;:…/)»")              # an ezafe cannot cross these; it may cross an opening quotation mark
 
 
@@ -239,8 +241,65 @@ class Grammar:
             yield "e.indefinite"
         if b.form in self.pronouns and t.cls[:1] == "N":
             yield "e.pronoun"
+        if t.cls[:1] in "ANB" and (b.form in self.pronouns or b.form in DEMONSTRATIVE):
+            owner = self._owner(ts, i)
+            if owner:
+                yield "e.possessor" if owner > 0 else "e.no_possessor"
+        if b.form in DEMONSTRATIVE and self._dated(ts, i):
+            yield "e.date_of_this" if i + 2 < len(ts) and ts[i + 2].stem in self.sets["time"] else "e.date_then_this"
         if t.form in ("بدون", "بین", "زیر", "کنار", "پشت", "مثل", "مانند", "طبق", "درباره", "پیش", "نزد", "ضد", "طی", "سوی", "داخل", "بیرون"):
             yield "e.preposition"
+
+    def _owner(self, ts: list[Token], i: int) -> int:
+        """«صدای بلندِ او را شنیدم»: is the pronoun after noun and adjective their possessor? 1 yes, -1 no, 0 not certain.
+
+        It is when it cannot be anything else: the person of the verb shows that neither the pronoun nor the noun is the
+        subject. «صدای بلند او را ترساند» has two readings. Before «او را» a phrase of time has ended, «هفته گذشته | او را
+        دیدم», and one with a preposition, «در بازار شلوغ | او را دیدم», unless that is a part of the object: «یکی از
+        دوستان قدیمیِ او را دیدم»."""
+        head = i
+        while head and not ts[head - 1].gap and ts[head - 1].cls[:1] in "NAEMX" and ts[head - 1].word.ezafe_logit.get("linear", 0.0) > 0:
+            head -= 1
+        if ts[head].cls[:1] != "N" or head == i or ts[i].gap or ts[i].form in self.sets["address"]:
+            return 0
+        occasion = ts[i].form in self.sets["occasion"]
+        time = ts[head].stem in self.sets["time"] or occasion and ts[head].stem in self.sets["turn"]
+        portion = ts[head].stem in self.sets["portion"] and ts[i + 1].form in DEMONSTRATIVE      # «فصل دومِ این کتاب را خواندم»
+        if not time and not portion and occasion:       # «جلسه قبل | او را ندیدم», «خانه قبلِ او را ندیدم»
+            return 0
+        b, after = ts[i + 1], ts[i + 2] if i + 2 < len(ts) else None
+        if after is None or b.gap or after.form == "و" or b.form == "تو" and after.cls[:1] in "NEAD":     # «تو پارک»: in
+            return 0
+        _, hi = clause(ts, i + 1)
+        verb = next((x.person for x in ts[i + 2 : hi] if x.person), "")
+        governed = head > 0 and ts[head - 1].cls == "P" and not ts[head - 1].gap
+        part = governed and head > 1 and ts[head - 1].form == "از" and ts[head - 2].form in self.sets["part"]
+        attribute = ts[i].cls[:1] == "A"
+        if b.form in DEMONSTRATIVE:                              # «کتاب جدیدِ این نویسنده را خواندم»
+            return int(attribute and verb[:1] in ("1", "2") and not governed and not time and any(x.form in ("را", "رو") for x in ts[i + 2 : hi]))
+        if after.form in ("را", "رو"):
+            if time or governed and not part:
+                return -int(time or attribute and not (head > 1 and ts[head - 2].cls[:1] in "NAR" and not ts[head - 2].gap))
+            return int(attribute and verb[:1] in ("1", "2"))
+        if not verb:
+            return 0
+        person = self.pronouns[b.form]
+        return -int(time) if verb == person else int(attribute and verb[0] != person[0] and not time)
+
+    def _dated(self, ts: list[Token], i: int) -> bool:
+        """«در قرن نهم | این شهر», «در آبان | این جاده», «شنبه | آن قرارداد»: the date is complete, unless a longer
+        time follows («خردادِ این سال»). Not every ordinal is a date: «فصل دومِ این کتاب», «جلسه دوم»."""
+        t = ts[i]
+        if t.form in self.sets["month"]:
+            return t.form not in self.sets["month_or_word"] or i > 0 and ts[i - 1].cls == "M"
+        if t.form.endswith("شنبه") or t.form == "جمعه":
+            return True
+        k = i
+        while k and not ts[k - 1].gap and (ts[k - 1].cls == "M" or ts[k - 1].form == "و"):
+            k -= 1
+        if not k or t.gap:
+            return False
+        return ts[k - 1].form == "سال" and t.cls == "M" or k == i and ts[k - 1].form in ("قرن", "سده") and t.form.endswith("م")
 
     def _date(self, ts: list[Token], i: int) -> bool:
         """«پنجِ تیرِ هزار و …», «خردادِ سالِ گذشته»: day, month and year are linked. «تیر» alone is also a bullet."""
